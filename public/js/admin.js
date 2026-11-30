@@ -17,6 +17,7 @@
     { key: 'bt-saves', name: 'Becoming Book: saved activities', note: 'Activities they saved to their book', color: '#FBE6FC' },
     { key: 'bt-wins', name: 'Becoming Book: wins', note: 'Wins they’ve added', color: '#FFD9A8' },
     { key: 'bt-course', name: 'Course progress', note: 'Lessons watched and finished', color: '#F4C2F7' },
+    { key: 'bt-money-magic', name: 'Money Magic (bonus)', note: 'Money story, $1,000 list, money picture and 30 days', color: '#F1F9A6' },
     { key: 'cmn-companion', name: 'Home, intentions & journal', note: 'Set-up steps, intentions and journal answers', color: '#F1F9A6' },
     { key: 'cmn-rep-results', name: 'Rep System Test', note: 'How their brain takes things in', color: '#F4C2F7', private: true },
     { key: 'north-star-home-v1', name: 'North Star', note: 'Who they’re becoming', color: '#FBE6FC' },
@@ -1226,7 +1227,7 @@
      Stored on the client's profile (or on their invite until they first log in): status 'current' | 'past',
      tags [{ t: 'Founding Member', on: true }]. A tag that's "on" is a program they're in now (full colour);
      off = they've done it (faded). "Retire" sets them to past and fades every tag. */
-  var TAG_LIST = [['Founding Member', '#F2B632'], ['1:1', '#F4C2F7'], ['Group', '#BFE3A0'], ['ECT', '#BFD7F2'], ['Kylie ECT', '#D9C8F5'], ['PRAC', '#FFC9A3']];
+  var TAG_LIST = [['Founding Member', '#F2B632'], ['1:1', '#F4C2F7'], ['Group', '#BFE3A0'], ['ECT', '#BFD7F2'], ['Kylie ECT', '#D9C8F5'], ['PRAC', '#FFC9A3'], ['Money Magic', '#F1F9A6']];
   function tagColor(t) { var m = TAG_LIST.filter(function (x) { return x[0].toLowerCase() === String(t).toLowerCase(); })[0]; return m ? m[1] : '#F1F9A6'; }
   function metaOf(c) { var o = c.invite || c; return { status: o.status || 'current', tags: Array.isArray(o.tags) ? o.tags : [] }; }
   function metaReady() { return S.clients.some(function (c) { return 'tags' in c; }) || (S.invites || []).some(function (i) { return 'tags' in i; }); }

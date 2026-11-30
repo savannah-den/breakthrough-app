@@ -81,6 +81,10 @@
   // in any order, everything up to and including the Energy Audit (Week 2 in the data), plus any later week Sav opens for
   // her 1:1 clients (spCap) or for them personally. Everything after that says Coming soon.
   function founder() { if (peek()) return false; var t = APP && APP.state && APP.state.profile && APP.state.profile.tags; return Array.isArray(t) && t.some(function (x) { return /founding/i.test(String((x && x.t) || x || '')); }); }
+  // The BONUS week (Money Magic) is locked for clients unless Sav gives them the 'Money Magic' tag on their client profile.
+  // Sav's own login (and the playground 'everything unlocked' views) always see it.
+  function bonusOk() { if (peek() || (window.BT_DEMO && window.BT_DEMO.unlock)) return true; var t = APP && APP.state && APP.state.profile && APP.state.profile.tags; return Array.isArray(t) && t.some(function (x) { return x && /money\s*magic/i.test(String(x.t || x || '')); }); }
+  window.BT_BONUS_OK = bonusOk;
   function founderCap() { var ov = override(); if (ov === 'all') return null; return Math.max(2, spCapSetting(), typeof ov === 'number' ? ov : 0); }
   // 1:1 clients: Sav opens each week herself from the coach dashboard (Week 1 to start), so they can't run ahead of what she's built
   function oneCap() {
@@ -107,17 +111,18 @@
   }
   // activities that do hold the next lesson back: they tick off as soon as she opens that resource
   var GATE_ACTS = { w4b2: 1 };
+  var BONUS_WHY = 'A bonus. Ask Sav if you’d like it opened for you';
   function locks() {
     var p = prog(), info = { lessons: {}, weeks: {} }, blocked = null, prevW = null;
     course().weeks.forEach(function (w) {
       var ls = w.lessons || [], dr = dripped(w.week), cap = oneCap(); if (cap == null) cap = selfCap(); var held = cap != null && w.week > cap && w.week !== 99;
-      var wOpen = dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked || w.week === 99);
+      var wOpen = w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked);
       var after = prevW ? (prevW.week === 0 ? 'the Introduction' : wkL(prevW.week)) : '';
-      info.weeks[w.week] = { open: wOpen, why: held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !wOpen ? (after && blocked.w !== w ? 'Unlocks when you finish ' + after : 'Unlocks when you finish “' + blocked.l.title + '”') : '' };
+      info.weeks[w.week] = { open: wOpen, why: w.week === 99 ? (wOpen ? '' : BONUS_WHY) : held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !wOpen ? (after && blocked.w !== w ? 'Unlocks when you finish ' + after : 'Unlocks when you finish “' + blocked.l.title + '”') : '' };
       if (ls.length) prevW = w;
       ls.forEach(function (l) {
-        var open = dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked || ((l.res || [])[0] === 'intent' && w.week === 0) || w.week === 99); // Setting Intentions is never locked
-        info.lessons[l.id] = { open: open, why: held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !open ? 'Finish “' + blocked.l.title + '” first' : '' };
+        var open = w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked || ((l.res || [])[0] === 'intent' && w.week === 0)); // Setting Intentions is never locked
+        info.lessons[l.id] = { open: open, why: w.week === 99 ? (open ? '' : BONUS_WHY) : held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !open ? 'Finish “' + blocked.l.title + '” first' : '' };
         if (!blocked && !p.done[l.id] && !l.optional && (!isActivityCard(l) || GATE_ACTS[l.id]) && !/^embodiment/i.test(l.title || '')) blocked = { w: w, l: l }; // activities never block, except the ones in GATE_ACTS
       });
     });
@@ -164,7 +169,7 @@
 
   /* ---------------- journal (shared with the Journal tab) ---------------- */
   function comp() { return rd(K.comp) || {}; }
-  function setJournal(key, val) { var d = comp(); d.j = Object.assign({}, d.j || {}); d.j[key] = val; wr(K.comp, d); }
+  function setJournal(key, val) { var d = comp(); d.j = Object.assign({}, d.j || {}); d.j[key] = val; wr(K.comp, d); if (/^mm\d+_/.test(key)) mmBookSoon(); }
   function journalFor(J) {
     // the Journal tab uses this shape: [{ week, title, res, soon, lessons: [{ id, t, tip, qs, res, notes }] }]
     return course().weeks.map(function (w) {
@@ -2985,7 +2990,7 @@
       svg += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="' + (n.state === 'done' ? '#3E9B4F' : n.state === 'here' ? '#F4C2F7' : n.state === 'open' ? '#FFF4EE' : '#74140E') + '" stroke="' + (n.state === 'lock' ? 'rgba(232,185,174,.5)' : '#1F1412') + '" stroke-width="2"/>';
       if (n.state === 'done') svg += '<path d="M' + (x - 7) + ' ' + y + 'l5 5 9-10" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
       else if (n.state === 'lock') svg += '<rect x="' + (x - 5.5) + '" y="' + (y - 1) + '" width="11" height="8" rx="2" fill="#E8B9AE"/><path d="M' + (x - 3.5) + ' ' + (y - 1) + 'v-2.5a3.5 3.5 0 0 1 7 0V' + (y - 1) + '" fill="none" stroke="#E8B9AE" stroke-width="1.8"/>';
-      else svg += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15" fill="#4E0C08">' + (n.w.week === 0 ? '★' : wkN(n.w.week)) + '</text>';
+      else svg += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15" fill="#4E0C08">' + (n.w.week === 0 ? '★' : Number(n.w.week) === 99 ? '$' : wkN(n.w.week)) + '</text>';
       svg += '<text x="' + x + '" y="' + ly + '" text-anchor="middle" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="' + (n.state === 'lock' ? 'rgba(246,214,207,.55)' : '#F6D6CF') + '">' + lab + '</text>';
       if (n.state === 'here') svg += '<g class="bt-jy-you"><path d="M' + x + ' ' + (y - 50) + 'C' + (x + 1) + ' ' + (y - 43) + ' ' + (x + 5) + ' ' + (y - 39) + ' ' + (x + 11) + ' ' + (y - 38) + 'C' + (x + 5) + ' ' + (y - 37) + ' ' + (x + 1) + ' ' + (y - 33) + ' ' + x + ' ' + (y - 26) + 'C' + (x - 1) + ' ' + (y - 33) + ' ' + (x - 5) + ' ' + (y - 37) + ' ' + (x - 11) + ' ' + (y - 38) + 'C' + (x - 5) + ' ' + (y - 39) + ' ' + (x - 1) + ' ' + (y - 43) + ' ' + x + ' ' + (y - 50) + 'Z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.2"/></g>';
       svg += '</g>';
@@ -3071,7 +3076,7 @@
       var current = ls.some(function (l) { return L.lessons[l.id] && L.lessons[l.id].open && !p.done[l.id]; });
       var box = h('details', { class: 'bt-wk' + (open ? '' : ' lock'), open: current ? 'open' : null }, [
         h('summary', null, [
-          w.week === 0 ? icon('star', 'bt-wk-n') : h('span', { class: 'bt-wk-n', text: String(w.week) }),
+          w.week === 0 ? icon('star', 'bt-wk-n') : h('span', { class: 'bt-wk-n', text: Number(w.week) === 99 ? '$' : String(wkN(w.week)) }),
           h('span', { class: 'bt-wk-t' }, [h('b', { text: w.week === 0 ? 'Week 1 · ' + w.title : wkL(w.week) + (w.title && w.title !== 'Coming soon' ? ' · ' + w.title : '') }),
             h('span', { text: !open ? wl.why + (ls.length ? '' : ' · lessons coming soon') : !ls.length ? 'Lessons coming soon' : done + ' of ' + ls.length + ' done' })]),
           !open ? icon('lock', 'bt-wk-lock') : ls.length && done === ls.length ? icon('tick', 'bt-wk-done') : h('span', { class: 'bt-wk-ring', style: '--p:' + (ls.length ? Math.round(100 * done / ls.length) : 0), 'aria-hidden': 'true' })
@@ -3086,7 +3091,7 @@
         var row = li.open ? h('a', { class: 'bt-l' + (dn ? ' done' : '') + (!dn && l.id === upId ? ' cur' : ''), href: '#Lesson-' + l.id }) : h('div', { class: 'bt-l lock' });
         if (li.open && !dn && l.id === upId) row.setAttribute('aria-label', 'You’re up to: ' + l.title);
         row.appendChild(icon(!li.open ? 'lock' : dn ? 'tick' : 'play', 'bt-l-ic'));
-        row.appendChild(h('span', { class: 'bt-l-t' }, [h('span', { text: l.title + (l.optional ? ' (optional)' : '') }),
+        row.appendChild(h('span', { class: 'bt-l-t' }, [h('span', { text: l.title }),
           !li.open ? h('span', { class: 'bt-l-why', text: li.why }) : null,
           pc > 0 && !dn ? h('span', { class: 'bt-bar sm' }, [h('span', { style: 'width:' + pc + '%' })]) : null]));
         var tt = timeTag(l); if (tt) row.appendChild(tt);
@@ -3180,6 +3185,261 @@
     sec.appendChild(h('p', { class: 'rsd-save', text: 'Save this for the next time RSD or overwhelm decides to rock up uninvited 🤍' }));
     sec.appendChild(h('a', { class: 'rsd-pulse', href: 'https://pulsetto.tech', target: '_blank', rel: 'noopener' }, [h('span', { class: 'rsd-pulse-ic', 'aria-hidden': 'true', text: '🛒' }), h('span', null, [h('b', { text: 'Pulsetto vagus nerve stimulator' }), h('span', null, ['Use code ', h('code', { text: 'Neurospicy' }), ' at checkout for 10% off 🥹❤️'])])]));
     return sec;
+  }
+  /* ---------------- Money Magic (BONUS week): little activities right under the videos ----------------
+     All saved together in 'bt-money-magic' (syncs like everything else). */
+  var MM_K = 'bt-money-magic', MM_PLAYLIST = 'https://open.spotify.com/playlist/2szR02iEOewaYkWKufielC';
+  function mmGet() { var d = rd(MM_K) || {}; return d; }
+  function mmSet(fn) { var d = mmGet(); fn(d); d.at = Date.now(); wr(MM_K, d); mmBookSoon(); return d; }
+  function mmTa(val, ph, rows, onv) { var t = h('textarea', { class: 'mm-in', rows: String(rows || 3), placeholder: ph || 'Write whatever comes up…' }); t.value = val || ''; var tm; t.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { onv(t.value); }, 350); }); t.addEventListener('blur', function () { onv(t.value); }); return t; }
+  function mmIn(val, ph, onv, cls) { var t = h('input', { class: 'mm-in ' + (cls || ''), type: 'text', placeholder: ph || '' }); t.value = val || ''; t.addEventListener('input', function () { onv(t.value); }); return t; }
+  function mmBox(kicker, title, sub, kids) { return h('section', { class: 'mm' }, [h('span', { class: 'mm-k', text: kicker }), h('h2', { class: 'mm-h', text: title }), sub ? h('p', { class: 'mm-s', text: sub }) : null].concat(kids)); }
+  function mmToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  // Part 2: money story timeline
+  function mmStory() {
+    var list = h('div', { class: 'mm-rows' });
+    function draw() {
+      list.innerHTML = ''; var rows = mmGet().story || [];
+      if (!rows.length) rows = [{}];
+      rows.forEach(function (r, i) {
+        var set = function (k) { return function (v) { mmSet(function (d) { d.story = d.story || []; d.story[i] = Object.assign({}, d.story[i] || {}, (function () { var o = {}; o[k] = v; return o; })()); }); }; };
+        var whose = h('div', { class: 'mm-seg' }, [['mine', 'Mine'], ['borrowed', 'Borrowed']].map(function (o) { return h('button', { type: 'button', class: 'mm-chip' + (r.whose === o[0] ? ' on' : ''), text: o[1], onclick: function () { set('whose')(r.whose === o[0] ? '' : o[0]); draw(); } }); }));
+        list.appendChild(h('div', { class: 'mm-row' }, [
+          h('span', { class: 'mm-row-n', text: String(i + 1) }),
+          h('div', { class: 'mm-row-b' }, [
+            mmIn(r.when, 'When? e.g. age 8, my first job', set('when'), 'sm'),
+            mmTa(r.what, 'What happened, or what did you see or hear about money?', 2, set('what')),
+            mmIn(r.rule, 'The money rule I picked up, e.g. “Money is hard to come by”', set('rule')),
+            h('div', { class: 'mm-q' }, [h('span', { text: 'Is this rule mine, or did I pick it up from someone else?' }), whose])])]));
+      });
+    }
+    draw();
+    return mmBox('Your money story', 'Map where your money rules came from', 'One moment per card: something you saw, heard or lived around money growing up. Then name the rule it taught you.', [list,
+      h('button', { type: 'button', class: 'mm-add', text: '+ Add another moment', onclick: function () { mmSet(function (d) { d.story = d.story || [{}]; if (!d.story.length) d.story.push({}); d.story.push({}); }); draw(); } })]);
+  }
+
+  // Part 3 + the bonus: money language swaps
+  var MM_SWAPS = [['I can’t afford it', 'How can I afford it?'], ['It’s not in the budget', 'It’s not a priority right now'], ['I have to pay this bill', 'This is an investment in the life I’ve created'], ['I’m terrible with money', 'I’m becoming someone who manages money well'], ['There’s never enough', 'There’s enough, and more is on its way'], ['I don’t want to be broke', 'I want money to feel easy and safe']];
+  function mmSwaps(bonus) {
+    var SK = bonus ? 'flips' : 'swaps', mine = h('div', { class: 'mm-rows' });
+    function draw() {
+      mine.innerHTML = ''; var rows = (mmGet()[SK] || []).concat([{}]);
+      rows.forEach(function (r, i) {
+        var set = function (k) { return function (v) { mmSet(function (d) { d[SK] = d[SK] || []; d[SK][i] = Object.assign({}, d[SK][i] || {}); d[SK][i][k] = v; }); }; };
+        mine.appendChild(h('div', { class: 'mm-swap mine' }, [mmIn(r.old, bonus ? 'I don’t want…' : 'What I say now', set('old')), h('span', { class: 'mm-arrow', 'aria-hidden': 'true', text: '→' }), mmIn(r.nw, bonus ? 'What I want instead' : 'What I’ll say instead', set('nw'))]));
+      });
+    }
+    draw();
+    var rf = resource('reframe');
+    return mmBox(bonus ? 'Flip it' : 'Watch your language', bonus ? 'Give your RAS something useful to look for' : 'Swap your money words', bonus ? 'Your brain can’t look for a “don’t”. Turn each “I don’t want…” into what you do want.' : 'Here are some swaps to start with. Then catch your own and rewrite them, aiming for the next believable step.', [
+      h('ul', { class: 'mm-swaps' }, MM_SWAPS.filter(function (s, i) { return bonus ? i >= 4 : i < 5; }).map(function (s) { return h('li', { class: 'mm-swap' }, [h('s', { text: s[0] }), h('span', { class: 'mm-arrow', 'aria-hidden': 'true', text: '→' }), h('b', { text: s[1] })]); })),
+      h('h3', { class: 'mm-h3', text: 'Your own' }), mine,
+      h('button', { type: 'button', class: 'mm-add', text: '+ Add another', onclick: function () { var s = mmGet()[SK] || []; if (s.length && !tx((s[s.length - 1] || {}).old) && !tx((s[s.length - 1] || {}).nw)) return; mmSet(function (d) { d[SK] = d[SK] || []; d[SK].push({}); }); draw(); } }),
+      rf ? h('a', { class: 'mm-link', href: resHref(rf) }, [h('b', { text: 'Stuck on one? Try the Reframe Generator →' }), h('span', { text: 'It gives you new angles on any belief.' })]) : null]);
+  }
+
+  // Part 4: the conversation with money. Three chairs, one under the other, each with a sketch of where you sit.
+  var MM_CHAIRS = [
+    ['Chair one · You', 'Sit in your chair and talk to money. Say all of it: the frustration, the blame, the begging, the anger.', 'Money, I want to tell you…'],
+    ['Chair two · Money', 'Get up and sit in money’s chair. Shake off being you. Now answer as money: how does it feel being treated this way? Where would it love to hang out more?', 'As money, I want you to know…'],
+    ['Chair three · The observer', 'Move to the third chair and watch the two of them like a fly on the wall. What do you notice? What would make this relationship healthier? What advice would you give them both to reconcile their relationship?', 'Watching the two of them, I notice…']];
+  function mmChairSide(x, y, right, fill) { // a chair from the side; right = facing right (back on the left)
+    var b = right ? x - 44 : x + 44, f = right ? x + 40 : x - 40;
+    return '<path d="M' + b + ' ' + (y - 96) + ' L' + b + ' ' + (y + 62) + ' M' + b + ' ' + y + ' L' + f + ' ' + y + ' M' + f + ' ' + y + ' L' + f + ' ' + (y + 62) + '" stroke="#4E0C08" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<path d="M' + b + ' ' + (y - 12) + ' L' + f + ' ' + (y - 12) + ' L' + f + ' ' + (y + 6) + ' L' + b + ' ' + (y + 6) + 'Z" fill="' + fill + '" stroke="#4E0C08" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M' + b + ' ' + (y - 92) + ' q' + (right ? 14 : -14) + ' 40 0 76" fill="' + fill + '" stroke="#4E0C08" stroke-width="5"/>';
+  }
+  function mmChairFront(x, y, fill) {
+    return '<rect x="' + (x - 40) + '" y="' + (y - 92) + '" width="80" height="70" rx="12" fill="' + fill + '" stroke="#4E0C08" stroke-width="5"/>' +
+      '<path d="M' + (x - 50) + ' ' + (y - 18) + ' L' + (x + 50) + ' ' + (y - 18) + ' L' + (x + 44) + ' ' + y + ' L' + (x - 44) + ' ' + y + 'Z" fill="' + fill + '" stroke="#4E0C08" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M' + (x - 40) + ' ' + y + ' L' + (x - 44) + ' ' + (y + 50) + ' M' + (x + 40) + ' ' + y + ' L' + (x + 44) + ' ' + (y + 50) + '" stroke="#4E0C08" stroke-width="7" stroke-linecap="round"/>';
+  }
+  function mmChairSketch(at) {
+    var P = [[190, 300], [610, 300], [400, 150]], p = P[at];
+    var s = '<svg viewBox="0 -50 800 490" role="img" aria-label="Three chairs: you and money facing each other, the observer set back between them. You’re in chair ' + (at + 1) + '.">' +
+      '<defs><filter id="mmrough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>' +
+      '<g filter="url(#mmrough)">' +
+      '<path d="M40 372 Q400 356 760 374" stroke="#B9ADAA" stroke-width="4" fill="none" stroke-dasharray="14 12" stroke-linecap="round"/>' +
+      '<path d="M372 168 Q300 220 240 268 M428 168 Q500 220 560 268" stroke="#B9ADAA" stroke-width="3.5" fill="none" stroke-dasharray="6 10" stroke-linecap="round"/>' +
+      '<path d="M268 286 L532 286" stroke="#E8338A" stroke-width="3.5" fill="none" stroke-dasharray="4 12" stroke-linecap="round"/>' +
+      mmChairSide(P[0][0], P[0][1], true, at === 0 ? '#F4C2F7' : '#FFF4EE') + mmChairSide(P[1][0], P[1][1], false, at === 1 ? '#F4C2F7' : '#FFF4EE') + mmChairFront(P[2][0], P[2][1], at === 2 ? '#F4C2F7' : '#FFF4EE') +
+      '<circle cx="610" cy="236" r="26" fill="#F1F9A6" stroke="#4E0C08" stroke-width="4"/><text x="610" y="247" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="700" font-size="32" fill="#4E0C08">$</text>' +
+      '<path d="M362 34 q12 -16 24 0 q12 -16 24 0" stroke="#4E0C08" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="386" cy="40" r="5" fill="#4E0C08"/>' +
+      '</g>' +
+      '<g font-family="Patrick Hand SC,Patrick Hand,cursive" font-size="30" fill="#4E0C08" text-anchor="middle"><text x="190" y="418">1 · You</text><text x="610" y="418">2 · Money</text><text x="462" y="120" text-anchor="start">3 · Observer</text></g>' +
+      '<g class="mm-ring"><ellipse cx="' + p[0] + '" cy="' + (p[1] - 10) + '" rx="96" ry="128" fill="none" stroke="#C9D400" stroke-width="7" stroke-linecap="round" transform="rotate(-6 ' + p[0] + ' ' + p[1] + ')"/><ellipse cx="' + (p[0] + 4) + '" cy="' + (p[1] - 14) + '" rx="104" ry="122" fill="none" stroke="#C9D400" stroke-width="3.5" stroke-dasharray="26 16" transform="rotate(4 ' + p[0] + ' ' + p[1] + ')"/>' +
+      '<rect x="' + (p[0] - 92) + '" y="' + (p[1] - 186) + '" width="184" height="44" rx="22" fill="#F1F9A6" stroke="#1F1412" stroke-width="3"/><text x="' + p[0] + '" y="' + (p[1] - 156) + '" text-anchor="middle" font-family="Patrick Hand SC,Patrick Hand,cursive" font-size="26" fill="#1F1412">YOU’RE HERE</text></g></svg>';
+    var d = h('figure', { class: 'mm-sketch' }); d.innerHTML = s; return d;
+  }
+  function mmChairs() {
+    var d = mmGet().chairs || {};
+    return mmBox('Do it with me', 'The conversation with money', 'Set up three chairs (or three spots on the floor) like the sketch. Pause the video when it’s time, and write as you go, one chair at a time.',
+      MM_CHAIRS.map(function (c, i) {
+        return h('div', { class: 'mm-chair' }, [
+          h('div', { class: 'mm-chair-h' }, [h('span', { class: 'mm-row-n', text: String(i + 1) }), h('b', { class: 'mm-chair-t', text: c[0] })]),
+          mmChairSketch(i),
+          h('p', { class: 'mm-s', text: c[1] }),
+          mmTa(d[i], c[2], 6, function (v) { mmSet(function (x) { x.chairs = x.chairs || {}; x.chairs[i] = v; }); }),
+          i < 2 ? h('p', { class: 'mm-next', text: '↓ Now move to chair ' + (i + 2) }) : h('p', { class: 'mm-done', text: 'Beautiful. Take a breath, then answer your notebook questions below.' })]);
+      }));
+  }
+
+  // Part 5: the $1,000 list + the money playlist
+  function mmThousand() {
+    var list = h('ol', { class: 'mm-list' }), count = h('span', { class: 'mm-count' }), nudge = h('p', { class: 'mm-nudge' });
+    function upd() { var n = (mmGet().k1 || []).filter(function (x) { return tx(x); }).length; count.textContent = n + ' / 50'; count.style.setProperty('--p', Math.min(100, n * 2)); nudge.textContent = n >= 50 ? 'Fifty! Read it back. That’s what $1,000 can do. 🎉' : n >= 30 ? 'Past 30: this is where your brain starts to flip. Keep going.' : n >= 10 ? 'Keep pushing. Somewhere around 30, it starts to feel different.' : ''; }
+    function draw() {
+      list.innerHTML = ''; var it = mmGet().k1 || [], shown = 50;
+      var add = function (i) { list.appendChild(h('li', null, [mmIn(it[i], i === 0 ? 'e.g. Feed my dogs for months' : '', function (v) { mmSet(function (d) { d.k1 = d.k1 || []; d.k1[i] = v; }); upd(); })])); };
+      for (var i = 0; i < shown; i++) add(i);
+      upd();
+    }
+    draw();
+    var play = h('div', { class: 'mm-rows' }), pl = (mmGet().play || []);
+    for (var i = 0; i < 5; i++) (function (i) { play.appendChild(mmIn(pl[i], ['I enjoy receiving money', 'I am safe while building wealth', 'Money supports me', 'I make thoughtful money decisions', 'I’m becoming someone who manages money well'][i], function (v) { mmSet(function (d) { d.play = d.play || []; d.play[i] = v; }); })); })(i);
+    return h('div', { class: 'mm-stack' }, [
+      mmBox('The $1,000 list', 'Write 50 things $1,000 could get you', 'Not 10, not 20. Fifty. Big, small, silly, practical.', [count, list, nudge]),
+      mmBox('Your money playlist', 'Five lines to play on repeat', 'New beliefs that feel possible right now. Read them, record yourself saying them, play them in the car. The goal is familiarity, not motivation.', [play,
+        h('a', { class: 'mm-link spot', href: MM_PLAYLIST, target: '_blank', rel: 'noopener' }, [h('span', { class: 'mm-spot', 'aria-hidden': 'true', text: '♫' }), h('span', null, [h('b', { text: 'Sav’s money manifestation playlist' }), h('span', { text: 'The one I played every morning in the shower. Spotify · opens in a new tab' })])])])]);
+  }
+
+  // Part 9: which money state are you in?
+  var MM_STATES = [
+    ['Straight through you', 'Money comes in and goes straight out.', 'The dropped potato. Put your oven mitts on: next time money lands, pause before it goes. Hold it a little longer, and notice any “I don’t deserve this” feeling.'],
+    ['Held too tight', 'You save it and you’re scared to spend it.', 'The potato left in the oven. Money is meant to move. Spend a little on something you truly enjoy this week, and notice it comes back.'],
+    ['Spend, guilt, save, repeat', 'The rollercoaster between the two.', 'Feast and famine. Before you spend or save, feet on the floor and breathe. Choose from calm, not from guilt.'],
+    ['Flow', 'It comes, it goes, you enjoy it, you trust it’ll come back.', 'This is the goal. Keep celebrating money in and money out, and keep it moving.']];
+  function mmState() {
+    var out = h('div', { class: 'mm-state-out' }), btns = h('div', { class: 'mm-states' });
+    function draw() {
+      var s = mmGet().state; btns.innerHTML = '';
+      MM_STATES.forEach(function (st, i) { btns.appendChild(h('button', { type: 'button', class: 'mm-st' + (s === i + 1 ? ' on' : ''), onclick: function () { mmSet(function (d) { d.state = i + 1; }); draw(); } }, [h('span', { class: 'mm-st-n', text: String(i + 1) }), h('span', null, [h('b', { text: st[0] }), h('span', { text: st[1] })])])); });
+      out.innerHTML = ''; if (s) out.appendChild(h('p', null, [h('b', { text: 'Your next step: ' }), MM_STATES[s - 1][2]]));
+    }
+    draw();
+    return mmBox('Quick check', 'Which money state are you in most?', 'Tap the one that sounds most like you right now. It can change, and that’s the point.', [btns, out]);
+  }
+
+  // Part 11: then vs now
+  function mmEnd() {
+    var then = tx((comp().j || {}).mm1_0);
+    return mmBox('Then and now', 'Your money sentence from Part 1', then ? null : 'You didn’t write one in Part 1. That’s okay: write how you felt about money back then in your notebook below, then today’s version.', then ? [h('blockquote', { class: 'mm-then', text: then }), h('p', { class: 'mm-s', text: 'Leave it exactly as it is. Write today’s version in your notebook below.' })] : []);
+  }
+
+  // Part 12: find your frequency. Their answers become a picture of money, before and after.
+  var MM_PIC = [['colour', 'Colour', 'e.g. dull green'], ['shape', 'Shape', 'e.g. a round bowl'], ['temp', 'Temperature', 'e.g. cold'], ['sound', 'Sound', 'e.g. silent'], ['move', 'Still or moving?', 'e.g. still, floating']];
+  var MM_COL = [[/gold/, '#E7B416'], [/yellow|sun/, '#F6D531'], [/orange/, '#F2994A'], [/red|crimson/, '#E5534B'], [/pink|rose/, '#F4A3D6'], [/purple|violet|lilac|lavender/, '#A77BDB'], [/teal|aqua|turquoise/, '#36B3A8'], [/blue|navy/, '#5B8DEF'], [/green|emerald/, '#5DBB63'], [/silver/, '#C9D2DA'], [/grey|gray/, '#9C9393'], [/brown/, '#8B5E3C'], [/black/, '#2A2222'], [/white|clear/, '#F7F3F0'], [/rainbow/, 'rainbow']];
+  function mmPicSvg(o, x, label) {
+    o = o || {}; var c = String(o.colour || '').toLowerCase(), sh = String(o.shape || '').toLowerCase(), tp = String(o.temp || '').toLowerCase(), so = String(o.sound || '').trim(), mv = String(o.move || '').toLowerCase();
+    var col = '#D9CFCB'; MM_COL.some(function (m) { if (m[0].test(c)) { col = m[1]; return true; } });
+    var dull = /dull|dark|muddy|faded|grey|gray|dead/.test(c + ' ' + mv), bright = /bright|glow|radiant|shin|sparkl|vibrant|neon/.test(c + ' ' + sh + ' ' + mv);
+    var fill = col === 'rainbow' ? 'url(#mmrb)' : col, op = dull ? 0.55 : 1, y = 200, r = 78;
+    var hot = /hot|warm|burn|fire|toasty|summer/.test(tp), cold = /cold|cool|icy|ice|freez|chilly/.test(tp);
+    var still = /still|stuck|static|dead|frozen|not moving|nothing|sitting/.test(mv) && !/not still/.test(mv), fast = /fast|vibrat|buzz|excit|bounc|danc|run|zoom|shak|wild/.test(mv), drift = !still && !fast && mv;
+    var shape;
+    if (/star/.test(sh)) shape = '<path d="M0 -84 L22 -26 L84 -26 L34 10 L52 72 L0 36 L-52 72 L-34 10 L-84 -26 L-22 -26 Z"/>';
+    else if (/heart/.test(sh)) shape = '<path d="M0 70 C-90 10 -70 -70 0 -36 C70 -70 90 10 0 70 Z"/>';
+    else if (/triang|pyramid/.test(sh)) shape = '<path d="M0 -84 L80 66 L-80 66 Z"/>';
+    else if (/diamond|gem|crystal/.test(sh)) shape = '<path d="M0 -86 L66 0 L0 86 L-66 0 Z"/>';
+    else if (/square|box|cube|brick|block|rect|note|bill|card|paper/.test(sh)) shape = '<rect x="-80" y="-56" width="160" height="112" rx="10"/>';
+    else if (/bowl/.test(sh)) shape = '<path d="M-84 -14 L84 -14 Q80 70 0 70 Q-80 70 -84 -14 Z"/>';
+    else if (/blob|cloud|morph|chang|wav|liquid|water|flow/.test(sh)) shape = '<path d="M-70 -30 C-80 -80 -10 -90 10 -60 C40 -96 96 -60 74 -10 C108 20 70 80 20 62 C-10 92 -76 76 -66 30 C-100 14 -92 -20 -70 -30 Z"/>';
+    else shape = '<circle r="' + r + '"/>';
+    var halo = hot ? '<circle r="118" fill="url(#mmhot)"/>' : cold ? '<circle r="118" fill="url(#mmcold)"/>' : bright ? '<circle r="112" fill="url(#mmglow)"/>' : '';
+    var frost = cold ? '<g stroke="#9CC9F2" stroke-width="3" stroke-linecap="round"><path d="M-104 -60 l12 0 m-6 -6 l0 12"/><path d="M98 -40 l12 0 m-6 -6 l0 12"/><path d="M86 70 l12 0 m-6 -6 l0 12"/></g>' : '';
+    var heat = hot ? '<g stroke="#F2994A" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"><path d="M-30 -110 q-8 -10 0 -20 q8 -10 0 -20"/><path d="M0 -112 q-8 -10 0 -20 q8 -10 0 -20"/><path d="M30 -110 q-8 -10 0 -20 q8 -10 0 -20"/></g>' : '';
+    var motion = fast ? '<g stroke="#4E0C08" stroke-width="4" stroke-linecap="round" fill="none"><path d="M-118 -20 l-22 0 M-120 10 l-30 0 M-116 40 l-20 0 M118 -20 l22 0 M120 10 l30 0 M116 40 l20 0"/></g>' : drift ? '<g stroke="#4E0C08" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".7"><path d="M-130 60 q20 -14 40 0 q20 14 40 0"/><path d="M90 -70 q16 -10 32 0"/></g>' : '<g stroke="#B9ADAA" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M-70 98 L70 98"/></g>';
+    var quiet = !so || /silen|quiet|nothing|none|no sound/i.test(so);
+    var sound = quiet ? '<text x="0" y="148" text-anchor="middle" font-family="Patrick Hand SC,Patrick Hand,cursive" font-size="22" fill="#8A7471">' + (so ? '…' + mmEsc(so) + '…' : '') + '</text>'
+      : '<g stroke="#E8338A" stroke-width="4" fill="none" stroke-linecap="round"><path d="M96 -10 q12 12 0 24"/><path d="M110 -24 q24 26 0 52"/></g><text x="0" y="148" text-anchor="middle" font-family="Patrick Hand SC,Patrick Hand,cursive" font-size="24" fill="#E8338A">♪ ' + mmEsc(so).slice(0, 34) + ' ♪</text>';
+    var anim = fast ? 'mm-buzz' : drift ? 'mm-float' : '';
+    return '<g transform="translate(' + x + ' 0)"><text x="0" y="52" text-anchor="middle" font-family="Patrick Hand SC,Patrick Hand,cursive" font-size="30" fill="#A8231F">' + label + '</text>' +
+      '<g transform="translate(0 ' + y + ')">' + halo + heat + frost + motion + '<g class="' + anim + '"><g fill="' + fill + '" fill-opacity="' + op + '" stroke="#4E0C08" stroke-width="5" stroke-linejoin="round" filter="url(#mmrough2)">' + shape + '</g>' +
+      (bright ? '<g fill="#FFF" opacity=".9"><path d="M-40 -40 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z"/></g>' : '') + '</g>' + sound + '</g>' +
+      '<text x="0" y="392" text-anchor="middle" font-family="Poppins,sans-serif" font-size="15" fill="#4A3A38">' + mmEsc([o.colour, o.shape, o.temp, o.move].filter(function (v) { return tx(v); }).join(' · ')).slice(0, 60) + '</text></g>';
+  }
+  function mmEsc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mmPicFull(pic) {
+    pic = pic || {};
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420"><defs>' +
+      '<filter id="mmrough2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>' +
+      '<radialGradient id="mmhot"><stop offset="0" stop-color="#FFB25B" stop-opacity=".7"/><stop offset="1" stop-color="#FFB25B" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="mmcold"><stop offset="0" stop-color="#9CC9F2" stop-opacity=".7"/><stop offset="1" stop-color="#9CC9F2" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="mmglow"><stop offset="0" stop-color="#F1F9A6" stop-opacity=".9"/><stop offset="1" stop-color="#F1F9A6" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="mmrb" x1="0" x2="1"><stop offset="0" stop-color="#E5534B"/><stop offset=".25" stop-color="#F6D531"/><stop offset=".5" stop-color="#5DBB63"/><stop offset=".75" stop-color="#5B8DEF"/><stop offset="1" stop-color="#A77BDB"/></linearGradient>' +
+      '<style>.mm-buzz{animation:mmbz .18s linear infinite}.mm-float{animation:mmfl 3s ease-in-out infinite}@keyframes mmbz{0%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}@keyframes mmfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@media (prefers-reduced-motion:reduce){.mm-buzz,.mm-float{animation:none}}</style></defs>' +
+      '<rect width="800" height="420" rx="28" fill="#FFF4EE"/>' + mmPicSvg(pic.before, 200, 'Money, before') +
+      '<path d="M372 196 q28 -14 56 0 m-14 -12 l14 12 l-16 10" stroke="#4E0C08" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + mmPicSvg(pic.after, 600, 'My new money') + '</svg>';
+  }
+  function mmPic() {
+    var view = h('figure', { class: 'mm-picview' }), t = null;
+    function draw() { view.innerHTML = mmPicFull(mmGet().pic); clearTimeout(t); t = setTimeout(mmPicPng, 900); }
+    function col(which, title, sub) {
+      var v = (mmGet().pic || {})[which] || {};
+      return h('div', { class: 'mm-pic ' + which }, [h('b', { class: 'mm-chair-t', text: title }), h('p', { class: 'mm-s', text: sub })].concat(MM_PIC.map(function (q) {
+        return h('label', { class: 'mm-pl' }, [h('span', { text: q[1] }), mmIn(v[q[0]], q[2], function (x) { mmSet(function (dd) { dd.pic = dd.pic || {}; dd.pic[which] = Object.assign({}, dd.pic[which] || {}); dd.pic[which][q[0]] = x; }); draw(); })]);
+      })));
+    }
+    draw();
+    return mmBox('Do it with me', 'Find your money frequency', 'Close your eyes and picture money while Sav talks you through it. Write down what you see before you change anything. Your answers draw the picture.', [
+      h('div', { class: 'mm-pics' }, [col('before', 'How money looks to me now', 'Don’t judge it, just describe it.'), col('after', 'My new picture of money', 'Now change it: warmer, brighter, more movement. One quality at a time.')]),
+      view,
+      h('button', { type: 'button', class: 'bt-btn lime', text: '⬇ Save my money picture', onclick: function () { mmPicPng(function (url) { if (!url) return; var a = document.createElement('a'); a.href = url; a.download = 'my-money-picture.png'; document.body.appendChild(a); a.click(); a.remove(); }); } }),
+      h('p', { class: 'mm-done', text: 'Every time you think about money, think about your new picture.' })]);
+  }
+  // a still picture of it for their Becoming Book (and to download)
+  function mmPicPng(cb) {
+    try {
+      var pic = mmGet().pic; if (!pic || !(pic.before || pic.after)) { if (cb) cb(null); return; }
+      var img = new Image(), svg = mmPicFull(pic).replace(/<style>.*?<\/style>/, '');
+      img.onload = function () { try { var c = document.createElement('canvas'); c.width = 800; c.height = 420; c.getContext('2d').drawImage(img, 0, 0, 800, 420); var url = c.toDataURL('image/png'); var cur = mmGet(); if (cur.picImg !== url) { cur.picImg = url; wr(MM_K, cur); mmBookSoon(); } if (cb) cb(url); } catch (e) { if (cb) cb(null); } };
+      img.onerror = function () { if (cb) cb(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    } catch (e) { if (cb) cb(null); }
+  }
+
+  // Everything from Money Magic (activities + notebook answers) lives in ONE "My Money Story" entry in their Becoming Book,
+  // kept up to date as they go.
+  var mmBookT = null;
+  function mmBookSoon() { clearTimeout(mmBookT); mmBookT = setTimeout(mmBook, 600); }
+  function mmBook() {
+    try {
+      var m = mmGet(), j = comp().j || {}, w = course().weeks.filter(function (x) { return x.week === 99; })[0], data = {}, nonEmpty = function (v) { return Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : tx(v); };
+      var clean = function (o) { Object.keys(o).forEach(function (k) { if (!nonEmpty(o[k])) delete o[k]; }); return o; };
+      if (!w) return;
+      (w.lessons || []).forEach(function (l) {
+        var sec = {}, id = l.id;
+        if (id === 'mm2') sec['My money story'] = (m.story || []).map(function (r) { return clean({ 'When': tx(r && r.when), 'What happened': tx(r && r.what), 'The rule I picked up': tx(r && r.rule), 'Mine or borrowed': r && r.whose === 'mine' ? 'Mine' : r && r.whose === 'borrowed' ? 'Borrowed' : '' }); }).filter(nonEmpty);
+        if (id === 'mm3' || id === 'mm13') sec[id === 'mm3' ? 'My money language swaps' : 'My flips'] = (m[id === 'mm3' ? 'swaps' : 'flips'] || []).filter(function (r) { return r && (tx(r.old) || tx(r.nw)); }).map(function (r) { return tx(r.nw) ? (tx(r.old) ? tx(r.old) + ' → ' : '') + tx(r.nw) : tx(r.old); });
+        if (id === 'mm4') sec['The conversation with money'] = clean({ 'Chair one: me': tx((m.chairs || {})[0]), 'Chair two: money': tx((m.chairs || {})[1]), 'Chair three: the observer': tx((m.chairs || {})[2]) });
+        if (id === 'mm5') { sec['My $1,000 list'] = (m.k1 || []).map(tx).filter(Boolean); sec['My money playlist'] = (m.play || []).map(tx).filter(Boolean); }
+        if (id === 'mm9' && m.state) sec['My money state'] = MM_STATES[m.state - 1][0];
+        if (id === 'mm12') { var pic = m.pic || {}, lab = function (o) { var r = {}; MM_PIC.forEach(function (q) { if (tx((o || {})[q[0]])) r[q[1]] = tx(o[q[0]]); }); return r; }; if (m.picImg) sec['My money picture'] = m.picImg; sec['How money looked to me'] = lab(pic.before); sec['My new picture of money'] = lab(pic.after); }
+        (l.prompts || []).forEach(function (q, i) { var a = tx(j[id + '_' + i]); if (a) sec[q[0]] = a; });
+        if (tx(j[id + '_n'])) sec['My notes'] = tx(j[id + '_n']);
+        clean(sec); if (Object.keys(sec).length) data[l.title] = sec;
+      });
+      var raw = rd('bt-saves'), d = raw && raw.items ? raw : { items: [] }, it = d.items.filter(function (x) { return x.id === 'money-story'; })[0], has = Object.keys(data).length;
+      if (!has && !it) return;
+      if (!has) { d.items = d.items.filter(function (x) { return x.id !== 'money-story'; }); wr('bt-saves', d); return; }
+      if (it && JSON.stringify(it.data) === JSON.stringify(data)) return;
+      if (!it) { it = { id: 'money-story', tool: 'money-magic', title: 'My Money Story' }; d.items.push(it); }
+      it.data = data; it.at = Date.now(); wr('bt-saves', d);
+    } catch (e) { console.warn('money story', e); }
+  }
+  function mmActivity(id) {
+    try {
+      if (id === 'mm2') return mmStory();
+      if (id === 'mm3') return mmSwaps(false);
+      if (id === 'mm4') return mmChairs();
+      if (id === 'mm5') return mmThousand();
+      if (id === 'mm9') return mmState();
+      if (id === 'mm11') return mmEnd();
+      if (id === 'mm12') return mmPic();
+      if (id === 'mm13') return mmSwaps(true);
+    } catch (e) { console.warn('money magic', e); }
+    return null;
   }
   // Lesson 5 (week 4): ECT. What it changed for the people who did it, in their words, and the way to the ECT page
   var LESSON_ECT = { w4l5: 1 };
@@ -3511,6 +3771,7 @@
     drawNext();
     wrap.appendChild(h('div', { class: 'bt-les-actions' }, [doneBtn, nextSlot]));
     if (id === 'w3b1') wrap.appendChild(rsdSteps());
+    var mmA = /^mm\d+$/.test(id) ? mmActivity(id) : null; if (mmA) wrap.appendChild(mmA);
     // an in-app version of this lesson's activity goes right at the top, under the video, so it doesn't get missed
     // Lesson 3: Naming Emotions: the What am I feeling? check-in lives in the Emotional Blueprint
     if (id === 'w4a2') { wrap.appendChild(bpBuilder()); bpVideoPop(); }
@@ -3847,7 +4108,7 @@
     });
     return out.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
   }
-  function setJournal(key, val) { var c = comp(); c.j = c.j || {}; c.j[key] = val; wr(K.comp, c); }
+  function setJournal(key, val) { var c = comp(); c.j = c.j || {}; c.j[key] = val; wr(K.comp, c); if (/^mm\d+_/.test(key)) mmBookSoon(); }
   function journalEditor(key, val, onDone) {
     var ta = h('textarea', { class: 'bt-in bk-ta', rows: '4', 'aria-label': 'Your answer' }); ta.value = val || '';
     return h('div', { class: 'bk-edit' }, [ta, h('div', { class: 'bt-row' }, [

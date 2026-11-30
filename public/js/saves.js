@@ -9,7 +9,8 @@
     'rewind': { name: 'REWIND', keys: ['rewind-v1'], href: '/tools/rewind.html' },
     'coming-home': { name: 'Coming Home', keys: ['coming-home-v3'], href: '/tools/coming-home.html' },
     'emotional-blueprint': { name: 'Emotional Blueprint', keys: ['emotional-blueprint-v1', 'what-am-i-feeling-v1'], href: '/tools/emotional-blueprint.html' },
-    'breaking-out': { name: 'Breaking Out of Your Box', keys: ['program-decoder-v1'], href: 'BreakingOut.dc.html' }
+    'breaking-out': { name: 'Breaking Out of Your Box', keys: ['program-decoder-v1'], href: 'BreakingOut.dc.html' },
+    'money-magic': { name: 'Money Magic', keys: [], href: '#Lesson-mm1', auto: true }
   };
 
   function h(tag, attrs, kids) {
@@ -83,7 +84,8 @@
     var keys = Object.keys(item.data || {});
     var any = false, ans = item.img ? h('details', { class: 'bs-more' }, [h('summary', { text: 'See all my answers' })]) : body;
     if (item.img) body.appendChild(h('img', { class: 'bs-shot', src: item.img, alt: (item.title || t.name) + ', as saved' }));
-    keys.forEach(function (k) { var r = value(item.data[k]); if (r) { any = true; ans.appendChild(r); } });
+    keys.forEach(function (k) { var r = value(item.data[k]); if (r) { any = true; if (t.auto) ans.appendChild(h('h3', { class: 'bs-sec', text: k })); ans.appendChild(r); } });
+    if (t.auto) body.insertBefore(h('p', { class: 'bs-muted', text: 'This one fills itself in as you go through Money Magic.' }), body.children[1] || null);
     if (item.img && any) body.appendChild(ans);
     if (!any && !item.img) body.appendChild(h('p', { class: 'bs-muted', text: 'Nothing written in this one.' }));
     sheet(item.title || t.name, body, function (close) {
