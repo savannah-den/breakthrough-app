@@ -143,5 +143,111 @@
     "id": "w4l4",
     "field": "vimeo",
     "from": ""
+  },
+  {
+    "id": "mm1",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251198502"
+  },
+  {
+    "id": "mm2",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251199219"
+  },
+  {
+    "id": "mm3",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251200891"
+  },
+  {
+    "id": "mm4",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251200890"
+  },
+  {
+    "id": "mm6",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251192936"
+  },
+  {
+    "id": "mm7",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251192635"
+  },
+  {
+    "id": "mm1",
+    "field": "prompts",
+    "from": [
+      [
+        "In one sentence, how would you describe your relationship with money right now?",
+        "Write it fast and don’t tidy it up. Leave it exactly as it is, because you’ll come back to it at the very end."
+      ],
+      [
+        "What is money showing you about yourself at the moment?",
+        "Money doesn’t create our patterns, it reveals them. What pattern keeps showing up?"
+      ]
+    ]
+  },
+  {
+    "id": "mm2",
+    "field": "prompts",
+    "from": [
+      [
+        "Looking at your money story, which rule has cost you the most?",
+        "What has it stopped you doing, buying, asking for or receiving?"
+      ],
+      [
+        "What would you rather believe instead?",
+        "Make it the next believable step, something that feels possible right now."
+      ]
+    ]
+  },
+  {
+    "id": "mm3",
+    "field": "prompts",
+    "from": [
+      [
+        "When do the old money phrases come out most?",
+        "At the checkout, with your partner, looking at your account, talking with friends? Notice the moments."
+      ],
+      [
+        "How does it feel in your body to say the new version?",
+        "Say one of your swaps out loud. What changes?"
+      ]
+    ]
+  },
+  {
+    "id": "mm11",
+    "field": "prompts",
+    "from": [
+      [
+        "Write today’s version of your money sentence.",
+        "Your Part 1 sentence is above. What’s changed? Even a small shift counts."
+      ],
+      [
+        "Where do you tighten up around money?",
+        "Sending an invoice, checking your account, booking something nice? Next time: feet on the floor, breathe, do the thing, then celebrate it."
+      ]
+    ]
+  },
+  {
+    "id": "mm6",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251270367"
+  },
+  {
+    "id": "mm7",
+    "field": "vimeo",
+    "from": "https://vimeo.com/1251270368"
+  },
+  {
+    "id": "mm7",
+    "field": "prompts",
+    "from": [
+      [
+        "What energy do you usually bring to money?",
+        "Think about the last time you checked your account, paid a bill or got paid. What did you feel, and where did you feel it in your body?"
+      ]
+    ]
   }
 ]

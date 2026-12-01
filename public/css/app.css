@@ -4043,3 +4043,7 @@ textarea.mm-in{resize:vertical}
 .mm-next{margin:2px 0 0;text-align:center;font:19px 'Patrick Hand SC',cursive;letter-spacing:.04em;color:#A8231F}
 .mm-picview{margin:0;border-radius:22px;overflow:hidden;border:1.5px solid #EDE3DF}.mm-picview svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){.mm-ring{animation:none}}
+.mm-stems{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:10px}
+.mm-stems li::marker{font:700 14px 'Playfair Display',Georgia,serif;color:#A8231F}
+.mm-stems b{display:block;margin-bottom:4px;font-size:15px;color:#4E0C08}
+.mm-then{white-space:pre-wrap;max-height:320px;overflow:auto}

@@ -3196,6 +3196,15 @@
   function mmBox(kicker, title, sub, kids) { return h('section', { class: 'mm' }, [h('span', { class: 'mm-k', text: kicker }), h('h2', { class: 'mm-h', text: title }), sub ? h('p', { class: 'mm-s', text: sub }) : null].concat(kids)); }
   function mmToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
+  // Part 2: finish the sentences (the in-video activity)
+  var MM_STEMS = ['Money is…', 'People with money are…', 'If I had more money…', 'If I lost all my money…', 'Money always…', 'Money never…', 'I deserve…', 'Rich people…', 'Poor people…', 'Success means…', 'Wealthy people…', 'Growing up, money was…', 'The hardest thing about money is…', 'The best thing about money is…', 'I wish money…'];
+  function mmStems() {
+    var st = mmGet().stems || {};
+    return mmBox('Do it with me', 'Finish the sentences', 'First thing that pops into your head. Don’t edit, don’t judge, don’t try to sound positive. Pause the video and write at least three answers for each, or keep going until the flow runs out.',
+      [h('ol', { class: 'mm-stems' }, MM_STEMS.map(function (q, i) {
+        return h('li', null, [h('b', { text: q }), mmTa(st[i], 'Three quick answers…', 2, function (v) { mmSet(function (d) { d.stems = d.stems || {}; d.stems[i] = v; }); })]);
+      })), h('p', { class: 'mm-done', text: 'Now zoom out. What keeps showing up?' })]);
+  }
   // Part 2: money story timeline
   function mmStory() {
     var list = h('div', { class: 'mm-rows' });
@@ -3324,7 +3333,7 @@
   // Part 11: then vs now
   function mmEnd() {
     var then = tx((comp().j || {}).mm1_0);
-    return mmBox('Then and now', 'Your money sentence from Part 1', then ? null : 'You didn’t write one in Part 1. That’s okay: write how you felt about money back then in your notebook below, then today’s version.', then ? [h('blockquote', { class: 'mm-then', text: then }), h('p', { class: 'mm-s', text: 'Leave it exactly as it is. Write today’s version in your notebook below.' })] : []);
+    return mmBox('Then and now', 'What you wrote about money in Part 1', then ? null : 'You didn’t write one in Part 1. That’s okay: write how money felt back then in your notebook below, then today’s version.', then ? [h('blockquote', { class: 'mm-then', text: then }), h('p', { class: 'mm-s', text: 'Read it back. Then write today’s version in your notebook below.' })] : []);
   }
 
   // Part 12: find your frequency. Their answers become a picture of money, before and after.
@@ -3410,6 +3419,7 @@
       if (!w) return;
       (w.lessons || []).forEach(function (l) {
         var sec = {}, id = l.id;
+        if (id === 'mm2') { var stv = m.stems || {}, so = {}; MM_STEMS.forEach(function (q, i) { if (tx(stv[i])) so[q] = tx(stv[i]); }); sec['Finish the sentences'] = so; }
         if (id === 'mm2') sec['My money story'] = (m.story || []).map(function (r) { return clean({ 'When': tx(r && r.when), 'What happened': tx(r && r.what), 'The rule I picked up': tx(r && r.rule), 'Mine or borrowed': r && r.whose === 'mine' ? 'Mine' : r && r.whose === 'borrowed' ? 'Borrowed' : '' }); }).filter(nonEmpty);
         if (id === 'mm3' || id === 'mm13') sec[id === 'mm3' ? 'My money language swaps' : 'My flips'] = (m[id === 'mm3' ? 'swaps' : 'flips'] || []).filter(function (r) { return r && (tx(r.old) || tx(r.nw)); }).map(function (r) { return tx(r.nw) ? (tx(r.old) ? tx(r.old) + ' → ' : '') + tx(r.nw) : tx(r.old); });
         if (id === 'mm4') sec['The conversation with money'] = clean({ 'Chair one: me': tx((m.chairs || {})[0]), 'Chair two: money': tx((m.chairs || {})[1]), 'Chair three: the observer': tx((m.chairs || {})[2]) });
@@ -3430,7 +3440,7 @@
   }
   function mmActivity(id) {
     try {
-      if (id === 'mm2') return mmStory();
+      if (id === 'mm2') return h('div', { class: 'mm-stack' }, [mmStems(), mmStory()]);
       if (id === 'mm3') return mmSwaps(false);
       if (id === 'mm4') return mmChairs();
       if (id === 'mm5') return mmThousand();
