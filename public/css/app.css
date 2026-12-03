@@ -4047,3 +4047,27 @@ textarea.mm-in{resize:vertical}
 .mm-stems li::marker{font:700 14px 'Playfair Display',Georgia,serif;color:#A8231F}
 .mm-stems b{display:block;margin-bottom:4px;font-size:15px;color:#4E0C08}
 .mm-then{white-space:pre-wrap;max-height:320px;overflow:auto}
+
+/* Profile: your calls and last-call tasking (1:1) */
+.bt-hrs-n{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:13px;background:#fff;border:1.5px solid #1F1412}
+.bt-hrs-note{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#6A5A57}
+.bt-lastcall{background:#fff;border:2px solid #1F1412;border-radius:22px;padding:14px 16px;margin:0 0 14px;box-shadow:4px 4px 0 #BFE3D0;color:#1F1412;display:flex;flex-direction:column;gap:8px}
+.bt-lc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.bt-lc-d{font-size:13px;color:#6A5A57}
+.bt-tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bt-tasks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.45}
+.bt-tasks input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#4E0C08}
+.bt-tasks li.done span{text-decoration:line-through;color:#8A7A77}
+.bt-lc-more>summary{cursor:pointer;font-weight:600;font-size:14px;color:#A8231F}
+.bt-lc-all{font-size:13.5px;font-weight:600;color:#4E0C08}
+.bt-cn-b{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+.bt-cn-k{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#A8231F;margin-bottom:4px}
+.bt-cn-pts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.5}
+.bt-lastcall .bt-lc-all{color:#4E0C08!important;text-decoration:underline}
+.bt-cl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bt-cl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FCF7F5;border:1.5px solid #EDE3DF}
+.bt-cl.used{background:#EEF7EA;border-color:#C9E4BE}.bt-cl.booked{background:#FDFFE8;border-color:#1F1412}
+.bt-cl.open{border-style:dashed}
+.bt-cl-t{display:flex;flex-direction:column;flex:1;min-width:150px;font-size:13.5px;color:#463A38}.bt-cl-t b{font-size:15px;color:#1F1412}
+.bt-cl-book{flex:1;justify-content:center}
+.bt-cl-notes{flex-basis:100%}
+.bt-cl-old{flex:1}.bt-cl-old>summary{cursor:pointer;font-weight:600}

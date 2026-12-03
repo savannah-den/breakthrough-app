@@ -9,7 +9,7 @@
 <script src="js/emails.js"></script>
 <script>
 (function () {
-  var q = new URLSearchParams(location.search), first = q.get('n') || 'Karen', site = location.origin.indexOf('http') === 0 ? location.origin : 'https://app.colourmeneurospicy.com.au';
+  var q = new URLSearchParams((window.BT_DEMO && window.BT_DEMO.q) || location.search), first = q.get('n') || 'Karen', site = location.origin.indexOf('http') === 0 ? location.origin : 'https://app.colourmeneurospicy.com.au';
   var rel = location.protocol === 'file:' || /claudeusercontent|claude\.ai/.test(location.host);
   var img = function (n) { return n === 'logo' ? (rel ? 'icons/icon-192.png' : site + '/icons/icon-192.png') : (rel ? 'img/email/' : site + '/img/email/') + n + (/^icons\//.test(n) ? '.png' : '.jpg'); };
   var t = new Date(Date.now() + 26 * 3600e3); t.setMinutes(0, 0, 0);
@@ -20,6 +20,9 @@
     r24: function () { return BT_EMAILS.reminderEmail({ first: first, kind: '1:1', lead: '24h', start: t.toISOString(), zoom: zoom, img: img, site: site }); },
     r2: function () { return BT_EMAILS.reminderEmail({ first: first, kind: '1:1', lead: '2h', start: t.toISOString(), zoom: zoom, img: img, site: site }); },
     r15: function () { return BT_EMAILS.reminderEmail({ first: first, kind: '1:1', lead: '15m', start: t.toISOString(), zoom: zoom, img: img, site: site }); },
+    pkg: function () { return BT_EMAILS.packageWelcomeEmail({ first: first, img: img, site: site, pkg: 'Momentum', hours: 8, months: 4, plan: 'Pay in 4: $1,700 AUD per month' }); },
+    recap: function () { return BT_EMAILS.recapEmail({ first: first, n: 1, img: img, site: site }); },
+    prep: function () { return BT_EMAILS.callPrepEmail({ first: first, img: img, site: site, start: new Date(Date.now() + 3 * 864e5).toISOString(), targetLabel: 'Week 2', target: 2, doneWeeks: 1 }); },
     g2: function () { return BT_EMAILS.reminderEmail({ first: first, kind: 'Group', lead: '2h', start: t.toISOString(), zoom: zoom, img: img, site: site }); }
   };
   function show(k) {

@@ -2,6 +2,8 @@
 // each client who's invited:
 //   24 hours before: phone notification + email      2 hours before: phone notification + email
 //   15 minutes before: phone notification only (no email)
+//   3 days before a 1:1 (from the 2nd call on): "where you are vs where we're heading" catch-up email + phone notification
+//     (Week 1 done before call 1, Week 2 before call 2…), with 3 blocks of time and good / better / best. PREP_ON switches it on.
 // Each email has a big "Join on Zoom" button using the Zoom link from the calendar invite.
 // A client is matched to a call when their email is on the invite (or the match words Sav set on their page).
 // Every reminder is logged on the client (client_data 'bt-call-log') so nobody gets the same one twice.
@@ -9,7 +11,8 @@
 // Scheduled runs only happen on the live site.
 const push = require('../lib/push');
 const { occurrences } = require('../lib/ics');
-const { reminderEmail, whenText, SITE } = require('../lib/emails');
+const { reminderEmail, callPrepEmail, whenText, SITE } = require('../lib/emails');
+const { paceFor } = require('../lib/pace');
 
 // Sav's group coaching room (used for every "CMS group" call in her calendar)
 const GROUP_ROOM = '2567750438';
@@ -17,7 +20,10 @@ const GROUP_ZOOM = 'https://us06web.zoom.us/j/2567750438?pwd=pSXpuUGvDMULpFCMsay
 // Group call reminders are still a draft in Sav's email journey (#10): none go out (email or phone) until she approves them.
 // When she does, set this to true. They only ever go to clients tagged "Group" in the coach dashboard.
 const GROUP_REMINDERS_ON = false;
+// The 3-days-before prep email is a draft in Sav's email journey (#7b) until she approves it.
+const PREP_ON = false;
 const LEADS = [
+  { k: '3d', ms: 72 * 3600e3, win: 40 * 60e3, email: true, oneOnly: true },
   { k: '24h', ms: 24 * 3600e3, win: 40 * 60e3, email: true },
   { k: '2h', ms: 2 * 3600e3, win: 30 * 60e3, email: true },
   { k: '15m', ms: 15 * 60e3, win: 12 * 60e3, email: false } // 15 minutes before: phone notification only
@@ -59,8 +65,9 @@ async function calls(from, to) {
   }).filter(c => c.who.length);
 }
 async function plan(now) {
-  const list = await calls(now, now + 24 * 3600e3 + 5 * 60e3), jobs = [];
+  const list = await calls(now, now + 72 * 3600e3 + 5 * 60e3), jobs = [];
   list.forEach(c => LEADS.forEach(L => {
+    if (L.oneOnly && (c.kind !== '1:1' || !PREP_ON)) return;
     const due = c.ev.ms - L.ms;
     if (now < due || now >= due + L.win) return;
     c.who.forEach(p => jobs.push({ ev: c.ev, L, p, kind: c.kind, zoom: c.ev.zoom || c.zoomOf[p.id] || '' }));
@@ -76,6 +83,7 @@ async function sendEmail(to, m) {
 function pushText(job, tz) {
   const w = whenText(job.ev.start, tz), what = job.kind === 'Group' ? 'group call' : '1:1 with Sav';
   const first = String(job.p.full_name || '').split(' ')[0];
+  if (job.L.k === '3d') return job.pace && job.pace.behind ? { title: '✨ 3 sleeps until our call', body: 'Aim to finish ' + job.pace.targetLabel + ' first. Three blocks of about ' + Math.max(10, Math.round(job.pace.good / 15) * 5) + ' min and you’re there. You’ve got this' + (first ? ', ' + first : '') + '.' } : { title: '💛 3 sleeps until our call', body: 'You’re right on track' + (first ? ', ' + first : '') + '. See you ' + w.day + '.' };
   if (job.L.k === '24h') return { title: '📅 Tomorrow: your ' + what, body: w.time + ' ' + w.day + '. Tap for your Zoom link.' };
   if (job.L.k === '2h') return { title: '⏰ In 2 hours: your ' + what, body: 'At ' + w.time + '. Find a quiet spot' + (first ? ', ' + first : '') + '. Tap for your Zoom link.' };
   return { title: '🎥 Starting in 15 minutes', body: 'Your ' + what + ' is at ' + w.time + '. Tap to join on Zoom.' };
@@ -132,6 +140,17 @@ exports.handler = async () => {
     L[key] = now; changed[uid] = true; todo.push(job);
   });
   if (!todo.length) return { statusCode: 200, body: 'already sent' };
+  // 3 days out: how many 1:1 calls they've had (skip before the first call, the "two sleeps" checklist covers that) and where they're up to
+  const preps = todo.filter(x => x.L.k === '3d');
+  if (preps.length) {
+    const past = await calls(now - 200 * 864e5, now).catch(() => []);
+    for (const job of preps) {
+      const n = past.filter(c => c.kind === '1:1' && c.who.some(p => p.id === job.p.id)).length;
+      job.skip = !n;
+      if (!job.skip) job.pace = await paceFor(job.p.id, n).catch(() => null);
+      if (!job.pace) job.skip = true;
+    }
+  }
   // save the log BEFORE sending, so a retry can never double-send
   const upd = Object.keys(changed).map(uid => {
     const L = log[uid]; Object.keys(L).forEach(k => { if (now - L[k] > 4 * 864e5) delete L[k]; });
@@ -141,9 +160,10 @@ exports.handler = async () => {
   if (!sv.ok) return { statusCode: 500, body: 'couldn’t save the reminder log, nothing sent' };
   for (const job of todo) {
     const uid = job.p.id, tz = tzOf[uid] || 'Australia/Brisbane', mine = (subs || []).filter(s => s.user_id === uid);
-    if (mine.length) { const t = pushText(job, tz); nPush += await push.send(mine, { title: t.title, body: t.body, url: job.zoom || '/#Profile', tag: 'call-' + job.ev.id }); }
+    if (job.skip) continue;
+    if (mine.length) { const t = pushText(job, tz); nPush += await push.send(mine, { title: t.title, body: t.body, url: job.L.k === '3d' ? '/#Course' : job.zoom || '/#Profile', tag: 'call-' + job.ev.id + job.L.k }); }
     if (job.L.email && process.env.RESEND_API_KEY) {
-      const m = reminderEmail({ first: String(job.p.full_name || '').split(' ')[0], kind: job.kind, lead: job.L.k, start: job.ev.start, tz, country: countryOf[uid], zoom: job.zoom, site: SITE });
+      const m = job.L.k === '3d' ? callPrepEmail(Object.assign({ first: String(job.p.full_name || '').split(' ')[0], start: job.ev.start, tz, site: SITE }, job.pace)) : reminderEmail({ first: String(job.p.full_name || '').split(' ')[0], kind: job.kind, lead: job.L.k, start: job.ev.start, tz, country: countryOf[uid], zoom: job.zoom, site: SITE });
       if (await sendEmail(job.p.email, m)) nMail++;
     }
   }

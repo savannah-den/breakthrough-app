@@ -5,7 +5,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"
 
@@ -24,4 +24,7 @@
   schedule = "@hourly"
 
 [functions."lifecycle-emails"]
+  schedule = "@hourly"
+
+[functions."auto-recaps"]
   schedule = "@hourly"
