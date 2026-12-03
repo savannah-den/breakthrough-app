@@ -84,8 +84,8 @@ function welcomeEmail(o) {
         'They’re right on your Home screen: sign your agreement, connect with me on WhatsApp, and do your 3 quick tests (Representational System, Human Design and DISC). Your results save to your profile so I can see them too.',
         null, { src: img('welcome/steps'), alt: 'Before our first call: save the app, sign your agreement, join WhatsApp, your 3 tests, welcome module', cap: 'You’ll see this checklist on your Home screen' })
     + step(3, 'Set yourself up for success', 'Mini course &middot; about 2 hours',
-        'Short videos with an activity under each one, so this is the program you actually finish. Find it in the <strong>Course</strong> tab, under Introduction.',
-        null, { src: img('welcome/mini'), alt: 'The Set yourself up for success mini course: an intro and 8 short steps', cap: 'Course tab → Introduction' })
+        'Short videos with an activity under each one, so this is the program you actually finish. Find it in the <strong>Course</strong> tab, under Week 1.',
+        null, { src: img('welcome/mini'), alt: 'The Set yourself up for success mini course: an intro and 8 short steps', cap: 'Course tab → Week 1' })
     + step(4, 'Setting Intentions', 'About 20 minutes',
         'Anchor into your why and your North Star, then turn them into your lock screen. This one sets you up beautifully for our first session.',
         null, { src: img('welcome/intentions'), alt: 'The Intentions activity: your North Star and your why', cap: 'Right after the mini course' })
@@ -283,6 +283,75 @@ function welcomeSelfEmail(o) {
     + creamClose + signoff(x.img, 'So proud of you for investing in yourself.');
   return { subject: 'Welcome to Breakthrough, ' + x.first + ' ✨ Start here', html: shell({ title: 'Welcome to Breakthrough', pre: 'Your course app is ready. Here’s where to start.', pill: 'Self-paced', img: x.img, body: body }) };
 }
+/* Breakthrough launch: doors open 1 February 2027 and close 8 February.
+   December (it's coming, register interest, apply; calls get booked in January) then January into doors open.
+   o.n = 1..15. [X] = group spots left, filled in on the day. */
+const LAUNCH = [
+  // ---- December: it's coming ----
+  { s: 'Doors open 1 February. Secure your seat.', k: 'You’re first to know', h: 'Doors open 1 February', pre: 'Applications are open now. 15 group spots. Calls in January.', btn: 'Apply now', to: 'apply',
+    p: ['Hey {first},', 'You put your hand up for Breakthrough, so you get to hear this before anyone else: doors open on <strong>Monday 1 February</strong>, and applications are open right now.', 'I’ve spent months rebuilding it from the ground up. There’s a whole app now. Every lesson is 5 to 20 minutes. There are tools for the 3am what-if spirals, the text that got left on read, and the days your brain just won’t start.', 'Here’s how it works this round:'],
+    list: ['<strong>Apply now</strong> (about 5 minutes, mostly taps).', '<strong>In January</strong> I’ll book a call with every applicant, so we can work out which way in is right for you.', '<strong>1 February</strong> doors open, and applicants get first pick of the 15 group spots.'],
+    after: ['Applying doesn’t lock you in. It just saves your seat at the front of the line.'],
+    ps: 'Hit reply and tell me the one thing you’d love to change next year. I read every one.' },
+  { s: 'You never put yourself first', k: 'Real talk', h: 'When did you last put yourself first?', pre: 'Not as a reward. Not when everyone else is sorted. First.', btn: 'Apply now', to: 'apply',
+    p: ['I want to ask you something, and I want you to actually sit with it.', 'When was the last time you put yourself first? Not as a reward once everything else was done. Not after the kids, the partner, the boss, the group chat and the dog were all sorted. First.', 'If you had to think about it, you’re not alone. So many of us were taught, without anyone saying it out loud, that our needs come last. That being “too much” means taking up less space. That rest is earned. That if we just hold it all together a little longer, it’ll get easier.', 'It doesn’t. You just get more tired.', 'I see you. The one who remembers everyone’s birthday and forgets to eat lunch. The one who holds space for everyone and has nowhere to put your own stuff. The one who’s so good at coping that nobody knows how hard it is.', 'What if next year was different? Not a new-year-new-me different. A “for once, I chose me” different.'],
+    after: ['Doors open 1 February. Applying now saves your seat, and in January we’ll have a call about what you actually need.'] },
+  { s: 'Don’t settle for PJs this Christmas', k: 'A Christmas wish', h: 'Ask for something that changes your life', pre: 'Not another pair of pyjamas. An experience.', btn: 'Apply now', to: 'apply',
+    p: ['Every year someone asks “what do you want for Christmas?” and every year you say “oh, nothing, I don’t need anything.”', 'And every year you get pyjamas. Candles. A voucher you forget about. A bunch of stuff you didn’t really want, from people who love you and had no idea what else to get.', 'This year, ask for something that actually changes your life.', 'Ask for Breakthrough. Ask your people to chip in, or put the money you’d spend on presents nobody needs towards yourself. Self-paced is $997, or 4 payments of $269. The group is $3,700, or 4 payments of $975.', 'Not sure how to ask? Copy this and send it to whoever’s been asking:'],
+    quote: '“This Christmas I don’t want stuff. I want an experience: the Breakthrough program. It’s something I’ve wanted to do for myself for a long time, and it would mean the world if you chipped in. Here’s the link: app.colourmeneurospicy.com.au/breakthrough”',
+    after: ['Doors open 1 February. Apply now and your seat is saved while you work on Santa.'] },
+  { s: 'Before you switch off for Christmas', k: 'Quick one', h: 'Before you switch off', pre: 'Two minutes now saves your seat for 1 February.', btn: 'Apply before Christmas', to: 'apply',
+    p: ['Quick one before you switch off for Christmas (please do switch off, your nervous system will thank you).', 'Doors open on 1 February, and I’m booking calls with applicants through January. Applications go in the order they come in, so if you’ve been meaning to do it, now’s the time.', 'It takes about 5 minutes, it’s mostly taps, and it doesn’t lock you in.'],
+    after: ['Have the most beautiful Christmas. I’ll see you on the other side.'] },
+  // ---- January: into doors opening ----
+  { s: 'New year, new me? Bullshit.', k: 'Happy new year', h: 'New year, new me? Bullshit.', pre: 'Why resolutions don’t stick for brains like ours, and what does.', btn: 'Apply now', to: 'apply',
+    p: ['It’s that time again. Gym memberships, 5am alarms, a brand new planner you’ll use for 9 days. New year, new me.', 'Can I tell you why that never sticks for brains like ours? It’s not because you’re lazy, or don’t want it badly enough. It’s because you’re trying to white-knuckle your way out of a loop.', 'Thoughts create feelings. Feelings drive actions. Actions create your reality. And your reality proves the thought right: “See? I never stick to anything.” Round and round.', 'You don’t need a new you. You need to snip the loop, so the you that’s already in there can finally come out.', 'That’s what Breakthrough does: regulate your nervous system, rewire the loop, and rise into who you actually are. In tiny, doable reps that work with your brain, not against it.'],
+    after: ['Doors open 1 February. If you haven’t applied yet, do it now and we’ll book your call this month.'] },
+  { s: 'From burnout to badass: Tahlia’s story', k: 'Real stories', h: 'From burnout to badass', pre: 'Six years of panic attacks. Then this.', btn: 'Apply now', to: 'apply',
+    p: ['When Tahlia joined, she was stuck in a cycle: take on way too much, burn out, quit, start again. For six years she’d had panic attacks and nightmares, and avoided anything that reminded her of her trauma.', 'Here’s what she wrote to me over the next few months:'],
+    list: ['“This year I didn’t have a big PTSD flare up. This year was just another day.”', '“I went to the place it happened. I didn’t have a panic attack.”', '“I did a fun thing this morning!!! I resigned.”', '“I have 19 people booked in for Pilates tomorrow morning.”'],
+    after: ['She didn’t become a different person. She became herself, without the loop running the show.', 'If you’re in the burnout cycle right now, this is your sign. Doors open 1 February.'] },
+  { s: '“I’ve never finished a course”', k: 'The big fear', h: 'Me neither', pre: 'So I built one for brains like ours.', btn: 'See how it works', to: 'page',
+    p: ['I hear this every single launch. And I get it, because I’d never finished one either.', 'So I built Breakthrough for brains like ours:'],
+    list: ['Lessons are 5 to 20 minutes. Not three-hour webinars.', 'One week opens at a time, so you’re never drowning in 47 tabs.', 'Your phone nudges you kindly. No guilt spiral.', 'Fall behind? There’s no behind. You just do the next small thing.'],
+    after: ['Lelia said it best: “I mentioned my fear that this course would be like every other course: dopamine hit then crickets. It has been anything but that.”'] },
+  { s: 'What a Tuesday looks like inside Breakthrough', k: 'A day inside', h: 'Around 20 minutes. Some days it’s 2.', pre: 'People ask how much time it really takes. Here’s a real Tuesday.', btn: 'Apply now', to: 'apply',
+    p: ['People ask how much time it really takes. Here’s a real Tuesday:'],
+    list: ['<strong>7:15am, with your coffee:</strong> 2 minutes of breathing and your daily DOSE in the app.', '<strong>Lunch:</strong> one 12-minute lesson.', '<strong>3pm, someone says something that stings:</strong> you open the Understanding Bridge instead of spiralling for a week.', '<strong>Night:</strong> one win in your Becoming Book.'],
+    after: ['That’s it. Small, doable, and it adds up. Some days the bare minimum is the win, and it still counts.'] },
+  { s: 'Let’s talk about money', k: 'Real talk', h: 'Let’s talk about money', pre: 'The price, the payment plans, and the guarantee.', btn: 'See the ways in', to: 'page',
+    p: ['Let’s just talk about it, because I know it’s on your mind.', 'Self-paced is <strong>$997</strong>, or 4 payments of $269. The group is <strong>$3,700</strong>, or 4 payments of $975. 1:1 starts from $4,997.', 'Now think about what not changing costs. The therapy sessions that help for a day. The courses you bought and never finished. The job you hate but can’t leave. The money you spend just to feel something.', 'And you’re covered: go all in for 14 days (do the work, watch the lessons, show up to the calls, follow the app) and if you feel you haven’t seen any benefit, I’ll refund you in full.'],
+    after: ['Doors open 1 February.'] },
+  { s: 'Last calls before doors open', k: 'This week', h: 'Last calls before doors open', pre: 'I’m booking the last calls this week.', btn: 'Apply now', to: 'apply',
+    p: ['Doors open on Monday, and I’m booking the last applicant calls this week.', 'If you’ve been circling the group or 1:1, this is the moment. Apply now and we’ll talk before doors open, so you can walk in on Monday knowing exactly which way in is yours.', 'Self-paced doesn’t need a call. You’ll be able to join the minute doors open.'] },
+  { s: 'Doors open tomorrow (applicants first)', k: 'Tomorrow', h: 'Doors open tomorrow', pre: 'Applicants get 24 hours’ head start.', btn: 'See the ways in', to: 'page',
+    p: ['Tomorrow, Monday 1 February, at 9am (Brisbane time) the doors open, and applicants get a 24-hour head start.', 'Here’s what you’ll be choosing between:'],
+    list: ['<strong>Self-paced</strong> ($997, or 4 × $269): the whole app, every tool, for life, plus the community board. Start the same day.', '<strong>The group</strong> ($3,700, or 4 × $975): everything above, plus 8 weeks of live calls with me, my voice notes and WhatsApp support. 15 spots.', '<strong>1:1</strong> (from $4,997): just you and me, every week.'],
+    after: ['Doors close Monday 8 February.'] },
+  { s: 'Doors are open', k: 'They’re open', h: 'Doors are open', pre: 'Applicants first, for the next 24 hours.', btn: 'Choose my way in', to: 'page',
+    p: ['They’re open. And for the next 24 hours, applicants get first pick.', 'If you’ve been waiting for a sign, this is it. Not because it’s perfect timing (it never is), but because you’re tired of feeling like this: the overthinking, the starting and stalling, the feeling like everyone else got a manual you didn’t.', 'It’s not you. It’s a loop. Breakthrough is where we snip it.'],
+    after: ['Doors close Monday 8 February.'] },
+  { s: '[X] group spots left', k: 'Spots are going', h: '[X] group spots left', pre: 'Doors close Monday.', btn: 'Choose my way in', to: 'page',
+    p: ['Quick update: there are <strong>[X] spots left</strong> in the group, and doors close on Monday.', 'I keep it at 15 so I can read every message and send every voice note myself. When it’s full, it’s full until the next round.', 'Self-paced stays open until the doors close.'] },
+  { s: 'Doors close tonight', k: 'Last day', h: 'Doors close tonight', pre: 'Midnight, Brisbane time.', btn: 'Join Breakthrough', to: 'page',
+    p: ['Today’s the day. Doors close at midnight (Brisbane time).', 'You don’t need to feel ready. Nobody does. You just need to be more tired of this loop than you are scared of trying something new.'] },
+  { s: '3 hours', k: 'Last call', h: 'Three hours left', pre: 'I’ll see you inside.', btn: 'Join now', to: 'page',
+    p: ['Three hours left.', 'If you’re still here reading my emails, there’s a part of you that knows. I’ll see you inside.'],
+    ps: 'Not this round? That’s okay. Hit reply and tell me what’s stopping you. I read every one, and I’ll help if I can.' }
+];
+function launchEmail(o) {
+  const x = J(o), n = Math.max(1, Math.min(LAUNCH.length, Number(o && o.n) || 1)), L = LAUNCH[n - 1];
+  const link = L.to === 'apply' ? x.site + '/apply.html' : x.site + '/breakthrough#ways';
+  const fill = function (t) { return t.replace(/\{first\}/g, x.first); };
+  let body = hero(L.k, L.h, '') + '<tr><td class="pad" style="padding:6px 36px 0">'
+    + L.p.map(function (t) { return '<p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#F3E6E2">' + fill(t) + '</p>'; }).join('')
+    + (L.list ? '<ul style="margin:0 0 16px;padding-left:20px;color:#F3E6E2;font-size:16px;line-height:1.6">' + L.list.map(function (t) { return '<li style="margin:0 0 8px">' + t + '</li>'; }).join('') + '</ul>' : '')
+    + (L.quote ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td style="background:#FBE6FC;border:2px solid #1F1412;border-radius:16px;padding:16px 18px;font-size:15.5px;line-height:1.6;color:#1F1412;font-style:italic">' + L.quote + '</td></tr></table>' : '')
+    + (L.after || []).map(function (t) { return '<p style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#F3E6E2">' + t + '</p>'; }).join('')
+    + '</td></tr>' + cta(link, L.btn + ' &rarr;', L.to === 'apply' ? 'About 5 minutes. Applying doesn’t lock you in.' : '');
+  body += signoff(x.img, L.ps ? 'P.S. ' + L.ps : 'See you on the inside.');
+  return { subject: L.s, html: shell({ title: L.h, pre: L.pre, pill: n <= 4 ? 'Breakthrough · coming 1 February' : 'Breakthrough · ' + (n <= 10 ? 'doors open 1 February' : 'doors are open'), img: x.img, body: body }) };
+}
 /* Waitlist welcome (sent the moment someone joins the waitlist): the win-win nudge to fill in the application */
 function waitlistEmail(o) {
   const x = J(o), link = (o && o.applyLink) || (x.site + '/apply.html');
@@ -321,6 +390,23 @@ function agreementEmail(o) {
     + signoff(x.img, 'Then we’re all locked in. Yay!');
   return { subject: again ? 'Reminder: your Breakthrough agreement is ready to sign' : 'Your Breakthrough coaching agreement is ready ✍️', html: shell({ title: 'Your agreement', pre: 'Read it and sign in the app. About 5 minutes.', pill: '1:1 client', img: x.img, body: body }) };
 }
+/* 5b. Signed: their copy of the agreement (sent the moment they sign), saved in their profile with a PDF button */
+function agreementSignedEmail(o) {
+  o = o || {}; const x = J(o), t = o.terms || { package: 'Momentum', start: new Date().toISOString().slice(0, 10), months: 4, one: { n: 8 }, group: { n: 2, per: 'Week' }, plan: 'in4', amount: 6800 };
+  const money = function (n) { return '$' + Number(n || 0).toLocaleString('en-AU') + ' AUD'; };
+  const fmt = function (d) { try { return new Date(String(d).length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return String(d || ''); } };
+  const plan = t.plan === 'full' ? 'Paid in full: ' + money(t.amount) : t.plan === 'monthly' ? 'Monthly' + (t.amount ? ': ' + money(t.amount) : '') : t.plan === 'in4' ? 'Pay in 4: ' + money((t.amount || 0) / 4) + ' a month (' + money(t.amount) + ' total)' : '';
+  const rows = [['Package', esc(t.package || 'Coaching')], ['Starts', t.start ? fmt(t.start) : ''], ['Length', t.ongoing ? 'Ongoing, month to month' : t.months ? t.months + ' months' : t.weeks ? t.weeks + ' weeks' : ''],
+    ['1:1 time', t.one && Number(t.one.n) ? t.one.n + (t.one.per === '4 months' ? ' hours over 4 months' : ' per ' + String(t.one.per || '').toLowerCase()) : ''], ['Group calls', t.group && Number(t.group.n) ? t.group.n + ' a ' + String(t.group.per || 'week').toLowerCase() : ''],
+    ['Payment', plan], ['Signed', (o.signedName ? esc(o.signedName) + ', ' : '') + fmt(o.signedAt || new Date().toISOString())]].filter(function (r) { return r[1]; });
+  const table = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px">' + rows.map(function (r) { return '<tr><td style="padding:9px 0;border-bottom:1px solid #EAD9D3;font-size:14px;color:#7A5A55;width:120px">' + r[0] + '</td><td style="padding:9px 0;border-bottom:1px solid #EAD9D3;font-size:15px;font-weight:600;color:' + C.ink + '">' + r[1] + '</td></tr>'; }).join('') + '</table>';
+  const body = hero('Signed and saved ✍️', 'Here’s your copy of our agreement', 'Thank you for signing' + (x.first ? ', ' + x.first : '') + '. Here are the key details. The full agreement, word for word, is saved in your profile so you can look back at it any time.')
+    + creamOpen('Your agreement', 'The key details') + table
+    + para('Want the whole thing as a PDF? Open your profile, tap <strong>Your coaching agreement</strong>, then <strong>Download as PDF</strong>. Keep it in your Files or email it to yourself.')
+    + creamClose + cta(x.site + '/1to1#Profile', 'See my agreement &rarr;', 'Questions about anything in it? Just reply to this email.')
+    + signoff(x.img, 'We’re all locked in. Let’s go!');
+  return { subject: 'Your signed coaching agreement (a copy for you) ✍️', html: shell({ title: 'Your signed agreement', pre: 'Your copy of our agreement. It’s saved in your profile too, with a PDF button.', pill: /^group$/i.test(t.package || '') ? 'Group' : '1:1 client', img: x.img, body: body }) };
+}
 /* 5. First call prep (2 days before the first 1:1, only if their set-up isn't finished) */
 function firstCallPrepEmail(o) {
   const x = J(o), w = whenText((o && o.start) || new Date(Date.now() + 2 * 864e5).toISOString(), o && o.tz);
@@ -332,6 +418,30 @@ function firstCallPrepEmail(o) {
     + note(x.img, 'sav-sparkle', 'See you on Zoom', 'Grab a cuppa, find a quiet spot and bring yourself exactly as you are. Laptop is best, but your phone works too.')
     + creamClose + cta(x.app, 'Finish my set-up &rarr;') + signoff(x.img, 'So excited for this one.');
   return { subject: 'Two sleeps until our first call ✨ Here’s your checklist', html: shell({ title: 'Before our first call', pre: 'Where you’re up to, and what’s left before we meet.', pill: '1:1 client', img: x.img, body: body }) };
+}
+/* 7b. Three days before each 1:1 call (from the 2nd call on): where you are, where we're heading, three blocks to get there */
+function callPrepEmail(o) {
+  const x = J(o), w = whenText((o && o.start) || new Date(Date.now() + 3 * 864e5).toISOString(), o && o.tz);
+  const tl = (o && o.targetLabel) || 'Week 3', labels = (o && o.labels) || ['1', '2', '3', '4', '5', '6', '7', '8'], target = (o && o.target) || 3, doneW = o && o.doneWeeks != null ? o.doneWeeks : 1, behind = Math.max(0, target - doneW);
+  const mins = function (m) { m = Math.round(m / 5) * 5; return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : Math.max(5, m) + ' min'; };
+  const good = (o && o.good) || 75, better = (o && o.better) || 135, best = (o && o.best) || 170, blk = Math.max(10, Math.round(good / 3 / 5) * 5);
+  const left = (o && o.left) || ['Lesson 3: Your Rep System', 'Lesson 4: Wired for safety', 'Activity: Your Energy Audit'];
+  const head = behind ? 'Three sleeps until our call ✨' : 'Three sleeps, and you’re right on track 💛';
+  const lead = behind
+    ? 'Our next call is ' + esc(w.day) + ' at ' + esc(w.time) + '. To get the most out of our time together, aim to finish ' + esc(tl) + ' before then. You’re not behind, you’re just mid-way. Here’s an easy way to get there.'
+    : 'Our next call is ' + esc(w.day) + ' at ' + esc(w.time) + '. You’ve already done what we need for it, so the next few days are yours. Keep going if you’re in the flow, or rest and come in fresh.';
+  const track = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px"><tr>' + Array.from({ length: Math.min(labels.length, Math.max(target + 1, doneW + 2, 4)) }, function (_, i) { const n = i + 1, st = n <= doneW ? 'done' : n <= target ? 'aim' : 'later';
+    return '<td style="padding:0 4px 0 0"><div style="width:38px;height:38px;border-radius:19px;line-height:38px;text-align:center;font-weight:800;font-size:15px;' + (st === 'done' ? 'background:#5BA86B;color:#fff' : st === 'aim' ? 'background:#FDF6C9;color:#7A5A00;border:2px dashed #E9C22B;line-height:34px;width:34px;height:34px' : 'background:#EFE7E4;color:#8A7A77') + '">' + (st === 'done' ? '&#10003;' : esc(labels[i] || String(n))) + '</div>' + (n === target ? '<div style="font-size:12px;text-align:center;color:#7A5A00">&#9971;</div>' : '') + '</td>'; }).join('') + '</tr></table>';
+  const gbb = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' + [['Good', 'Watch the videos', good, '#EEF7EA'], ['Better', '+ do the activities', better, '#FDF6C9'], ['Best', '+ your journal entries', best, '#FBE6FC']].map(function (g) {
+    return '<td width="33%" valign="top" style="padding:0 4px"><div style="background:' + g[3] + ';border-radius:14px;padding:12px 10px;text-align:center"><div style="font-family:' + SERIF + ';font-weight:800;font-size:18px;color:' + C.ink + '">' + g[0] + '</div><div style="font-size:13px;line-height:1.4;color:#3A2A28">' + g[1] + '</div><div style="font-size:15px;font-weight:800;color:' + C.ink + ';margin-top:4px">' + mins(g[2]) + '</div></div></td>'; }).join('') + '</tr></table>';
+  const body = hero(head, behind ? 'Let’s get you ready for our call' : 'You’re ready for our call', lead)
+    + creamOpen('Where you are · where we’re heading', '') + track
+    + (behind ? '<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#3A2A28"><b>All you need is 3 blocks of about ' + mins(blk) + '.</b> Pop them in your calendar now and you’re there. Any of these counts:</p>' + gbb
+      + '<h2 style="margin:22px 0 12px;font-family:' + SERIF + ';font-weight:800;font-size:22px;color:' + C.ink + '">What’s left for ' + esc(tl) + '</h2>' + checks(left.slice(0, 8).map(function (t) { return [false, esc(t)]; }))
+      + note(x.img, 'sav-sparkle', 'Progress, not perfect', 'Even just the videos makes our call so much richer. Do what you can, and bring whatever comes up. That’s exactly what we work with.')
+      : note(x.img, 'sav-laugh', 'So proud of you', 'You’ve been showing up for yourself. Notice that. Jot down anything that’s come up so we can dig into it on the call.'))
+    + creamClose + cta(x.app + '#Course', behind ? 'Pick up where I left off &rarr;' : 'Open my app &rarr;') + signoff(x.img, 'See you in three sleeps.');
+  return { subject: behind ? 'Three sleeps until our call ✨ Your easy catch-up plan' : 'Three sleeps until our call, and you’re on track 💛', html: shell({ title: 'Before our next call', pre: behind ? 'Where you are, where we’re heading, and three easy blocks to get there.' : 'You’re right where you need to be for our next call.', pill: '1:1 client', img: x.img, body: body }) };
 }
 /* 9. After the call: recap (when Sav adds the session summary in the coach dashboard) */
 function recapEmail(o) {
@@ -368,6 +478,59 @@ function weeklyEmail(o) {
     + note(x.img, 'sav-sparkle', 'A note from me', 'Every tick, every lesson, every bit of proof is your brain learning a new way. I see you doing the work. Keep going, gorgeous.')
     + creamClose + cta(x.app + '#Course', 'Keep going &rarr;') + signoff(x.img, 'Slower and deeper always wins.');
   return { subject: (d.thisWeek || d.proof ? 'Your Breakthrough week: ' + (d.thisWeek ? d.thisWeek + ' lesson' + (d.thisWeek === 1 ? '' : 's') : '') + (d.thisWeek && d.proof ? ', ' : '') + (d.proof ? d.proof + ' piece' + (d.proof === 1 ? '' : 's') + ' of proof' : '') : 'Your week in Breakthrough') + ' ✨', html: shell({ title: 'Your week', pre: 'Where you’re up to, your win this week, and what’s next.', pill: o && o.tier === 'self' ? 'Self-paced' : '1:1 client', img: x.img, body: body }) };
+}
+/* 18. Sunday reset: their Energy Audit week (Sunday 3pm their time, for anyone using the Energy Audit) */
+const EA_E = {
+  batt: ['Empty', 'Low', 'Okay', 'Good', 'Full'], battC: ['#E5534B', '#F2994A', '#F2C94C', '#A5D88F', '#3DAA4A'],
+  rungs: ['Fight + flight', 'Overstimulated', 'Excite + activate', 'Regulated', 'Rest + digest', 'Understimulated', 'Shutdown + freeze'], nsC: ['#E5534B', '#F2994A', '#F2C94C', '#3DAA4A', '#7CC46A', '#8F9BD6', '#9B8AAE'],
+  kinds: [['green', 'Recharges me', '#5FA052'], ['red', 'Drains me fast', '#C0392B'], ['yellow', 'Drains me slowly', '#F2B705'], ['pink', 'Neutral / disassociating', '#E8338A']]
+};
+// the numbers for the email, from their Energy Audit and the 7 day keys (YYYY-MM-DD, oldest first)
+function energyWeekData(ea, keys) {
+  const mins = (s) => { const m = /^(\d+):(\d+)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+  const now = Date.now(), real = (bl) => (bl || []).filter(b => !(b && b.plan && b.at && b.at > now));
+  const days = keys.map(k => { const bl = real(((ea.days || {})[k] || {}).blocks), r = bl.filter(b => b.rate).map(b => b.rate), dt = new Date(k + 'T12:00:00');
+    return { d: dt.toLocaleDateString('en-AU', { weekday: 'short' }), batt: r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0, n: bl.length, bl }; });
+  const all = [].concat.apply([], days.map(x => x.bl));
+  const ns = [0, 0, 0, 0, 0, 0, 0]; let nsAll = 0; const tm = {}; let tAll = 0, drain = 0, fill = 0;
+  all.forEach(b => { const m = Math.max(15, mins(b.end) - mins(b.start)); const bn = b.ns != null ? b.ns : ({ red: 1, yellow: 2, green: 3, pink: 5 })[b.kind]; if (bn != null) { ns[bn] += m; nsAll += m; } tm[b.kind] = (tm[b.kind] || 0) + m; tAll += m;
+    if (b.kind === 'yellow') drain += m / 3; if (b.kind === 'red') drain += m / 2; if (b.kind === 'green') fill += m; });
+  return { logged: days.filter(x => x.n).length, days: days.map(x => ({ d: x.d, batt: x.batt })),
+    ns: EA_E.rungs.map((r, i) => ({ name: r, c: EA_E.nsC[i], pct: nsAll ? Math.round(ns[i] / nsAll * 100) : 0 })).filter(x => x.pct).sort((a, b) => b.pct - a.pct),
+    kinds: EA_E.kinds.map(k => ({ name: k[1], c: k[2], pct: tAll ? Math.round((tm[k[0]] || 0) / tAll * 100) : 0 })).filter(x => x.pct).sort((a, b) => b.pct - a.pct),
+    recharge: tAll ? Math.round((tm.green || 0) / tAll * 100) : 0, drainPc: tAll ? Math.round(((tm.red || 0) + (tm.yellow || 0)) / tAll * 100) : 0, short: Math.max(0, Math.round(drain - fill)) };
+}
+function hbar(label, pct, color, right) {
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 7px"><tr>'
+    + '<td width="34%" style="font-size:13px;line-height:1.3;color:' + C.ink + ';padding-right:8px">' + label + '</td>'
+    + '<td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+    + (pct ? '<td width="' + Math.max(pct, 3) + '%" height="14" style="background:' + color + ';border-radius:7px 0 0 7px;font-size:1px;line-height:1px">&nbsp;</td>' : '')
+    + (pct < 100 ? '<td height="14" style="background:#EFE3DF;border-radius:' + (pct ? '0 7px 7px 0' : '7px') + ';font-size:1px;line-height:1px">&nbsp;</td>' : '')
+    + '</tr></table></td><td width="62" align="right" style="font-size:12px;font-weight:600;color:' + color + ';padding-left:8px;white-space:nowrap">' + right + '</td></tr></table>';
+}
+function energyWeekEmail(o) {
+  const x = J(o), sample = { logged: 6, days: [{ d: 'Mon', batt: 2.4 }, { d: 'Tue', batt: 3.5 }, { d: 'Wed', batt: 1.6 }, { d: 'Thu', batt: 3.2 }, { d: 'Fri', batt: 4.1 }, { d: 'Sat', batt: 4.6 }, { d: 'Sun', batt: 3.8 }],
+    ns: [{ name: 'Regulated', c: '#3DAA4A', pct: 31 }, { name: 'Overstimulated', c: '#F2994A', pct: 24 }, { name: 'Rest + digest', c: '#7CC46A', pct: 17 }, { name: 'Fight + flight', c: '#E5534B', pct: 12 }, { name: 'Shutdown + freeze', c: '#9B8AAE', pct: 9 }, { name: 'Understimulated', c: '#8F9BD6', pct: 7 }],
+    kinds: [{ name: 'Drains me slowly', c: '#F2B705', pct: 41 }, { name: 'Drains me fast', c: '#C0392B', pct: 22 }, { name: 'Recharges me', c: '#5FA052', pct: 21 }, { name: 'Neutral / disassociating', c: '#E8338A', pct: 16 }], recharge: 21, drainPc: 63, short: 95 };
+  const d = Object.assign({}, o && o.real ? { logged: 0, days: [], ns: [], kinds: [], recharge: 0, drainPc: 0, short: 0 } : sample, (o && o.data) || {});
+  const H3 = (t) => '<p style="margin:18px 0 8px;font-family:' + HAND + ';font-size:18px;letter-spacing:1px;color:' + C.red + '">' + t + '</p>';
+  const lowDay = d.days.filter(z => z.batt).sort((a, b) => a.batt - b.batt)[0], highDay = d.days.filter(z => z.batt).sort((a, b) => b.batt - a.batt)[0];
+  const ok = d.short <= 0, sh = d.short >= 120 ? Math.round(d.short / 60) + ' hours' : d.short + ' minutes';
+  const body = hero('Sunday reset 🗓️', x.first + ', here’s your week', 'Your Energy Audit for the last 7 days. Have a look, then take five minutes to look back and plan a week that fills you up instead of draining you.')
+    + creamOpen('Your Energy Audit', 'Your week at a glance')
+    + (d.logged ? '' : para('You didn’t log anything this week, and that’s okay. Next week, try logging three days and your patterns start showing up.'))
+    + (d.days.some(z => z.batt) ? H3('🔋 Your energy across the week') + d.days.map(z => hbar(z.d, z.batt / 5 * 100, z.batt ? EA_E.battC[Math.round(z.batt) - 1] : '#B9ADAA', z.batt ? EA_E.batt[Math.round(z.batt) - 1] : '–')).join('')
+      + (lowDay && highDay && lowDay !== highDay ? '<p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#4A3A38">Your battery was fullest on <strong>' + esc(highDay.d) + '</strong> and lowest on <strong>' + esc(lowDay.d) + '</strong>. What was different about those days?</p>' : '') : '')
+    + (d.ns.length ? H3('🌡️ Where your nervous system spent the week') + d.ns.map(z => hbar(esc(z.name), z.pct, z.c, z.pct + '%')).join('') : '')
+    + (d.kinds.length ? H3('⚡ Where your time went') + d.kinds.map(z => hbar(esc(z.name), z.pct, z.c, z.pct + '%')).join('')
+      + box('<strong>⚖️ ' + (ok ? 'Balanced week.' : 'Tipping towards drain.') + '</strong> ' + d.recharge + '% recharge · ' + d.drainPc + '% drain. ' + (ok ? 'Your green kept up with your drain. Notice what made that possible.' : 'About ' + sh + ' more recharge across the week would balance it. Where could you plan some in?'), ok ? '#E4F3DF' : C.lime) : '')
+    + H3('✎ Five minutes to look back')
+    + checks([[false, 'What worked this week?', 'When did you feel most like yourself?'], [false, 'What didn’t work?', 'What drained you more than it was worth?'], [false, 'What patterns are you noticing?', ''], [false, 'What do you want to change next week?', 'Then plan it in.']])
+    + creamClose
+    + cta(x.site + '/?go=ea-audit#Energy', 'Look back + plan next week &rarr;', 'Opens your Energy Audit in the app.')
+    + signoff(x.img, 'Design your time to serve you, not drain you.');
+  return { subject: 'Your Sunday reset: your week at a glance 🗓️', html: shell({ title: 'Your week at a glance', pre: 'Your Energy Audit for the last 7 days, and five minutes to plan next week.', pill: o && o.tier === 'self' ? 'Self-paced' : '1:1 client', img: x.img, body: body }) };
 }
 /* 12. Milestone: halfway (and the same shape for other big moments) */
 function milestoneEmail(o) {
@@ -447,9 +610,9 @@ function completeEmail(o) {
     + creamOpen('What’s next', 'Keep the momentum going')
     + box('<div style="font-family:' + SERIF + ';font-weight:800;font-size:20px;margin-bottom:4px">ECT with me</div>Emotional Change Technique: release the heaviest emotions and the two limiting beliefs holding you back most. Six fortnightly 1:1 sessions.', C.lime)
     + box('<div style="font-family:' + SERIF + ';font-weight:800;font-size:20px;margin-bottom:4px">Keep going 1:1</div>Ongoing monthly coaching with me, to keep building on everything you’ve started.')
-    + box('<div style="font-family:' + SERIF + ';font-weight:800;font-size:20px;margin-bottom:4px">Group calls</div>Two live group calls a month with people doing the same work.')
+    + box('<div style="font-family:' + SERIF + ';font-weight:800;font-size:20px;margin-bottom:4px">Group calls</div>8 live group calls a month (two a week) with people doing the same work.')
     + note(x.img, 'sav-sparkle', 'From me', 'Want to chat about what’s right for you? Reply to this email and we’ll work it out together. Either way, your app stays yours. Keep adding proof and doing your reps.')
-    + creamClose + signoff(x.img, 'I am so, so proud of you.');
+    + creamClose + cta(x.site + '/coaching', 'See how we can keep working together &rarr;', 'Group, Starter, Momentum and All in, side by side.') + signoff(x.img, 'I am so, so proud of you.');
   return { subject: '🎓 ' + x.first + ', you finished Breakthrough! Look how far you’ve come', html: shell({ title: 'You did it', pre: 'Then and now, in your own words. Plus a little favour to ask.', pill: o && o.tier === 'self' ? 'Self-paced' : '1:1 client', img: x.img, body: body }) };
 }
 
@@ -467,7 +630,50 @@ function nameFirst(subject, first) {
   return first + ', ' + (lead ? lead.trim() + ' ' : '') + body.replace(/\s+/g, ' ').trim() + BRAND_TAIL;
 }
 function withName(fn) { return function (o) { const m = fn(o); m.subject = nameFirst(m.subject, o && o.noName ? '' : (o && o.first) || (fn === loginCodeEmail ? '' : 'Bec')); return m; }; }
-const API = { whenText, placeOf, SITE, nameFirst };
-[welcomeEmail, reminderEmail, loginCodeEmail, welcomeSelfEmail, notOpenedEmail, agreementEmail, firstCallPrepEmail, recapEmail, weekUnlockedEmail, weeklyEmail, milestoneEmail, missYouEmail, completeEmail, moduleCompleteEmail, waitlistEmail].forEach(function (f) { API[f.name] = withName(f); });
+// Sent the moment someone buys a 1:1 coaching package (Stripe webhook): celebrate them, then exactly what to do next.
+// o: { first, pkg ('Momentum'), hours (8), plan ('Pay in 4: $1,700 AUD per month'), months (4), book (Calendly link), site }
+function packageWelcomeEmail(o) {
+  o = o || {}; const site = o.site || SITE, img = o.img || defImg(site), first = esc(o.first || ''), pkg = esc(o.pkg || 'your coaching package'), hours = Number(o.hours) || 0, months = Number(o.months) || 4;
+  const grp = /^group$/i.test(o.pkg || ''); // Group: ongoing monthly, two group calls a week, no 1:1 hours to book
+  const book = o.book || 'https://calendly.com/savannah-colourmeneurospicy/colour-me-neurospicy-1-1-coaching-call', link = site + '/1to1';
+  const body =
+    '<tr><td class="pad" style="padding:36px 36px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+    + '<td class="stack" width="230" valign="middle" style="padding-right:24px"><img class="ph" src="' + img('sav-sparkler') + '" width="210" alt="Savannah celebrating with a sparkler" style="width:210px;height:auto;border-radius:22px;border:4px solid ' + C.lime + '"></td>'
+    + '<td class="stack" valign="middle">'
+    + '<p style="margin:0 0 10px;font-family:' + HAND + ';font-size:21px;letter-spacing:2px;color:' + C.pink + '">' + (first ? first + ', you' : 'You') + ' did it!!</p>'
+    + '<h1 class="h1" style="margin:0 0 14px;font-family:' + SERIF + ';font-weight:800;font-size:38px;line-height:1.1;color:' + C.cream + '">Welcome to ' + pkg + ' 🎉</h1>'
+    + '<p style="margin:0 0 12px;font-size:16px;line-height:1.65;color:' + C.soft + '">Can we just stop for a second and celebrate you? You just invested in your growth and your future. That’s huge, especially for someone who usually puts everyone else first.</p>'
+    + '<p style="margin:0;font-size:16px;line-height:1.65;color:' + C.soft + '">' + (grp ? 'Two live group calls a week with me and people doing the same work. I can’t wait to see who you become.' : 'The next ' + months + ' months are all about you' + (hours ? ', with ' + hours + ' hours of 1:1 time with me' : '') + '. I can’t wait to see who you become.') + '</p>'
+    + '</td></tr></table></td></tr>'
+    + '<tr><td align="center" style="padding:28px 36px 36px">' + button(link, 'Open your app &rarr;', true)
+    + '<p style="margin:10px 0 0;font-size:13px;color:#D9B9B2">Already got the app? Just open it. Your Home screen has been set up fresh for ' + (grp ? 'Group' : 'your 1:1 journey') + '.</p></td></tr>'
+    + '<tr><td class="pad" style="background:' + C.cream + ';padding:40px 36px 36px;color:' + C.ink + '">'
+    + '<p style="margin:0 0 6px;font-family:' + HAND + ';font-size:20px;letter-spacing:2px;color:' + C.red + '">What to do now</p>'
+    + '<h2 style="margin:0 0 8px;font-family:' + SERIF + ';font-weight:800;font-size:32px;line-height:1.15;color:' + C.ink + '">Your first five steps</h2>'
+    + '<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#4A3A38">They’re all waiting on your Home screen, in this order.</p>'
+    + step(1, 'Download the app', 'About 5 minutes',
+        'Tap the button above on your phone and log in with this email address. You’ll get a 6-digit code by email, no password needed. Already have it? Skip to step 2.',
+        '<strong>iPhone:</strong> open it in Safari, tap Share, then <em>Add to Home Screen</em>.<br><strong>Android:</strong> open it in Chrome, tap the ⋮ menu, then <em>Install app</em>.', null)
+    + step(2, 'Sign your agreement', 'About 5 minutes', 'It opens in your app straight away, with your ' + pkg + ' package and payment plan' + (o.plan ? ' (' + esc(o.plan) + ')' : '') + ' already filled in.', null, null)
+    + step(3, 'Do your three tests', 'About 30 minutes', 'Representational System, Human Design and DISC. They’re on your Home screen and your results save to your profile, so I can see them before we meet.', null, null)
+    + (grp ? step(4, 'Join the group chat', '1 minute', 'The button is on your Home screen. It’s where we share wins, questions and what’s coming up between calls.', null, null)
+        + step(5, 'Tell me what you want from Group', 'About 10 minutes', 'What would you love to change while you’re in Group? I read every word, so I know what to bring to our calls.', null, null)
+      : step(4, 'Join me on WhatsApp', '1 minute', 'The button is on your Home screen. This is your direct line to me between calls.', null, null)
+        + step(5, 'Tell me about your goals', 'About 15 minutes', 'What would you love to have achieved by the end of our ' + months + ' months? Family, relationships, money, work, identity, health, joy… I read every word before our first call.', null, null))
+    + (grp ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + C.card + ';border-radius:18px;margin-top:8px"><tr><td style="padding:20px 22px">'
+      + '<div style="font-weight:600;font-size:16px;color:' + C.lime + ';margin-bottom:6px">Then just come to your first group call</div>'
+      + '<p style="margin:0;font-size:14px;line-height:1.6;color:' + C.soft + '">8 calls a month, two a week. The times and the Zoom link are on your Home screen, and I’ll remind you the day before and 2 hours before. Bring one win and one thing you’re stuck on.</p>'
+      + '</td></tr></table></td></tr>' + signoff(img, 'So proud of you for saying yes to you. Let’s go!') : '')
+    + (grp ? '' : '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' + C.card + ';border-radius:18px;margin-top:8px"><tr><td style="padding:20px 22px">'
+    + '<div style="font-weight:600;font-size:16px;color:' + C.lime + ';margin-bottom:6px">Then book your first session</div>'
+    + '<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:' + C.soft + '">Your hours show on your Home screen as 1 to ' + (hours || 'N') + ', so you can always see what’s booked and what’s left. Book at least 24 hours ahead (a week ahead is best). A call can be up to 2 hours.</p>'
+    + button(book, 'Book my first session &rarr;')
+    + '</td></tr></table>'
+    + '</td></tr>'
+    + signoff(img, 'So proud of you for saying yes to you. Let’s go!'));
+  return { subject: (o.first ? o.first + ', you' : 'You') + ' did it 🎉 Welcome to ' + (o.pkg || 'your coaching') + ': here’s what to do next', html: shell({ title: 'Welcome to ' + (o.pkg || 'coaching'), pre: grp ? 'Celebrate! Then five quick steps in your app, and see you at your first group call.' : 'Celebrate! Then five quick steps in your app, and book your first session.', pill: grp ? 'Group' : '1:1 client', img, body }) };
+}
+const API = { whenText, placeOf, SITE, nameFirst, energyWeekData };
+[welcomeEmail, reminderEmail, loginCodeEmail, welcomeSelfEmail, launchEmail, notOpenedEmail, agreementEmail, firstCallPrepEmail, recapEmail, weekUnlockedEmail, weeklyEmail, milestoneEmail, missYouEmail, completeEmail, moduleCompleteEmail, waitlistEmail, energyWeekEmail, packageWelcomeEmail, callPrepEmail, agreementSignedEmail].forEach(function (f) { API[f.name] = withName(f); });
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.BT_EMAILS = API;
 })();

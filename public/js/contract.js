@@ -20,6 +20,33 @@
     weekly: { label: 'Weekly', line: 'Weekly: $450 AUD per week', desc: '12 weekly payments over 12 weeks. Total: $5,400 AUD.', total: 5400 },
     bespoke: { label: 'Bespoke', line: 'Bespoke payment plan', desc: '', total: 0 }
   };
+  // the packages Sav sells (Dec 2026). Tapping one in the coach dashboard fills in the whole agreement.
+  //   hours: 1:1 coaching hours across the package (booked whenever they like); months: package length
+  var PRESETS = {
+    breakthrough: { label: 'Breakthrough 1:1', package: 'Breakthrough 1:1', weeks: 8, months: 0, group: { n: 2, per: 'Month' }, one: { n: 1, per: 'Week' }, plans: ['full', 'in4', 'weekly', 'bespoke'] },
+    group: { label: 'Group', package: 'Group', ongoing: true, months: 0, group: { n: 2, per: 'Week' }, one: { n: 0, per: 'Week' }, plans: ['monthly', 'bespoke'], monthly: 799 },
+    starter: { label: 'Starter · 4 hours', package: 'Starter', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 4, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 4800, each: 1200 },
+    momentum: { label: 'Momentum · 8 hours', package: 'Momentum', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 8, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 6800, each: 1700 },
+    allin: { label: 'All in · 12 hours', package: 'All in', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 12, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 8800, each: 2200 }
+  };
+  var PRESET_ORDER = ['breakthrough', 'group', 'starter', 'momentum', 'allin'];
+  // what booking the 1:1 hours looks like when they're spread across the package
+  var FLEX_NOTE = 'Book your 1:1 hours whenever you like across the package. A call can be up to 2 hours. Please book at least 24 hours ahead (a week ahead is preferred), and short-notice bookings can’t always be honoured.';
+  function presetOf(t) { return PRESETS[(t || {}).preset] || null; }
+  // the payment options for this agreement, with the right prices for the package
+  function plansFor(t) {
+    var p = presetOf(t);
+    if (!p || p === PRESETS.breakthrough) return PLANS;
+    var out = { bespoke: PLANS.bespoke };
+    if (p.full) {
+      out.full = { label: 'Pay in full', line: 'Pay in full: ' + money(p.full), desc: 'One payment. Total: ' + money(p.full) + '.', total: p.full };
+      out.in4 = { label: 'Pay in 4', line: 'Pay in 4: ' + money(p.each) + ' per month', desc: '4 monthly payments over 4 months, then they stop. Total: ' + money(p.each * 4) + '.', total: p.each * 4 };
+    }
+    if (p.monthly) out.monthly = { label: 'Monthly', line: 'Monthly: ' + money(p.monthly) + ' per month', desc: 'Month to month until either party ends it in writing.', total: 0 };
+    return out;
+  }
+  function isFlex(t) { return t && t.one && t.one.per === '4 months'; }
+  function lengthText(t) { return t.ongoing ? 'ongoing' : t.months ? t.months + ' months' : (t.weeks || 8) + ' weeks'; }
   var PROGRAMS = ['Breakthrough', 'ECT'];
   var INCL = [
     ['privateChat', '1:1 private chat', 'Private chat access'],
@@ -32,14 +59,14 @@
       inclusions: { privateChat: true, groupChats: true, modules: true, library: false }, plan: 'in4', amount: 5100, bespoke: { per: '', freq: '', count: '', notes: '' }, coach: 'Savannah Barber' };
   }
   function planLines(t) {
-    var p = PLANS[t.plan] || PLANS.in4;
+    var PL = plansFor(t), p = PL[t.plan] || PL.in4 || PL.full || PLANS.in4;
     if (t.plan === 'bespoke') {
       var b = t.bespoke || {}, bits = [];
       if (b.per) bits.push(money(b.per) + (b.freq ? ' per ' + b.freq : ' per payment'));
       if (b.count) bits.push(b.count + ' payment' + (b.count == 1 ? '' : 's'));
       return { line: 'Bespoke: ' + (bits.join(', ') || 'as agreed'), desc: (b.notes ? b.notes + ' ' : '') + (t.ongoing ? 'Ongoing until either party ends the coaching relationship in writing.' : 'Total: ' + money(t.amount) + '.') };
     }
-    var desc = p.desc; if (Number(t.amount) && Number(t.amount) !== p.total) desc += ' Investment as agreed: ' + money(t.amount) + '.';
+    var desc = p.desc; if (Number(t.amount) && p.total && Number(t.amount) !== p.total) desc += ' Investment as agreed: ' + money(t.amount) + '.';
     return { line: p.line, desc: desc };
   }
   function programName(t) { var ps = (t.programs || []).filter(Boolean); return ps.length ? ps.join(' + ') : 'Breakthrough'; }
@@ -119,7 +146,7 @@
   var CONSENT_LABEL = { none: 'Nothing about you is shared', anon: 'Your story, never your name. Face is always blurred and voice obscured', pub: 'You can be named, seen and heard' };
   var CONSENT_OUTRO = 'Colour Me Neurospicy agrees that no sensitive personal information will be shared, content will not be taken out of context or misrepresented, and consent may be withdrawn at any time in writing, applying to future content only. For group sessions, each identifiable participant must consent separately. A blank selection means no marketing consent.';
   function artEl(k) { var key = k === 'public' ? 'pub' : k, f = el('figure', { class: 'ct-art' }); f.innerHTML = CONSENT_ART[key] || ''; f.appendChild(el('figcaption', { text: CONSENT_LABEL[key] || '' })); return f; }
-  function agreeLine(t) { return t.ongoing ? 'I agree to all pages and to my ongoing payments as set out in my payment plan, until either party ends the coaching relationship in writing. My marketing consent is limited to my selection on the final page.' : 'I agree to all pages and the full amount of my selected payment plan, including payments due after week ' + (t.weeks || 8) + '. My marketing consent is limited to my selection on the final page.'; }
+  function agreeLine(t) { return t.ongoing ? 'I agree to all pages and to my ongoing payments as set out in my payment plan, until either party ends the coaching relationship in writing. My marketing consent is limited to my selection on the final page.' : 'I agree to all pages and the full amount of my selected payment plan' + (t.months ? '' : ', including payments due after week ' + (t.weeks || 8)) + '. My marketing consent is limited to my selection on the final page.'; }
 
   /* render(terms, client, opts)
      opts.form = true  -> client fields + consent are inputs (returns {node, read()})
@@ -132,24 +159,25 @@
       var i = el('input', { class: 'bt-in', id: 'ct-' + key, type: type || 'text', value: val || '', autocomplete: auto || null });
       inputs[key] = i; return el('label', { class: 'ct-f in', for: 'ct-' + key }, [el('span', { text: label }), i]);
     }
-    var pl = planLines(t), wk = t.weeks || 8, forLen = t.ongoing ? ', ongoing' : ' for ' + wk + ' weeks';
+    var pl = planLines(t), wk = t.weeks || 8, forLen = t.ongoing ? ', ongoing' : ' for ' + lengthText(t), pre = presetOf(t);
     var doc = el('article', { class: 'ct-doc' });
-    doc.appendChild(el('header', { class: 'ct-head' }, [el('p', { class: 'ct-k', text: 'Colour Me Neurospicy' }), el('h1', { class: 'ct-h', text: t.one && Number(t.one.n) ? 'Breakthrough + 1:1 Coaching Agreement' : 'Breakthrough Group Coaching Agreement' })]));
+    doc.appendChild(el('header', { class: 'ct-head' }, [el('p', { class: 'ct-k', text: 'Colour Me Neurospicy' }), el('h1', { class: 'ct-h', text: pre && pre !== PRESETS.breakthrough ? pre.package + (t.one && Number(t.one.n) ? ' 1:1 Coaching Agreement' : ' Coaching Agreement') : t.one && Number(t.one.n) ? 'Breakthrough + 1:1 Coaching Agreement' : 'Breakthrough Group Coaching Agreement' })]));
     doc.appendChild(el('section', { class: 'ct-s' }, [el('h2', { text: '1. Definitions' }),
       el('div', { class: 'ct-grid' }, [field('name', 'Your name', client.name, 'text', 'name'), field('coach', 'Coach', t.coach || 'Savannah Barber'), field('phone', 'Phone', client.phone, 'tel', 'tel'), field('email', 'Your email address', client.email, 'email', 'email'), field('address', 'Your address', client.address, 'text', 'street-address')]),
       el('div', { class: 'ct-pay' }, [el('span', { class: 'ct-l', text: 'Payment structure' }), el('p', { class: 'ct-plan' }, [el('span', { class: 'ct-tick', 'aria-hidden': 'true', text: '✓' }), el('b', { text: pl.line })]), el('p', { class: 'ct-sub', text: pl.desc })]),
-      el('p', { text: t.ongoing ? 'Program duration: ongoing coaching, starting ' + fmtDate(t.start) + ', continuing month to month until either party ends the coaching relationship in writing.' : 'Program duration: ' + wk + ' weeks, starting ' + fmtDate(t.start) + ', with no fixed end date. The selected payment plan may continue beyond the program end date if both coach and participant agree to continue the coaching and client relationship or a new agreement is made.' })
+      el('p', { text: !t.ongoing && t.months ? 'Program duration: ' + t.months + ' months, starting ' + fmtDate(t.start) + '. Any 1:1 hours not used by the end of the ' + t.months + ' months can be extended if both coach and participant agree in writing.' : t.ongoing ? 'Program duration: ongoing coaching, starting ' + fmtDate(t.start) + ', continuing month to month until either party ends the coaching relationship in writing.' : 'Program duration: ' + wk + ' weeks, starting ' + fmtDate(t.start) + ', with no fixed end date. The selected payment plan may continue beyond the program end date if both coach and participant agree to continue the coaching and client relationship or a new agreement is made.' })
     ]));
     var incl = INCL.filter(function (x) { return (t.inclusions || {})[x[0]]; }).map(function (x) {
-      var dur = x[0] === 'modules' ? 'Lifetime access' : x[0] === 'library' ? 'Included' : t.ongoing ? 'the length of your coaching' : wk + ' weeks';
+      var dur = x[0] === 'modules' ? 'Lifetime access' : x[0] === 'library' ? 'Included' : t.ongoing ? 'the length of your coaching' : lengthText(t);
       return el('div', { class: 'ct-row' }, [el('span', { text: x[2] }), el('b', { text: x[0] === 'modules' ? 'Lifetime access' : (x[0] === 'privateChat' ? 'Included for ' : x[0] === 'library' ? '' : 'Access included for ') + dur })]);
     });
     doc.appendChild(el('section', { class: 'ct-s' }, [el('h2', { text: '2. Brief' }),
-      el('p', { text: (t.ongoing ? 'Ongoing ' : wk + ' week ') + programName(t) + ' program (' + (t.package || '1:1') + '), ' + (t.one && Number(t.one.n) ? 'group and 1:1 coaching' : 'group coaching') + ((t.inclusions || {}).modules ? ', plus lifetime access to program modules.' : '.') }),
+      el('p', { text: (t.ongoing ? 'Ongoing ' : t.months ? t.months + ' month ' : wk + ' week ') + programName(t) + ' program (' + (t.package || '1:1') + '), ' + (t.one && Number(t.one.n) ? 'group and 1:1 coaching' : 'group coaching') + ((t.inclusions || {}).modules ? ', plus lifetime access to program modules.' : '.') }),
       el('div', { class: 'ct-rows' }, [
         t.group && Number(t.group.n) ? el('div', { class: 'ct-row' }, [el('span', { text: 'Group 1 hour session(s)' }), el('b', { text: t.group.n + ' per ' + String(t.group.per).toLowerCase() + forLen })]) : null,
-        t.one && Number(t.one.n) ? el('div', { class: 'ct-row' }, [el('span', { text: 'Individual 1 hour session(s)' }), el('b', { text: t.one.n + ' per ' + String(t.one.per).toLowerCase() + forLen })]) : null
+        t.one && Number(t.one.n) ? el('div', { class: 'ct-row' }, [el('span', { text: isFlex(t) ? 'Individual 1:1 coaching hours' : 'Individual 1 hour session(s)' }), el('b', { text: isFlex(t) ? t.one.n + ' hours across ' + (t.months || 4) + ' months, booked as you wish' : t.one.n + ' per ' + String(t.one.per).toLowerCase() + forLen })]) : null
       ].concat(incl)),
+      isFlex(t) ? el('p', { class: 'ct-sub', text: FLEX_NOTE }) : null,
       el('p', { class: 'ct-sub', text: 'Schedule: Sessions will take place on consistent days/times where practicable, subject to coach availability. It is the client’s responsibility to pre-book individual sessions.' })
     ]));
     // to get the most out of coaching: tick each one
@@ -195,5 +223,14 @@
       focus: function (k) { if (inputs[k]) inputs[k].focus(); }
     };
   }
-  window.BT_CONTRACT = { PLANS: PLANS, PROGRAMS: PROGRAMS, INCL: INCL, CONSENTS: CONSENTS, defaults: defaults, render: render, money: money, fmtDate: fmtDate, planLines: planLines };
+  // fill in an agreement from a package (keeps start date, inclusions and anything else already set)
+  function applyPreset(t, k) {
+    var p = PRESETS[k]; if (!p) return t;
+    var o = Object.assign({}, t, { preset: k, package: p.package, programs: ['Breakthrough'], group: Object.assign({}, p.group), one: Object.assign({}, p.one), weeks: p.weeks || t.weeks || 8, months: p.months || 0, ongoing: !!p.ongoing });
+    var PL = plansFor(o); if (!PL[o.plan]) o.plan = p.plans[0] === 'monthly' ? 'monthly' : 'in4';
+    o.amount = (PL[o.plan] && PL[o.plan].total) || (p.monthly ? 0 : o.amount);
+    o.inclusions = Object.assign({}, o.inclusions || {}, { privateChat: !!Number(p.one.n), groupChats: true, modules: true });
+    return o;
+  }
+  window.BT_CONTRACT = { PRESETS: PRESETS, PRESET_ORDER: PRESET_ORDER, plansFor: plansFor, applyPreset: applyPreset, isFlex: isFlex, FLEX_NOTE: FLEX_NOTE, PLANS: PLANS, PROGRAMS: PROGRAMS, INCL: INCL, CONSENTS: CONSENTS, defaults: defaults, render: render, money: money, fmtDate: fmtDate, planLines: planLines };
 })();

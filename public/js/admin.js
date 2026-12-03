@@ -29,7 +29,11 @@
     { key: 'what-if-workout-v1', name: 'What If? Workout', note: 'Worst-case to best-case stretches', color: '#F28C3B' },
     { key: 'rewind-v1', name: 'REWIND', note: 'Respond instead of react', color: '#F4C2F7' },
     { key: 'coming-home-v3', name: 'Coming Home', note: 'Back into the body', color: '#FFD9A8' },
-    { key: 'understanding-bridge-v1', name: 'Understanding Bridge', note: 'Meeting people where they are', color: '#F1F9A6' }
+    { key: 'understanding-bridge-v1', name: 'Understanding Bridge', note: 'Meeting people where they are', color: '#F1F9A6' },
+    { key: 'for-what-purpose-v1', name: 'For What Purpose?', note: 'Hidden needs (secondary gain) and new routes', color: '#FBE6FC' },
+    { key: 'exit-overthinking-v1', name: 'Exit the Overthinking', note: 'Brain dumps, state changes and flipped thinking', color: '#DCEFF7' },
+    { key: 'thought-ladder-v1', name: 'Thought Ladder', note: 'Limiting thought to believable rungs', color: '#F1F9A6' },
+    { key: 'reframe-generator-v1', name: 'Reframe Generator', note: 'Stuck beliefs and new meanings', color: '#FFD9A8' }
   ];
   var HIDDEN_KEYS = { 'bt-profile': 1, 'bt-dismissed': 1, 'bt-jlog': 1 };
   var TOOL_BY_KEY = {}; TOOLS.forEach(function (t) { TOOL_BY_KEY[t.key] = t; });
@@ -38,6 +42,7 @@
     { view: 'Dashboard.dc.html', label: 'Companion home', fields: [['videoUrl', 'Start-here video link'], ['holVideoUrl', 'Second video link'], ['courseLink', 'Course link'], ['discountCode', 'Discount code'], ['contactEmail', 'Contact email']] },
     { view: 'OneOnOne.dc.html', label: '1:1 home', fields: [['courseLink', 'Course link'], ['whatsappNumber', 'WhatsApp number']] },
     { view: 'ECT.dc.html', label: 'ECT page', fields: [['ectVideoUrl', 'ECT video link'], ['enquiryEmail', 'Enquiry email']] },
+    { view: 'tool:exit-overthinking', label: 'Exit the Overthinking', fields: [['igUrl', 'Write it out: Sav’s video link 1'], ['igUrl2', 'Write it out: Sav’s video link 2'], ['tonyUrl', 'Move it out: Tony Robbins video link']] },
     { view: 'tool:emotional-blueprint', label: 'Emotional Blueprint', fields: [['courseIntroVideo', 'Course intro video link'], ['courseVideos', 'Course videos link'], ['ectVideoUrl', 'ECT video link'], ['anxietyVideoUrl', 'Anxiety video link'], ['enquiryEmail', 'Enquiry email'], ['big7Name', 'Name for the "Big 7"']] }
   ];
 
@@ -288,12 +293,20 @@
       .catch(function () { S.cal = { events: [], error: true, at: Date.now() }; page(); });
   }
   function nameBits(c) { var n = (c.full_name || '').replace(/^Example:\s*/i, '').trim().toLowerCase(); return n ? [n].concat(n.split(/\s+/).length > 1 ? [] : []) : []; }
+  // a group call: says group/community/Q+A in the title, or has more than one person invited besides Sav
+  function isGroupEv(e) {
+    var t = String(e.title || '');
+    if (/group|community|around the fire|q\s*[+&]\s*a|cohort|workshop|masterclass/i.test(t)) return true;
+    var others = (e.attendees || []).filter(function (a) { return !/colourmeneurospicy|savannahdenny/i.test(String(a)); });
+    return others.length > 1;
+  }
   function eventsFor(c) {
     var em = (c.email || '').toLowerCase(), names = nameBits(c), first = names[0] ? names[0].split(/\s+/)[0] : '';
     var ow = ((coach(c).cal || {}).match || '').toLowerCase().trim();
     return ((S.cal || {}).events || []).filter(function (e) {
       if (e.allDay) return false;
       var t = (e.title || '').toLowerCase();
+      if (isGroupEv(e)) return false; // 1:1 calls only: group calls live in the group, not in their hours
       if (ow) return t.indexOf(ow) >= 0 || (e.attendees || []).indexOf(ow) >= 0;
       if (em && (e.attendees || []).indexOf(em) >= 0) return true;
       if (names[0] && t.indexOf(names[0]) >= 0) return true;
@@ -304,15 +317,19 @@
   function sessionsTotal(c) {
     var ov = coach(c).sessionsTotal; if (ov) return ov;
     var t = contractTerms(c);
+    if (t && t.one && t.one.per === '4 months' && Number(t.one.n)) return Number(t.one.n);
     if (t && t.one && Number(t.one.n)) { var w = Number(t.weeks) || 8, per = t.one.per === 'Fortnight' ? 2 : t.one.per === 'Month' ? 4.33 : 1; return Math.max(1, Math.round(Number(t.one.n) * w / per)); }
     return c.tier === 'private' && !c.is_admin ? 8 : 0;
   }
+  function evHours(e) { var ms = e && e.end ? new Date(e.end) - new Date(e.start) : 36e5; return Math.max(1, Math.min(3, Math.round(ms / 36e5))); }
   function sessionPlan(c) {
-    var total = sessionsTotal(c), t = contractTerms(c), startMs = t && t.start ? new Date(t.start + 'T00:00:00').getTime() - 7 * 86400000 : 0;
+    var total = sessionsTotal(c), t = contractTerms(c), startMs = t && t.start ? new Date(t.start + 'T00:00:00').getTime() - (t.months ? 0 : 7 * 86400000) : 0;
     var ev = eventsFor(c).filter(function (e) { return new Date(e.start).getTime() >= startMs; }), now = Date.now();
     var past = ev.filter(function (e) { return new Date(e.start).getTime() < now; }), fut = ev.filter(function (e) { return new Date(e.start).getTime() >= now; });
-    var slots = []; for (var i = 0; i < Math.max(total, ev.length); i++) { var e = ev[i]; slots.push({ n: i + 1, ev: e || null, state: !e ? 'empty' : new Date(e.start).getTime() < now ? 'done' : 'booked', extra: i >= total }); }
-    return { total: total, slots: slots, past: past, fut: fut, left: Math.max(0, total - ev.length) };
+    // slots are hours: a 2-hour call fills two of them, so the count always matches the hours they paid for
+    var slots = [], used = 0; ev.forEach(function (e) { var hrs = evHours(e); for (var j = 0; j < hrs; j++) { slots.push({ n: slots.length + 1, ev: e, part: j, hrs: hrs, state: new Date(e.start).getTime() < now ? 'done' : 'booked', extra: slots.length >= total }); } used += hrs; });
+    for (var i = slots.length; i < total; i++) slots.push({ n: i + 1, ev: null, state: 'empty', extra: false });
+    return { total: total, slots: slots, past: past, fut: fut, left: Math.max(0, total - used), used: used };
   }
   function bookingAlert(c) {
     if (c.is_admin || c.tier !== 'private' || !S.cal || S.cal.loading || S.cal.error || S.cal.setup) return '';
@@ -321,6 +338,24 @@
     if (!p.past.length) return first + ' hasn’t got their first 1:1 booked yet.';
     var last = p.past[p.past.length - 1], days = Math.floor((Date.now() - new Date(last.start)) / 86400000);
     return days >= 3 ? 'No next 1:1 booked for ' + first + '. Their last session was ' + days + ' days ago (' + p.left + ' left).' : '';
+  }
+
+  // 1:1 pace: Week 1 (set-up) done before call 1, the next week before call 2, and so on (same rules as their app's Home card)
+  function paceOf(c, prog) {
+    if (c.is_admin || c.tier !== 'private' || !S.cal || S.cal.loading || S.cal.error || S.cal.setup) return null;
+    var done = ((prog || (S.prog || {})[c.id] || {}).done) || {};
+    var isAct = function (l) { return (l.res || []).length && ((!String(l.video || '').trim() && !String(l.vimeo || '').trim()) || /^(activity|embodiment)/i.test(l.title || '')); };
+    var weeks = courseData().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isAct(l) && !l.optional; }); });
+    if (!weeks.length) return null;
+    var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isAct(l) && !l.optional && !/^(bonus|embodiment)/i.test(l.title || ''); }); };
+    var callsDone = sessionPlan(c).past.length, target = Math.min(weeks.length, callsDone + 1), dw = 0;
+    for (var i = 0; i < weeks.length; i++) { var ws = weeks[i].week === 0 ? (weeks[i].lessons || []).filter(function (l) { return !l.optional; }) : vids(weeks[i]); if (ws.every(function (l) { return done[l.id]; })) dw = i + 1; else break; }
+    return { weeks: weeks, callsDone: callsDone, target: target, doneWeeks: dw, behind: Math.max(0, target - dw), targetLabel: weekLabel(weeks[target - 1]) };
+  }
+  function behindAlert(c) {
+    var P = paceOf(c); if (!P || !P.behind || !P.callsDone) return '';
+    var first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0];
+    return first + ' is ' + P.behind + ' week' + (P.behind === 1 ? '' : 's') + ' behind · aiming for ' + P.targetLabel.split(' · ')[0] + ' by your next call';
   }
 
   // wins across clients
@@ -338,22 +373,51 @@
   // home: heads up + clients' time right now + new wins
   function coachHome() {
     var real = S.clients.filter(function (c) { return !c.is_admin; });
-    var alerts = real.map(function (c) { var m = bookingAlert(c); return m ? { c: c, m: m } : null; }).filter(Boolean);
+    var alerts = real.map(function (c) { var m = bookingAlert(c); return m ? { c: c, m: m } : null; }).filter(Boolean)
+      .concat(real.map(function (c) { var m = behindAlert(c); return m ? { c: c, m: '🐢 ' + m } : null; }).filter(Boolean));
     var wins = winsAll().filter(function (w) { return !w.c.is_admin && !celebrated(w.c, w.id) && Date.now() - w.at < 21 * 86400000; });
     var box = h('div', { class: 'ad-home' });
     if (alerts.length || (S.cal && (S.cal.setup || S.cal.error))) box.appendChild(h('div', { class: 'ad-card ad-alerts' }, [h('h3', { class: 'ad-h3', text: 'Heads up' })].concat(alerts.map(function (a) {
       return h('button', { class: 'ad-alert', type: 'button', onclick: function () { openClient(a.c); } }, [photoBox(a.c, 'xs'), h('span', { text: a.m }), h('b', { text: 'Open →' })]);
     })).concat(S.cal && S.cal.setup ? [h('p', { class: 'ad-muted', text: 'Connect your Google Calendar to see bookings here: ask Claude for the 2-minute setup (it’s one setting in Netlify).' })] : S.cal && S.cal.error ? [h('p', { class: 'ad-muted', text: 'Couldn’t reach your calendar just now.' })] : [])));
-    if (wins.length) box.appendChild(h('div', { class: 'ad-card ad-wins' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '🎉 New wins to celebrate' }), h('span', { class: 'ad-ct-st sent', text: wins.length + ' new' })])].concat(wins.slice(0, 8).map(function (w) {
-      var cp = h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Copy shout-out', onclick: function () { copyText(shout(w), cp); } });
-      return h('div', { class: 'ad-win' }, [photoBox(w.c, 'xs'), h('div', { class: 'ad-win-t' }, [h('b', { text: (w.c.full_name || w.c.email).replace(/^Example:\s*/i, '') }), h('p', { text: '“' + w.text + '”' }), h('span', { class: 'ad-muted', text: when(new Date(w.at).toISOString()) })]),
-        h('div', { class: 'ad-win-a' }, [cp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: '✓ Celebrated', onclick: function () { var ch = Object.assign({}, coach(w.c).cheered || {}); ch[w.id] = Date.now(); saveCoach(w.c, { cheered: ch }); } })])]);
-    }))));
     var withTz = real.filter(function (c) { return tzOf(c); });
     if (withTz.length) box.appendChild(h('div', { class: 'ad-card ad-now' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Right now for your clients' }), h('span', { class: 'ad-muted' }, ['You: ', liveClock(myTz())])]),
       h('div', { class: 'ad-now-row' }, withTz.sort(function (a, b) { return offMin(tzOf(b)) - offMin(tzOf(a)); }).map(function (c) {
         return h('button', { class: 'ad-now-c', type: 'button', onclick: function () { openClient(c); } }, [photoBox(c, 'xs'), h('div', null, [h('b', { text: (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0] }), liveClock(tzOf(c), 'big'), h('span', { class: 'ad-muted', text: placeOf(c) + ' · ' + diffLabel(tzOf(c)) })])]);
       }))]));
+    return box;
+  }
+
+  // what to check in on this week: from their brief (last call) or, before that's made, their latest call's next steps
+  function checkInList(c) {
+    var br = coach(c).brief, items = br && br.v === 2 ? (br.accountable || []) : [];
+    if (!items.length) { var notes = (((((S.contracts || {})[c.id] || {}).terms || {}).call || {}).notes) || {}, last = Object.keys(notes).sort(function (a, b) { return String((notes[b] || {}).start || '').localeCompare(String((notes[a] || {}).start || '')); })[0]; items = last ? (notes[last].todo || []) : []; }
+    var mine = br && br.v === 2 ? (br.mine || []) : [];
+    items = items.filter(function (t) { return !tickOf(c, t); }); mine = mine.filter(function (t) { return !tickOf(c, t); });
+    if (!items.length && !mine.length) return null;
+    return h('div', { class: 'ad-checkin' }, [h('b', { text: '✅ Check in about' }), h('ul', null, items.slice(0, 3).map(function (t) { return h('li', { text: t }); }).concat(mine.slice(0, 1).map(function (t) { return h('li', { class: 'mine', text: 'You: ' + t }); })))]);
+  }
+  // the four links Sav uses most, each with a little picture of what it is
+  function quickLinks() {
+    var L = [['🌐', 'Breakthrough', 'The public sales page for the course. What people see before they apply.', 'Public', '/breakthrough', '#F1F9A6', true, 'qk-tape.jpg'],
+      ['🛝', 'Claude playground', 'Where every change shows up first for you to check. Nothing here is live.', 'Only you', 'https://claude.ai/artifact/KWLeN9A1fF4xqsCfJDWjyF', '#BFE3D0', true, 'qk-playground.jpg'],
+      ['🔥', 'Coaching packages', 'Starter, Momentum and All in, with the buy buttons. Send this to anyone ready for 1:1.', 'Public', '/coaching', '#F4C2F7', true, 'qk-coaching.jpg'],
+      ['📱', 'Open app', 'The client app, exactly as a client sees it, logged in as you.', 'The real app', appUrl(), '#FBD7B5', false, 'qk-app.jpg']];
+    return h('div', { class: 'ad-quick' }, L.map(function (x) {
+      return h('a', { class: 'ad-qk', href: x[4], target: x[6] ? '_blank' : null, rel: x[6] ? 'noopener' : null, style: '--qc:' + x[5] }, [
+        h('span', { class: 'ad-qk-pic', 'aria-hidden': 'true' }, [h('img', { src: 'img/admin/' + x[7], alt: '', loading: 'lazy' }), h('i', { text: x[0] })]),
+        h('span', { class: 'ad-qk-t' }, [h('b', { text: x[1] + (x[6] ? ' ↗' : ' →') })])]);
+    }));
+  }
+  function winsCol() {
+    var wins = winsAll().filter(function (w) { return !w.c.is_admin && !celebrated(w.c, w.id) && Date.now() - w.at < 21 * 86400000; });
+    var box = h('div', { class: 'ad-home' });
+    box.appendChild(h('div', { class: 'ad-card ad-wins' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '🎉 New wins to celebrate' }), h('span', { class: 'ad-ct-st sent', text: wins.length + ' new' })])].concat(wins.slice(0, 8).map(function (w) {
+      var cp = h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Copy shout-out', onclick: function () { copyText(shout(w), cp); } });
+      return h('div', { class: 'ad-win' }, [photoBox(w.c, 'xs'), h('div', { class: 'ad-win-t' }, [h('b', { text: (w.c.full_name || w.c.email).replace(/^Example:\s*/i, '') }), h('p', { text: '“' + w.text + '”' }), h('span', { class: 'ad-muted', text: when(new Date(w.at).toISOString()) })]),
+        h('div', { class: 'ad-win-a' }, [cp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: '✓ Celebrated', onclick: function () { var ch = Object.assign({}, coach(w.c).cheered || {}); ch[w.id] = Date.now(); saveCoach(w.c, { cheered: ch }); } })])]);
+    }))));
+    if (!wins.length) box.firstChild.appendChild(h('p', { class: 'ad-muted', text: 'No new wins right now. They land here as soon as a client adds one in their app.' }));
     return box;
   }
 
@@ -459,6 +523,28 @@
   }
   function isCoachName(w) { return /^(savannah|sav|coach|the coach)\b/i.test(String(w || '').trim()); }
   function firstSentence(t) { t = String(t || ''); var m = /^(.{20,260}?[.!?])(\s|$)/.exec(t); if (m) return m[1]; return t.length > 240 ? t.slice(0, 240).replace(/\s+\S*$/, '') + '…' : t; }
+  // share a call's takeaways + their tasking into their app (Home + Profile). Lives on their agreement row, which they can read.
+  function shareNotes(c, key, start, data) {
+    var k = (S.contracts || {})[c.id] || { user_id: c.id, status: 'draft', terms: {} }, t = Object.assign({}, k.terms || {});
+    t.call = Object.assign({}, t.call || {}); t.call.notes = Object.assign({}, t.call.notes || {}); t.call.notes[key] = Object.assign({ start: start || new Date().toISOString() }, data, { at: Date.now() });
+    var row = { user_id: c.id, terms: t, status: k.status || 'draft', updated_at: new Date().toISOString() };
+    if (S.data[c.id] && S.data[c.id].contract) S.data[c.id].contract.terms = t;
+    return isPlay() ? Promise.resolve(S.contracts[c.id] = Object.assign({}, k, row)) : sb.from('contracts').upsert(row).then(function (r) { if (!r.error) S.contracts[c.id] = Object.assign({}, k, row); return r; });
+  }
+  /* ticks on call actions (yours and theirs), by the action's words, so the same item is ticked everywhere it shows.
+     The auto recap ticks them itself when a later call's summary says they're done (netlify/functions/auto-recaps.js). */
+  function tickKey(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80); }
+  function tickOf(c, t) { var tk = (coach(c).ticks || {})[tickKey(t)]; if (tk) return tk; var l = loopsOf(c).filter(function (x) { return x.done && tickKey(x.text) === tickKey(t); })[0]; return l ? { at: l.done, auto: !!l.auto } : null; }
+  function setTick(c, t, on) {
+    var tk = Object.assign({}, coach(c).ticks || {}), k = tickKey(t); if (on) tk[k] = { at: Date.now() }; else delete tk[k];
+    var loops = loopsOf(c), ch = false; loops.forEach(function (l) { if (tickKey(l.text) === k) { l.done = on ? Date.now() : null; if (!on) delete l.auto; ch = true; } });
+    var patch = { ticks: tk }; if (ch) patch.loops = loops; saveCoach(c, patch);
+  }
+  function tickItem(c, t, cls) {
+    var tk = tickOf(c, t);
+    return h('li', { class: 'ad-tk' + (tk ? ' done' : '') + (cls ? ' ' + cls : '') }, [h('button', { type: 'button', class: 'ad-tk-b', role: 'checkbox', 'aria-checked': tk ? 'true' : 'false', 'aria-label': (tk ? 'Untick: ' : 'Tick off: ') + t, text: tk ? '✓' : '', onclick: function (e) { e.stopPropagation(); setTick(c, t, !tk); } }),
+      h('span', null, [t, tk && tk.auto ? h('em', { class: 'ad-tk-auto', text: tk.call ? ' · ticked from your next call' : ' · ticked automatically' }) : null])]);
+  }
   function summaryView(c, key, rec, onEdit) {
     var R = readSummary(rec.summary), first = (c.full_name || 'them').replace(/^Example:\s*/i, '').split(' ')[0];
     var mine = R.steps.filter(function (x) { return isCoachName(x.who); }), theirs = R.steps.filter(function (x) { return !isCoachName(x.who); });
@@ -469,8 +555,8 @@
       kp.appendChild(h('ul', null, R.secs.filter(function (x) { return x.h; }).slice(0, 8).map(function (x) { return h('li', null, [h('b', { text: x.h + ': ' }), firstSentence(x.t)]); })));
       box.appendChild(kp);
     }
-    if (mine.length) box.appendChild(h('div', { class: 'ad-sum-acts mine' }, [h('p', { class: 'ad-bk', text: rec._first ? 'Your actions from that call' : '🔁 Your actions (on your close-the-loop list)' }), h('ul', null, mine.map(function (x) { return h('li', { text: x.text }); }))]));
-    if (theirs.length) box.appendChild(h('div', { class: 'ad-sum-acts' }, [h('p', { class: 'ad-bk', text: first + '’s next steps' }), h('ul', null, theirs.map(function (x) { return h('li', { text: x.text }); }))]));
+    if (mine.length) box.appendChild(h('div', { class: 'ad-sum-acts mine' }, [h('p', { class: 'ad-bk', text: rec._first ? 'Your actions from that call' : '🔁 Your actions (on your close-the-loop list)' }), h('ul', { class: 'ad-ticks' }, mine.map(function (x) { return tickItem(c, x.text); }))]));
+    if (theirs.length) box.appendChild(h('div', { class: 'ad-sum-acts' }, [h('p', { class: 'ad-bk', text: first + '’s next steps' }), h('ul', { class: 'ad-ticks' }, theirs.map(function (x) { return tickItem(c, x.text); }))]));
     // email them their recap (design #11): Sav checks every line before it goes
     if (!c.is_admin && !rec._first) {
       var rb = h('div', { class: 'ad-recap' });
@@ -485,6 +571,8 @@
         var lines = function (t) { return t.value.split('\n').map(function (x) { return x.replace(/^\s*[•\-*]\s*/, '').trim(); }).filter(Boolean); };
         var send = function (test) {
           msg.textContent = test ? 'Sending you a test…' : 'Sending to ' + first + '…';
+          if (test !== true) shareNotes(c, key, rec._start, { points: lines(P[1]), todo: lines(T[1]), coach: lines(K[1]) });
+          if (test === 'app') { msg.textContent = '✓ In ' + first + '’s app: their tasking is on their Home and the notes are in their Profile.'; return; }
           if (isPlay()) { msg.textContent = 'Playground: nothing actually sends. On the live app this emails ' + (test ? 'you' : first) + ' the recap.'; if (!test) { var all0 = Object.assign({}, coach(c).sessions || {}); all0[key] = Object.assign({}, all0[key] || {}, { recapAt: Date.now() }); saveCoach(c, { sessions: all0 }, false); } return; }
           sb.auth.getSession().then(function (r) { var tok = r.data && r.data.session && r.data.session.access_token;
             return fetch('/.netlify/functions/send-recap', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ to: c.id, n: rec._n || 1, points: lines(P[1]), todo: lines(T[1]), coach: lines(K[1]), test: !!test }) }); })
@@ -502,8 +590,8 @@
             .then(function (x) { return x.json(); }).then(function (d) { var J = (d && d.json) || {}; [[P, J.points, 0], [T, J.todo, 1], [K, J.coach, 2]].forEach(function (z) { z[0][1].disabled = false; z[0][1].value = Array.isArray(z[1]) && z[1].length ? z[1].join('\n') : was[z[2]]; }); })
             .catch(function () { [P, T, K].forEach(function (x, i) { x[1].disabled = false; x[1].value = was[i]; }); });
         }
-        rb.appendChild(h('div', { class: 'ad-recap-ed' }, [h('b', { text: '✉️ Recap email for ' + first }), h('p', { class: 'ad-muted', text: 'Check every line: this goes to ' + first + ' as written. Their next steps and your actions come straight from the summary.' }), P[0], T[0], K[0],
-          h('div', { class: 'bt-row' }, [h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Send to ' + first, onclick: function () { send(false); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Send me a test', onclick: function () { send(true); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Close', onclick: drawR })]), msg]));
+        rb.appendChild(h('div', { class: 'ad-recap-ed' }, [h('b', { text: '✉️ Recap for ' + first + ' (email + their app)' }), h('p', { class: 'ad-muted', text: 'Check every line: this goes to ' + first + ' as written. Their next steps and your actions come straight from the summary.' }), P[0], T[0], K[0],
+          h('div', { class: 'bt-row' }, [h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Send to ' + first, onclick: function () { send(false); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Just put it in their app', onclick: function () { send('app'); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Send me a test', onclick: function () { send(true); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Close', onclick: drawR })]), h('p', { class: 'ad-muted small', text: 'Sending also puts these notes in their app: their tasking on Home, every call’s notes in their Profile.' }), msg]));
       };
       var drawR = function () { rb.innerHTML = ''; rb.appendChild(h('div', { class: 'bt-row' }, [h('button', { class: 'bt-btn sm', type: 'button', text: '✉️ Email ' + first + ' their recap', onclick: openR }), sentAt ? h('span', { class: 'ad-conn on', text: '✓ Recap sent ' + new Date(sentAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) }) : null])); };
       drawR(); box.appendChild(rb);
@@ -536,8 +624,11 @@
   // bring Sav's action items in from every session summary (once per session, so deleting one keeps it deleted)
   function syncLoops(c) {
     var co = coach(c), seen = Object.assign({}, co.loopSrc || {}), loops = loopsOf(c), ses = co.sessions || {}, ch = false, plan = sessionPlan(c), nxt = plan.fut[0];
+    // group calls aren't theirs: anything that came from a group call's summary comes off their list
+    var grp = {}; ((S.cal || {}).events || []).forEach(function (e) { if (isGroupEv(e)) grp[e.id] = 1; });
+    var before = loops.length; loops = loops.filter(function (l) { return !(l.src && grp[l.src]); }); if (loops.length !== before) ch = true;
     Object.keys(ses).forEach(function (k) {
-      var rec = ses[k]; if (!rec || !rec.summary || seen[k]) return;
+      var rec = ses[k]; if (!rec || !rec.summary || seen[k] || grp[k]) return;
       var at = rec.at ? new Date(rec.at).getTime() : Date.now();
       readSummary(rec.summary).steps.filter(function (x) { return isCoachName(x.who); }).forEach(function (x, i) {
         var due = nxt ? loopYmd(new Date(nxt.start).getTime() - 864e5) : loopYmd(Math.max(Date.now(), at) + 3 * 864e5);
@@ -567,6 +658,7 @@
     var loops = syncLoops(c).sort(function (a, b) { return loopRank(a) - loopRank(b); }), first = (c.full_name || 'them').replace(/^Example:\s*/i, '').split(' ')[0];
     var save = function () { saveCoach(c, { loops: loops }); };
     var open = loops.filter(function (l) { return !l.done; }).length;
+    var clearAll = h('button', { class: 'bt-btn ghost sm ad-loop-clear', type: 'button', text: 'Clear this list', onclick: function (e) { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to clear every loop for ' + first; return; } loops = []; saveCoach(c, { loops: [] }); } });
     var add = h('input', { class: 'bt-in sm', placeholder: 'Add something you need to do for ' + first + '…', 'aria-label': 'New to-do' });
     var addDue = h('input', { class: 'bt-in sm ad-loop-due', type: 'date', 'aria-label': 'Due date' });
     var go = function () { var v = add.value.trim(); if (!v) return; loops.push({ id: String(Date.now()), text: v, at: Date.now(), due: addDue.value || '', urg: loopUrgent(v) ? 'high' : 'normal' }); save(); };
@@ -575,7 +667,8 @@
       h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '🔁 Close the loop' }), h('span', { class: 'ad-ct-st ' + (open ? 'draft' : 'signed'), text: open ? open + ' to do' : 'All done ✓' })]),
       h('p', { class: 'ad-muted', text: 'Your action items from their session summaries land here, with a date before your next call. Things the dashboard can see (a week unlocked, an agreement sent, an app fix) tick off by themselves.' }),
       loops.length ? h('ul', { class: 'ad-loop-l' }, loops.map(function (l) { return loopRow(l, save, function () { loops = loops.filter(function (x) { return x !== l; }); save(); }); })) : h('p', { class: 'ad-muted', text: 'Nothing to close yet.' }),
-      h('div', { class: 'ad-loop-add' }, [add, addDue, h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Add', onclick: go })])
+      h('div', { class: 'ad-loop-add' }, [add, addDue, h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Add', onclick: go })]),
+      loops.length ? clearAll : null
     ]);
   }
   // every client's open loops in one list, plus Sav's own to-dos (app_settings 'coachTodos')
@@ -801,7 +894,7 @@
   // 1:1 sessions: slots filled from the calendar, with Zoom summary / transcript / Drive link / notes
   function sessionsCard(c) {
     var p = sessionPlan(c), notes = coach(c).sessions || {}, first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0];
-    var card = h('div', { class: 'ad-card ad-sess' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '1:1 sessions' }), h('span', { class: 'ad-ct-st ' + (p.left ? 'draft' : 'signed'), text: p.slots.filter(function (s) { return s.ev; }).length + ' of ' + p.total + ' booked' })])]);
+    var card = h('div', { class: 'ad-card ad-sess' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '1:1 sessions' }), h('span', { class: 'ad-ct-st ' + (p.left ? 'draft' : 'signed'), text: (p.used || 0) + ' of ' + p.total + ' hours booked or used' })])]);
     var alert = bookingAlert(c); if (alert) card.appendChild(h('p', { class: 'ad-sess-alert', text: '⚠ ' + alert }));
     if (S.cal && !S.cal.loading && !S.cal.setup) { pullZoom(c, p.slots); var zl = zoomLine(c, p.slots); if (zl) card.appendChild(zl); }
     if (S.cal && S.cal.setup) card.appendChild(h('p', { class: 'ad-muted', text: 'Connect your Google Calendar and these fill in by themselves as sessions appear (ask Claude for the setup).' }));
@@ -817,26 +910,32 @@
     }
     // booked dates + each one's own Zoom link (from the calendar invite) copy across to their app
     var upISO = p.fut.map(function (e) { return e.start; }), upS = p.fut.map(function (e) { return { start: e.start, end: e.end || null, zoom: e.zoom || '' }; });
-    if (S.cal && !S.cal.loading && !S.cal.error && !S.cal.setup && (JSON.stringify(upISO) !== JSON.stringify(call0.upcoming || []) || JSON.stringify(upS) !== JSON.stringify(call0.sessions || []))) {
+    var doneS = p.past.map(function (e) { return { start: e.start, end: e.end || null }; });
+    if (S.cal && !S.cal.loading && !S.cal.error && !S.cal.setup && (JSON.stringify(upISO) !== JSON.stringify(call0.upcoming || []) || JSON.stringify(upS) !== JSON.stringify(call0.sessions || []) || JSON.stringify(doneS) !== JSON.stringify(call0.done || []) || p.total !== call0.hours)) {
       var lastZ = upS.filter(function (x) { return x.zoom; })[0];
-      saveCall(Object.assign({ upcoming: upISO, sessions: upS }, !call0.zoom && lastZ ? { zoom: lastZ.zoom } : {}), true);
+      saveCall(Object.assign({ upcoming: upISO, sessions: upS, done: doneS, hours: p.total }, !call0.zoom && lastZ ? { zoom: lastZ.zoom } : {}), true);
     }
-    card.appendChild(h('div', { class: 'ad-sess-call' }, [h('b', { text: 'In ' + first + '’s profile' }), h('span', { class: 'ad-muted', text: 'Booked dates copy across from your calendar by themselves.' }),
+    // a back-up Zoom link + call times for their profile (only needed if a calendar invite has no Zoom link): tucked away
+    card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Back-up Zoom link + call times (optional)' }), h('p', { class: 'ad-muted', text: 'Each booked call already brings its own Zoom link from your calendar. Only fill this in if one doesn’t.' }),
       h('label', { class: 'ad-field' }, ['Zoom link', zIn]), h('label', { class: 'ad-field' }, ['Call times', tIn2]),
       h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Save', onclick: function (e) { saveCall({ zoom: zIn.value.trim(), times: tIn2.value.trim() }); } })]));
+    var autoCb = h('input', { type: 'checkbox' }); autoCb.checked = !coach(c).noAutoRecap;
+    autoCb.addEventListener('change', function () { saveCoach(c, { noAutoRecap: !autoCb.checked }, false); toastA(autoCb.checked ? 'Recaps go to ' + first + ' by themselves after each call ✓' : 'Auto recaps off for ' + first + '. You can still send them yourself.'); });
+    card.appendChild(h('label', { class: 'cb-check ad-auto-recap' }, [autoCb, h('span', null, [h('b', { text: 'Email ' + first + ' their recap after every call' }), h('span', { class: 'ad-muted', text: ' About an hour after each 1:1, once Zoom’s summary is ready. You’re copied in, and it lands in their app too.' })])]));
     card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Matching + number of sessions' }), h('p', { class: 'ad-muted', text: 'Sessions are found in your calendar by ' + first + '’s email in the invite or their name in the title. If yours are named differently, type what to look for.' }),
       h('div', { class: 'ad-ct-inline' }, [mInp, tInp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save', onclick: function () { saveCoach(c, { cal: { match: mInp.value.trim() }, sessionsTotal: Number(tInp.value) || 0 }); } })])]));
     var list = h('ol', { class: 'ad-sess-list' });
     p.slots.forEach(function (s) {
+      if (s.part) return; // the 2nd hour of a 2-hour call sits with the 1st
       var key = s.ev ? s.ev.id : 'slot' + s.n, rec = notes[key] || {}, d = s.ev ? new Date(s.ev.start) : null;
-      var head = h('summary', null, [h('span', { class: 'ad-sess-n', text: String(s.n) }), h('div', { class: 'ad-sess-h' }, [h('b', { text: d ? tFmt(myTz(), d, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Not booked yet' }), d && tzOf(c) ? h('span', { class: 'ad-muted', text: tFmt(tzOf(c), d, { weekday: 'short' }) + ' for ' + first }) : null]),
-        h('span', { class: 'ad-sess-st ' + s.state, text: s.state === 'done' ? (rec.summary || rec.notes ? '✓ Notes' : '✓ Done') : s.state === 'booked' ? 'Booked' : 'Empty' })]);
+      var head = h('summary', null, [h('span', { class: 'ad-sess-n', text: s.hrs > 1 ? s.n + '–' + (s.n + s.hrs - 1) : String(s.n) }), h('div', { class: 'ad-sess-h' }, [h('b', { text: d ? tFmt(myTz(), d, { weekday: 'short', day: 'numeric', month: 'short' }) : 'Not booked yet' }), d && tzOf(c) ? h('span', { class: 'ad-muted', text: tFmt(tzOf(c), d, { weekday: 'short' }) + ' for ' + first }) : null]),
+        h('span', { class: 'ad-sess-st ' + s.state, text: (s.state === 'done' ? (rec.summary || rec.notes ? '✓ Notes' : '✓ Done') : s.state === 'booked' ? 'Booked' : 'To be booked') + (s.hrs > 1 ? ' · ' + s.hrs + ' hrs' : '') })]);
       var row = h('details', { class: 'ad-sess-i ' + s.state }, [head]);
       if (s.ev) {
         var f = function (k, label, ph, big) { var i = big ? h('textarea', { class: 'bt-in ad-ta', placeholder: ph, 'aria-label': label }) : h('input', { class: 'bt-in', placeholder: ph, 'aria-label': label }); i.value = rec[k] || ''; i.addEventListener('change', function () { var all = Object.assign({}, coach(c).sessions || {}); all[key] = Object.assign({}, all[key] || {}, (function () { var o = {}; o[k] = i.value; o.at = s.ev.start; return o; })()); saveCoach(c, { sessions: all }, false); }); return h('label', { class: 'ad-field' }, [label, i]); };
         row.appendChild(h('div', { class: 'ad-sess-b' }, [
           h('p', { class: 'ad-muted', text: s.ev.title + (s.ev.location ? ' · ' + s.ev.location : '') }),
-          rec.summary ? (function () { var holder = h('div'); var show = function () { holder.innerHTML = ''; holder.appendChild(summaryView(c, key, Object.assign({ _n: s.n }, rec), function () { holder.innerHTML = ''; var ed = f('summary', 'Zoom AI summary', 'Paste the Zoom AI meeting summary', true); ed.querySelector('textarea').rows = 18; holder.appendChild(ed); holder.appendChild(h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Done editing', onclick: function () { rec = (coach(c).sessions || {})[key] || rec; page(); } })); })); }; show(); return holder; })()
+          rec.summary ? (function () { var holder = h('div'); var show = function () { holder.innerHTML = ''; holder.appendChild(summaryView(c, key, Object.assign({ _n: s.n, _start: s.ev.start }, rec), function () { holder.innerHTML = ''; var ed = f('summary', 'Zoom AI summary', 'Paste the Zoom AI meeting summary', true); ed.querySelector('textarea').rows = 18; holder.appendChild(ed); holder.appendChild(h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Done editing', onclick: function () { rec = (coach(c).sessions || {})[key] || rec; page(); } })); })); }; show(); return holder; })()
             : f('summary', 'Zoom AI summary', 'Paste the Zoom AI meeting summary', true),
           rec.video ? h('a', { class: 'bt-btn ghost sm', href: rec.video, target: '_blank', rel: 'noopener', text: '▶ Open the recording' }) : null,
           f('video', 'Recording link (Zoom or Google Drive)', 'https://zoom.us/rec/… or https://drive.google.com/…'),
@@ -852,6 +951,29 @@
   }
 
   // Rep system, Human Design and DISC side by side, with her uploads and yours
+  // their "tell me about your goals" answers, area by area
+  var GOAL_LBL = { big: '✨ The big picture', identity: '🪞 You + your identity', health: '🌿 Health, energy + body', family: '🏡 Family + home', relationships: '💞 Relationships + friendships', work: '💼 Work, business + career', wealth: '💸 Money + wealth', joy: '🎨 Fun, joy + creativity' };
+  function goalsAdminCard(c, all) {
+    var g = ((all['cmn-1to1-dashboard'] || {}).goals) || null, first = (c.full_name || 'They').replace(/^Example:\s*/i, '').split(' ')[0];
+    var card = h('div', { class: 'ad-card ad-goals' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '🎯 Their goals' }), h('span', { class: 'ad-ct-st ' + (g ? 'signed' : 'draft'), text: g ? 'Saved ' + new Date(g.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : 'Not filled in yet' })])]);
+    if (!g) { card.appendChild(h('p', { class: 'ad-muted', text: first + ' sees “Tell me about your goals” on their Home after the setup steps.' })); return card; }
+    var areas = Object.keys(GOAL_LBL).filter(function (k) { return g[k]; }), short = function (t) { return firstSentence(String(t)).replace(/\s+/g, ' '); };
+    // quick read: the big picture in a line, then each area in a line
+    card.appendChild(h('div', { class: 'ad-goal-quick' }, [g.big ? h('p', { class: 'ad-goal-big', text: '“' + short(g.big) + '”' }) : null,
+      h('ul', { class: 'ad-goal-lines' }, areas.filter(function (k) { return k !== 'big'; }).map(function (k) { return h('li', null, [h('b', { text: GOAL_LBL[k].replace(/^\S+\s/, '') + ': ' }), short(g[k])]); }))]));
+    // everything they wrote, area by area, with your plan for each one beside it
+    var plan = Object.assign({}, coach(c).goalPlan || {}), saveT = null, msg = h('span', { class: 'ad-muted small', role: 'status' });
+    var save = function () { clearTimeout(saveT); saveT = setTimeout(function () { saveCoach(c, { goalPlan: plan }, false); msg.textContent = 'Saved ✓'; }, 700); };
+    var det = h('details', { class: 'ad-goal-det', open: S.goalsOpen === c.id ? 'open' : null }, [h('summary', { text: 'Their goals in full + your plan for each' })]);
+    det.addEventListener('toggle', function () { S.goalsOpen = det.open ? c.id : null; });
+    det.appendChild(h('div', { class: 'ad-goal-grid' }, areas.map(function (k) {
+      var ta = h('textarea', { class: 'bt-in ad-ta sm', rows: '3', placeholder: 'Deliverables, specifics, milestones… e.g. “Launch the offer by March”, “Weekly date night”', 'aria-label': 'Your plan for ' + GOAL_LBL[k] }); ta.value = plan[k] || '';
+      ta.addEventListener('input', function () { plan[k] = ta.value; msg.textContent = 'Saving…'; save(); });
+      return h('div', { class: 'ad-goal-row' }, [h('div', { class: 'ad-goal' }, [h('b', { text: GOAL_LBL[k] }), h('p', { class: 'ad-text', text: g[k] })]), h('label', { class: 'ad-goal-plan' }, [h('span', { class: 'ad-fk', text: 'Your plan + deliverables' }), ta])]);
+    })), msg);
+    card.appendChild(det);
+    return card;
+  }
   function profilesCard(c, all) {
     var one = all['cmn-1to1-dashboard'] || {}, rep = all['cmn-rep-results'], co = coach(c);
     function prof(key, label, rec) {
@@ -963,6 +1085,9 @@
         .then(function (r) { if (r.status !== 202 && !r.ok) throw new Error(r.status); page(); poll(t0, 0); })
         .catch(function () { S.insWorking[c.id] = false; page(); toastA('Couldn’t start the coaching profile just now. Try again in a minute.'); });
     }
+    // made by itself the first time their tests are in (so every 1:1 client who's done the tests gets one), then Sav updates it when she likes
+    S.insAuto = S.insAuto || {};
+    if (!ins && have.length && !working && job.state !== 'running' && !(job.state === 'error' && Date.now() - Date.parse(job.at || 0) < 864e5) && !S.insAuto[c.id] && !c.is_admin) { S.insAuto[c.id] = 1; setTimeout(make, 300); }
     var btn = h('button', { class: 'bt-btn ' + (ins ? 'ghost' : 'lime') + ' sm', type: 'button', disabled: working ? 'disabled' : null, text: working ? 'Reading their charts…' : ins ? '↻ Update from their latest charts' : '✨ Make sense of their charts', onclick: make });
     var head = h('div', { class: 'ins-head' }, [h('div', null, [h('h3', { class: 'ad-h3', text: 'Coaching profile' }),
       h('p', { class: 'ad-muted', text: ins ? 'From ' + (have.join(', ') || 'their results') + ' · ' + when(ins.made) : 'Breaks down their Human Design, DISC and Rep System, then pulls them together into how to coach ' + first + '. Only you see this.' })]), btn]);
@@ -986,6 +1111,37 @@
       body,
       h('div', { class: 'ins-mine' }, [h('b', { text: '✎ Your take' }), ta]),
       h('p', { class: 'ad-muted ins-note', text: 'Human Design, DISC and rep systems are lenses to get curious with, not labels. Check it against what you see in sessions.' })]);
+  }
+
+  // compact coaching profile for the top of their page: the statement, the three charts (tap one for the detail), where they sit
+  function coachProfileMini(c, all) {
+    var co = coach(c), ins = co.insight;
+    if (!ins) return insightCard(c, all);
+    var inp = insightInputs(c, all), one = all['cmn-1to1-dashboard'] || {}, rep = all['cmn-rep-results'], first = String(c.full_name || '').replace(/^Example:\s*/i, '').split(' ')[0] || 'them';
+    var pts = function (arr) { return h('div', { class: 'ins-pts' }, (arr || []).map(function (p) { return h('details', { class: 'ins-pt' + (p.i ? ' ic' : ''), open: 'open' }, [h('summary', null, [p.i ? h('span', { class: 'ins-i', text: p.i }) : null, p.t]), h('p', { class: 'ins-b', text: p.b }), p.c ? h('p', { class: 'ins-c', text: p.c }) : null]); })); };
+    var list = function (title, arr, cls) { return arr && arr.length ? h('div', { class: 'ins-list ' + (cls || '') }, [h('b', { text: title }), h('ul', null, arr.map(function (x) { return h('li', { text: x }); }))]) : null; };
+    var shot = function (k, label) { var rec = one[k], img = (co[k] || {}).img || (rec && /^data:image/.test(rec.data || '') ? rec.data : ''); return img ? h('button', { class: 'ad-prof-img', type: 'button', onclick: function () { fileOpen(img); } }, [h('img', { src: img, alt: label + ' screenshot' })]) : null; };
+    var detail = function (tab) {
+      var sec = ins[tab] || {}, nt = (co.insightNotes || {})[tab];
+      return h('div', { class: 'ins cp-pop' }, [sec.headline ? h('p', { class: 'ins-hl', text: sec.headline }) : null,
+        tab === 'rep' ? (rep ? repView(rep) : null) : shot(tab, tab === 'hd' ? 'Human Design' : 'DISC'),
+        (sec.points || []).length ? pts(sec.points) : h('p', { class: 'ad-muted', text: 'Nothing for this one yet. Add their result, then update the coaching profile.' }),
+        nt ? h('div', { class: 'ins-mine' }, [h('b', { text: '✎ Your take' }), h('p', { text: nt })]) : null]);
+    };
+    var tiles = glanceTiles(ins, inp), names = [['hd', 'Human Design'], ['disc', 'DISC'], ['rep', 'Rep system']];
+    Array.prototype.slice.call(tiles.children).forEach(function (t, i) {
+      var b = h('button', { type: 'button', class: t.className + ' cp-tap', 'aria-label': 'Open ' + names[i][1] + ' in more detail', onclick: function () { popUp(names[i][1] + ' · ' + first, detail(names[i][0])); } });
+      while (t.firstChild) b.appendChild(t.firstChild); b.appendChild(h('span', { class: 'cp-more', text: 'Tap for more →' })); tiles.replaceChild(b, t);
+    });
+    var k = ins.coach || {};
+    var howTo = function () { popUp('How to coach ' + first, h('div', { class: 'ins cp-pop' }, [k.headline ? h('p', { class: 'ins-hl', text: k.headline }) : null, pts(k.themes),
+      h('div', { class: 'ins-grid' }, [list('Set up sessions like this', k.setup, 'set'), list('Questions to ask', k.questions, 'qs'), list('Language that lands', k.use, 'use'), list('Avoid', k.avoid, 'avoid'), list('Watch for (they’re struggling)', k.watch, 'watch')]), flowView(ins.flow)])); };
+    var link = function (t, fn) { return h('button', { class: 'ad3-link', type: 'button', text: t, onclick: fn }); };
+    return h('section', { class: 'ad-card ins cp-mini' }, [
+      h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Coaching profile' }), h('span', { class: 'ad-muted small', text: 'Updated ' + when(ins.made) })]),
+      ins.snapshot ? h('p', { class: 'ins-snap', text: ins.snapshot }) : null,
+      tiles, dialsView(ins.dials),
+      h('div', { class: 'cp-links' }, [link('💡 How to coach them →', howTo), link('🧪 Test results + screenshots →', function () { popUp(first + '’s test results', profilesCard(c, all)); }), link('↻ Full profile + update', function () { var f = document.querySelector('.ad3-fold-ins'); if (f) { f.open = true; f.scrollIntoView({ behavior: 'smooth' }); } })])]);
   }
 
   /* ====================== finance: payment schedule from agreements + what's come in ====================== */
@@ -1018,7 +1174,15 @@
       if (m) { m.flag = x; used[x.id] = 1; }
     });
   }
-  function payGroup(p) { var src = (p.auto && p.auto.src) || (p.real && p.real.src) || ''; return /^Stripe/.test(src) ? 'stripe' : /^Shopify/.test(src) ? 'shopify' : ''; }
+  function payGroup(p) { var src = (p.auto && p.auto.src) || (p.real && p.real.src) || ''; return /^Stripe/.test(src) ? 'stripe' : /^PayPal/.test(src) ? 'paypal' : /^Shopify/.test(src) ? 'shopify' : ''; }
+  // what a Stripe payment was for, as a tiny label on the calendar: 1:1, Group, or their first name
+  function payKind(p) {
+    var x = p.auto || p.real || {}, c = p.c || (x.email ? S.clients.filter(function (k) { return String(k.email || '').toLowerCase() === x.email; })[0] : null);
+    if (/group/i.test(x.desc || '') || (c && metaOf(c).tags.some(function (t) { return t.on !== false && /^group$/i.test(t.t); }) && c.tier !== 'private')) return 'Group';
+    if (c && c.tier === 'private') return '1:1';
+    if (/starter|momentum|all in|1:1/i.test(x.desc || '')) return '1:1';
+    return ((c && c.full_name) || x.name || 'Stripe').split(' ')[0];
+  }
   function payStatus(p) {
     var today = ymd(new Date());
     if (p.paid) return { cls: 'paid', text: p.auto ? '✓ Paid · ' + p.auto.src : p.real ? '✓ ' + p.src : '✓ Received' };
@@ -1051,34 +1215,178 @@
   }
   // the client's own plan, for their page in the dashboard
   function paymentsCard(c) {
-    var mine = paySchedule().filter(function (p) { return p.c && p.c.id === c.id; });
+    var mine = paySchedule(true).filter(function (p) { return p.c && p.c.id === c.id; });
     if (!mine.length) return null;
-    var got = mine.filter(function (p) { return p.paid; }).reduce(function (s, p) { return s + p.amount; }, 0), tot = mine.reduce(function (s, p) { return s + p.amount; }, 0);
+    var live = mine.filter(function (p) { return !p.void; });
+    var got = live.filter(function (p) { return p.paid; }).reduce(function (s, p) { return s + p.amount; }, 0), tot = live.reduce(function (s, p) { return s + p.amount; }, 0);
     return h('div', { class: 'ad-card ad-paycard' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Payments' }), h('span', { class: 'ad-ct-st ' + (got >= tot ? 'signed' : 'draft'), text: money0(got) + ' of ' + money0(tot) })]), payConnLine()].concat(mine.map(payRow)));
   }
-  function paySchedule() {
+  // voided payments: kept on the list (crossed out) but never counted in any total
+  function voidedOf(c) { return (c && coach(c).voided) || {}; }
+  function meRec() { return S.clients.filter(function (c) { return c.id === S.me; })[0]; }
+  function toggleVoid(p) {
+    var owner = p.c || meRec(); if (!owner) return;
+    var key = p.c ? p.key + (p.n ? '#' + p.n : '') : 'x:' + (p.real ? p.real.id : p.key + ':' + p.amount);
+    var v = Object.assign({}, voidedOf(owner)); if (v[key]) delete v[key]; else v[key] = Date.now();
+    saveCoach(owner, { voided: v });
+  }
+  function isVoid(p) { var owner = p.c || meRec(); if (!owner) return false; var v = voidedOf(owner); return !!(p.c ? v[p.key + (p.n ? '#' + p.n : '')] : v['x:' + (p.real ? p.real.id : p.key + ':' + p.amount)]); }
+  function paySchedule(withVoid) {
+    var all0 = paySchedule0(); all0.forEach(function (p) { p.void = isVoid(p); });
+    return withVoid ? all0 : all0.filter(function (p) { return !p.void; });
+  }
+  function paySchedule0() {
     var out = [], used = {};
     S.clients.forEach(function (c) {
       var k = (S.contracts || {})[c.id]; if (!k || (k.status !== 'signed' && k.status !== 'sent')) return;
       var t = (k.signed && k.signed.terms) || k.terms || {}; if (!t.start) return;
       var start = new Date(t.start + 'T00:00:00'), n = 1, step = 0, amt = Number(t.amount) || 0;
       if (t.plan === 'full') { n = 1; amt = Number(t.amount) || 4900; }
-      else if (t.plan === 'in4') { n = 4; step = 14; amt = (Number(t.amount) || 5100) / 4; }
+      else if (t.plan === 'in4') { n = 4; step = t.months ? 0 : 14; amt = (Number(t.amount) || 5100) / 4; }
+      else if (t.plan === 'monthly') { n = 4; step = 0; amt = 799; }
       else if (t.plan === 'weekly') { n = 12; step = 7; amt = (Number(t.amount) || 5400) / 12; }
       else if (t.plan === 'bespoke') { var b = t.bespoke || {}; n = Math.max(1, Number(b.count) || 1); step = b.freq === 'week' ? 7 : b.freq === 'fortnight' ? 14 : b.freq === 'month' ? 30 : 0; amt = Number(b.per) || (Number(t.amount) || 0) / n; }
       var paid = (coach(c).payments || {}), mine = [];
       for (var i = 0; i < n; i++) {
-        var d = t.plan === 'bespoke' && (t.bespoke || {}).freq === 'month' ? new Date(start.getFullYear(), start.getMonth() + i, start.getDate()) : addDays(start, i * step), key = ymd(d);
+        var d = (t.plan === 'bespoke' && (t.bespoke || {}).freq === 'month') || (t.months && t.plan === 'in4') || t.plan === 'monthly' ? new Date(start.getFullYear(), start.getMonth() + i, start.getDate()) : addDays(start, i * step), key = ymd(d);
         mine.push({ c: c, date: d, key: key, n: i + 1, of: n, amount: Math.round(amt * 100) / 100, paid: !!paid[key], manual: !!paid[key], pending: k.status !== 'signed', plan: t.plan });
       }
       matchPayments(c, mine, used);
       out.push.apply(out, mine);
     });
     // real payments from Stripe / Shopify that aren't part of a payment plan (course sales etc.)
-    ((S.pay || {}).items || []).forEach(function (x) { if (x.status !== 'paid' || used[x.id]) return; out.push({ c: null, other: (x.name || x.email || 'Payment') + (x.desc ? ' · ' + x.desc : ''), src: x.src, date: new Date(x.date), key: ymd(new Date(x.date)), amount: Number(x.amount) || 0, paid: true, real: x }); });
+    ((S.pay || {}).items || []).forEach(function (x) { if (x.status !== 'paid' || used[x.id] || x.inPayout || x.payout) return; /* Stripe payouts are the same money as the Stripe payments, so never counted twice */ out.push({ c: null, other: (x.name || x.email || 'Payment') + (x.desc ? ' · ' + x.desc : ''), src: x.src, date: new Date(x.date), key: ymd(new Date(x.date)), amount: Number(x.amount) || 0, paid: true, real: x }); });
     var me = S.clients.filter(function (c) { return c.id === S.me; })[0];
     ((me && coach(me).income) || []).forEach(function (x, i) { out.push({ c: null, other: x.note || 'Other income', date: new Date(x.date + 'T00:00:00'), key: x.date, amount: Number(x.amount) || 0, paid: true, idx: i }); });
     return out.sort(function (a, b) { return a.date - b.date; });
+  }
+  // the period the Finance boxes use (S.finP): this month, last month, last 30 days, calendar year, financial year (1 Jul – 30 Jun), custom
+  function finPeriod() {
+    var f = S.finP || { k: 'month' }, now = new Date(), y = now.getFullYear(), m = now.getMonth(), fy = m >= 6 ? y : y - 1, d0 = function (a, b, c) { return new Date(a, b, c || 1); };
+    if (f.k === 'last') return { k: f.k, from: d0(y, m - 1), to: d0(y, m), label: 'Last month' };
+    if (f.k === '30') return { k: f.k, from: addDays(d0(y, m, now.getDate()), -29), to: addDays(d0(y, m, now.getDate()), 1), label: 'The last 30 days' };
+    if (f.k === 'year') return { k: f.k, from: d0(y, 0), to: d0(y + 1, 0), label: 'This calendar year' };
+    if (f.k === 'fy') return { k: f.k, from: d0(fy, 6), to: d0(fy + 1, 6), label: 'This financial year' };
+    if (f.k === 'lastfy') return { k: f.k, from: d0(fy - 1, 6), to: d0(fy, 6), label: 'Last financial year' };
+    if (f.k === 'all') return { k: f.k, from: d0(2000, 0), to: d0(2100, 0), label: 'All time' };
+    if (f.k === 'custom' && f.from && f.to) return { k: f.k, from: new Date(f.from + 'T00:00:00'), to: addDays(new Date(f.to + 'T00:00:00'), 1), label: 'Your dates' };
+    return { k: 'month', from: d0(y, m), to: d0(y, m + 1), label: 'This month' };
+  }
+  // ---- the monthly goal: how many new clients, and by when, to hit it ----
+  function finGoal() { var me = S.clients.filter(function (c) { return c.id === S.me; })[0]; return Number(me && coach(me).finGoal) || 12000; }
+  var GOAL_PKG = { name: 'Momentum', each: 1700, months: 4 }; // the one Sav wants most people on (pay in 4)
+  // a few ways to close a gap: one package, or a mix (monthly amounts: pay in 4, Group is monthly)
+  var PKG_M = [['All in', 2200], ['Momentum', 1700], ['Starter', 1200], ['Group', 799]];
+  function goalMixes(gap) {
+    if (gap <= 0) return [];
+    var out = [], seen = {}, add = function (parts) { parts = parts.filter(function (x) { return x[1] > 0; }); var k = parts.map(function (x) { return x[1] + x[0]; }).join('+'); if (!parts.length || seen[k]) return; seen[k] = 1; out.push({ parts: parts, total: parts.reduce(function (a, x) { return a + x[1] * x[2]; }, 0) }); };
+    var M = function (n) { return PKG_M.filter(function (x) { return x[0] === n; })[0][1]; };
+    add([['Momentum', Math.ceil(gap / M('Momentum')), M('Momentum')]]);
+    var a = Math.floor(gap / M('Momentum')); if (a >= 1) add([['Momentum', a, M('Momentum')], ['Group', Math.ceil((gap - a * M('Momentum')) / M('Group')), M('Group')]]);
+    if (a >= 2) add([['Momentum', a - 1, M('Momentum')], ['Group', Math.ceil((gap - (a - 1) * M('Momentum')) / M('Group')), M('Group')]]);
+    var b = Math.floor(gap / M('All in')); if (b >= 1) add([['All in', b, M('All in')], ['Group', Math.ceil((gap - b * M('All in')) / M('Group')), M('Group')]]);
+    add([['All in', Math.ceil(gap / M('All in')), M('All in')]]);
+    var c = Math.floor(gap / (M('Starter') + M('Momentum'))); if (c >= 1) add([['Momentum', c, M('Momentum')], ['Starter', Math.ceil((gap - c * M('Momentum')) / M('Starter')), M('Starter')]]);
+    add([['Group', Math.ceil(gap / M('Group')), M('Group')]]);
+    return out.slice(0, 7);
+  }
+  function mixText(m) { return m.parts.map(function (x) { return x[1] + ' ' + x[0]; }).join(' + '); }
+  // what each payment was: online sales (products), 1:1 coaching, Group, or Breakthrough (the course / program)
+  var CATS = [['one', '1:1 clients', '#4A1210'], ['group', 'Group', '#7FB548'], ['bt', 'Breakthrough', '#E8338A'], ['online', 'Online sales', '#F28C3B']];
+  function payCat(p) {
+    var x = p.real || p.auto || {}, c = p.c || (x.email ? S.clients.filter(function (k) { return String(k.email || '').toLowerCase() === x.email; })[0] : null), t = String((x.desc || '') + ' ' + (p.other || ''));
+    if (c) { var tm = ((S.contracts || {})[c.id] || {}).terms || {}; if (/^group$/i.test(tm.package || '')) return 'group'; if (c.tier === 'private') return 'one'; if (c.tier === 'self_paced') return 'bt'; }
+    if (/breakthrough|self-paced course/i.test(t)) return 'bt';
+    if (/\bgroup\b/i.test(t)) return 'group';
+    if (/starter|momentum|all in|1:1|coaching/i.test(t)) return 'one';
+    return 'online';
+  }
+  function catSums(list) { var o = { one: 0, group: 0, bt: 0, online: 0 }; list.forEach(function (p) { o[payCat(p)] += p.amount; }); return o; }
+  function catBar(sums, due, G, cls) {
+    var w = function (n) { return Math.max(0, Math.min(100, 100 * n / G)); }, used = 0, kids = [];
+    CATS.forEach(function (k) { var v = sums[k[0]] || 0; if (!v) return; var ww = Math.min(w(v), 100 - used); used += ww; kids.push(h('i', { class: 'seg', style: 'width:' + ww + '%;background:' + k[2], title: k[1] + ': ' + money0(v) })); });
+    if (due) kids.push(h('i', { class: 'due', style: 'width:' + Math.min(w(due), 100 - used) + '%', title: 'Still due: ' + money0(due) }));
+    return h('div', { class: cls || 'ad-goal-bar' }, kids);
+  }
+  function catKey(sums, due) {
+    return h('div', { class: 'ad-catkey' }, CATS.filter(function (k) { return sums[k[0]]; }).map(function (k) { return h('span', null, [h('i', { style: 'background:' + k[2] }), k[1] + ' ' + money0(sums[k[0]])]); })
+      .concat(due ? [h('span', null, [h('i', { class: 'due' }), 'Still due ' + money0(due)])] : []));
+  }
+  // the game plan: the least effort that closes the gap, leaning on things that keep paying in the months after
+  function gamePlan(gap, monthDate) {
+    if (gap <= 0) return null;
+    if (!S.leads) loadLeads();
+    var rows = (S.leads && S.leads.rows) || [], clientEm = {}; S.clients.forEach(function (c) { clientEm[String(c.email || '').toLowerCase()] = 1; });
+    var hot = rows.filter(function (l) { var o = (l.outreach || {}); return /fire|hot/.test(heatOf(l)) && !clientEm[String(l.email || '').toLowerCase()] && !o.stop; });
+    var warm = rows.filter(function (l) { return heatOf(l) === 'warm' && !clientEm[String(l.email || '').toLowerCase()]; });
+    // online sales in the last 90 days: total, and the best seller
+    var since = Date.now() - 90 * 864e5, prod = {}, online = 0;
+    ((S.pay || {}).items || []).forEach(function (x) { if (x.status !== 'paid' || x.payout || /payout/i.test(x.src) || Date.parse(x.date) < since) return; var pc = payCat({ real: x }); if (pc !== 'online') return; online += Number(x.amount) || 0;
+      var name = String(x.desc || '').split(' · ').slice(1).join(' · ').split(',')[0].trim() || String(x.desc || '').replace(/^#\d+\s*/, '').trim() || 'your products'; var pr = prod[name] = prod[name] || { n: 0, amt: 0 }; pr.n++; pr.amt += Number(x.amount) || 0; });
+    var top = Object.keys(prod).sort(function (a, b) { return prod[b].amt - prod[a].amt; })[0], perMonth = Math.round(online / 3);
+    var steps = [], left = gap, first = function (l) { return l.first_name || String(l.email || '').split('@')[0]; };
+    var M = 1700, G = 799;
+    // small gap: an online push is the least effort
+    if (top && left <= Math.max(300, perMonth)) { steps.push({ ic: '📣', t: 'Post ' + top + ' again and email your list about it', d: 'It sold ' + prod[top].n + ' for ' + money0(prod[top].amt) + ' in the last 90 days. A push like your last one should cover a ' + money0(left) + ' gap.', amt: left, keeps: false }); left = 0; }
+    if (left > 0 && hot.length) { var k = Math.min(hot.length, Math.max(1, Math.floor(left / M) || 1)); steps.push({ ic: '💬', t: 'Message ' + k + ' hot lead' + (k === 1 ? '' : 's') + ' and offer Momentum', d: hot.slice(0, k).map(first).join(', ') + '. Each yes is $1,700 this month and the next 3.', amt: k * M, keeps: true }); left -= k * M; }
+    if (left >= M * 0.75) { var k2 = Math.ceil(left / M); steps.push({ ic: '📸', t: 'Fill ' + k2 + ' more 1:1 spot' + (k2 === 1 ? '' : 's') + ': post about Momentum and open your discovery calls', d: (warm.length ? warm.length + ' warm lead' + (warm.length === 1 ? '' : 's') + ' to nudge too. ' : '') + 'Each one is $1,700 a month for 4 months.', amt: k2 * M, keeps: true }); left -= k2 * M; }
+    if (left > 0) { var g = Math.ceil(left / G); steps.push({ ic: '🔥', t: 'Invite ' + g + ' ' + (g === 1 ? 'person' : 'people') + ' into Group', d: '$799 a month each, every month they stay, so it keeps topping up the months after.', amt: g * G, keeps: true }); left -= g * G; }
+    if (top && !steps.some(function (x) { return x.ic === '📣'; })) steps.push({ ic: '📣', t: 'Top-up: post ' + top + ' again or send an email blast', d: 'Your online sales average about ' + money0(perMonth) + ' a month (' + top + ' is the best seller). A push lifts this month without any calls.', amt: 0, keeps: false });
+    var fm = new Date(2027, 1, 1); if (monthDate && monthDate.getFullYear() === fm.getFullYear() && monthDate.getMonth() <= fm.getMonth() + 1 && monthDate >= new Date(2027, 0, 1)) steps.push({ ic: '✨', t: 'Breakthrough doors open 1 February', d: 'Your launch emails are ready in the email journey. Every enrolment counts toward February.', amt: 0, keeps: true });
+    return h('div', { class: 'ad-gameplan' }, [h('b', { class: 'ad-fk', text: '🗺 Your game plan for ' + money0(gap) }),
+      h('ol', null, steps.map(function (x) { return h('li', null, [h('span', { class: 'gp-ic', 'aria-hidden': 'true', text: x.ic }), h('div', null, [h('b', { text: x.t }), h('span', { class: 'ad-muted', text: x.d })]), x.amt ? h('span', { class: 'gp-amt' + (x.keeps ? ' keeps' : ''), text: '+' + money0(x.amt) + (x.keeps ? ' ↻' : '') }) : null]); })),
+      h('p', { class: 'ad-muted small', text: '↻ keeps paying in the months after. Order is least effort first.' })]);
+  }
+  function goalForecast() {
+    if (!S.pay || S.pay.loading) return null;
+    var GOAL = finGoal(), all = paySchedule(), now = new Date(), out = [], add = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (var m = 0; m < 6; m++) {
+      var a = new Date(now.getFullYear(), now.getMonth() + m, 1), b = new Date(now.getFullYear(), now.getMonth() + m + 1, 1);
+      var inMo = all.filter(function (p) { return p.date >= a && p.date < b && (p.paid || p.c); }), have = inMo.reduce(function (x, p) { return x + p.amount; }, 0), cats = catSums(inMo);
+      var withNew = have + add[m] * GOAL_PKG.each, gap = Math.max(0, GOAL - withNew), n = Math.ceil(gap / GOAL_PKG.each);
+      for (var k = m; k < m + GOAL_PKG.months && k < add.length; k++) add[k] += n;
+      out.push({ d: a, cats: cats, have: have, fromNew: Math.min(GOAL, withNew + n * GOAL_PKG.each) - have, gap: Math.max(0, GOAL - have), n: n, group: Math.ceil(Math.max(0, GOAL - have) / 799), by: m === 0 ? new Date(now.getFullYear(), now.getMonth(), Math.max(now.getDate(), 20)) : a });
+    }
+    return out;
+  }
+  function goalLine(F) {
+    var first = F.filter(function (x) { return x.n; })[0]; if (!first) return '';
+    var mo = function (d) { return d.toLocaleDateString('en-AU', { month: 'long' }); };
+    return 'You’re on track for ' + money0(F[F.indexOf(first)].have) + ' of ' + money0(finGoal()) + ' in ' + mo(first.d) + '. Sign ' + first.n + ' new ' + GOAL_PKG.name + ' client' + (first.n === 1 ? '' : 's') + (F.indexOf(first) === 0 ? ' this month' : ' by 1 ' + mo(first.d)) + ' to hit it.';
+  }
+  function goalPlanCard(F) {
+    var mo = function (d) { return d.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' }); }, GOAL = finGoal();
+    var need = F.filter(function (x) { return x.n; }).reduce(function (a, x) { return a + x.n; }, 0);
+    return h('div', { class: 'ad-card ad-gplan' + (need ? ' short' : '') }, [
+      h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: need ? '📣 To hit ' + money0(GOAL) + ' every month' : '✓ Every month is on track for ' + money0(GOAL) }), need ? h('span', { class: 'ad-ct-st draft', text: need + ' new ' + GOAL_PKG.name + ' client' + (need === 1 ? '' : 's') + ' over 6 months' }) : null]),
+      h('p', { class: 'ad-muted small', text: 'What’s already booked in (paid + plan payments still to come), the gap, and how many new ' + GOAL_PKG.name + ' clients ($' + GOAL_PKG.each.toLocaleString('en-AU') + ' a month for 4 months) close it. Each new client counts for 4 months, so later months need fewer.' }),
+      h('div', { class: 'ad-catkey' }, CATS.map(function (k) { return h('span', null, [h('i', { style: 'background:' + k[2] }), k[1]]); }).concat([h('span', null, [h('i', { style: 'background:repeating-linear-gradient(135deg,#F4C2F7 0 4px,#FBE6FC 4px 8px)' }), 'New clients you’d need'])])),
+      h('div', { class: 'ad-gp-rows' }, F.map(function (x) {
+        var pct = Math.min(100, Math.round(100 * x.have / GOAL));
+        return h('div', { class: 'ad-gp-r' + (x.n ? ' short' : ' ok') }, [h('b', { class: 'ad-gp-m', text: mo(x.d) }),
+          h('div', { class: 'ad-gp-bar' }, CATS.map(function (k) { var v = x.cats[k[0]]; return v ? h('i', { class: 'seg', style: 'position:relative;display:inline-block;height:100%;vertical-align:top;width:' + Math.min(100, 100 * v / GOAL) + '%;background:' + k[2] }) : null; }).concat([x.fromNew > 0 ? h('i', { class: 'nw', style: 'left:' + pct + '%;width:' + Math.min(100 - pct, Math.round(100 * x.fromNew / GOAL)) + '%' }) : null, h('span', { text: money0(x.have) + ' booked' + (x.fromNew > 0 ? ' + ' + money0(x.fromNew) + ' from new clients' : '') })])),
+          h('span', { class: 'ad-gp-n', text: x.n ? '+' + x.n + ' new ' + GOAL_PKG.name + (x.n === 1 ? '' : 's') + ' · sign by ' + x.by.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : x.gap ? '✓ covered by the new ones above' : '✓ already booked' })]);
+      })),
+      (function () { var x = F.filter(function (y) { return y.gap; })[0]; if (!x) return null; var mx = goalMixes(x.gap);
+        return h('div', { class: 'ad-gmix' }, [h('b', { class: 'ad-fk', text: 'Ways to close ' + x.d.toLocaleDateString('en-AU', { month: 'long' }) + '’s ' + money0(x.gap) + ' gap' }),
+          h('div', { class: 'ad-gmix-l' }, mx.map(function (m, i) { return h('div', { class: 'ad-gmix-o' + (i === 0 ? ' best' : '') }, [h('div', { class: 'ad-gmix-p' }, m.parts.map(function (pt) { return h('span', { class: 'ad-gmix-c ' + pt[0].replace(' ', '').toLowerCase() }, [h('b', { text: String(pt[1]) }), ' ' + pt[0]]); })), h('span', { class: 'ad-muted small', text: '+' + money0(m.total) + ' a month' })]); })),
+          h('p', { class: 'ad-muted small', text: 'Monthly amounts: All in $2,200, Momentum $1,700, Starter $1,200 (pay in 4, so they count for 4 months) and Group $799 (ongoing, every month).' })]); })()]);
+  }
+  // pops up whenever the next 3 months won't hit the goal; "Not now" hides it for 30 minutes, then it comes back
+  function goalNudge() {
+    if (S.goalSnooze && Date.now() - S.goalSnooze < 30 * 60e3) return null;
+    var F = goalForecast(); if (!F) return null;
+    var soon = F.slice(0, 3).filter(function (x) { return x.n; }); if (!soon.length) return null;
+    var x = soon[0], i0 = F.indexOf(x), now = new Date(), G = finGoal(), gk = G % 1000 ? money0(G) : '$' + G / 1000 + 'K';
+    var end = i0 === 0 ? new Date(now.getFullYear(), now.getMonth() + 1, 1) : x.d, days = Math.max(1, Math.ceil((end - now) / 864e5));
+    var mon = x.d.toLocaleDateString('en-AU', { month: 'long' });
+    var head = i0 === 0 ? 'You’re ' + money0(x.gap) + ' away from a ' + gk + ' month. You have ' + days + ' day' + (days === 1 ? '' : 's') + ' to make it.' : 'You’re ' + money0(x.gap) + ' away from a ' + gk + ' ' + mon + '. You have ' + days + ' days until it starts.';
+    var sub = 'Sign ' + x.n + ' ' + GOAL_PKG.name + ' client' + (x.n === 1 ? '' : 's') + (i0 === 0 ? ' this month' : ' before 1 ' + mon) + ' to hit it.';
+    return h('div', { class: 'ad-gnudge', role: 'status' }, [h('span', { class: 'ad-gnudge-ic', 'aria-hidden': 'true', text: '🎯' }),
+      h('div', { class: 'ad-gnudge-t' }, [h('b', { text: head }), h('span', { text: sub }), h('span', { class: 'ad-gnudge-or', text: 'Or: ' + goalMixes(x.gap).slice(1, 4).map(mixText).join(' · ') })]),
+      h('div', { class: 'ad-gnudge-a' }, [h('button', { class: 'bt-btn lime sm', type: 'button', text: 'See the plan', onclick: function () { S.tab = 'finance'; S.open = null; S.goalSnooze = Date.now(); page(); setTimeout(function () { var g = document.querySelector('.ad-gplan'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); } }),
+        h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Leads →', onclick: function () { S.tab = 'leads'; S.open = null; S.goalSnooze = Date.now(); page(); } }),
+        h('button', { class: 'ad3-link', type: 'button', text: 'Not now', onclick: function () { S.goalSnooze = Date.now(); page(); setTimeout(page, 30 * 60e3 + 500); } })])]);
   }
   function financeView() {
     var all = paySchedule(), now = new Date(), today = ymd(now), mk = function (d) { return d.getFullYear() + '-' + d.getMonth(); };
@@ -1090,31 +1398,83 @@
     var owed = all.filter(function (p) { return !p.paid && p.c; });
     var sum = function (l) { return l.reduce(function (s, p) { return s + p.amount; }, 0); };
     var sec = h('section', { class: 'ad-sec ad-fin' });
-    if (!S.pay) loadPayments();
+    if (!S.pay || (S.pay.at && !S.pay.loading && Date.now() - S.pay.at > 36e5)) loadPayments(true); // fresh from Stripe + Shopify every time (and hourly while it's open)
     sec.appendChild(payConnLine());
-    sec.appendChild(h('div', { class: 'ad-fin-tiles' }, [
-      tile('This month', money0(sum(inM)), money0(sum(inM.filter(function (p) { return p.paid; }))) + ' in so far', '#F1F9A6'),
-      tile('Next 30 days', money0(sum(in30)), in30.length + ' payment' + (in30.length === 1 ? '' : 's') + ' due', '#F4C2F7'),
-      tile('Still to come', money0(sum(owed)), 'across all payment plans', '#FBE6FC'),
-      tile('Earned this year', money0(sum(yr)), 'marked as received', '#BFE3D0')
-    ]));
+    // pick a period, then tap a box to see exactly what's in it
+    var P = finPeriod(), inP = function (p) { return p.date >= P.from && p.date < P.to; };
+    var earned = all.filter(function (p) { return p.paid && inP(p); }), due = all.filter(function (p) { return !p.paid && p.c && inP(p); });
+    var late = all.filter(function (p) { return !p.paid && p.c && (p.key < today || (p.flag && p.flag.status === 'failed')); }), ahead = owed.filter(function (p) { return p.key >= today; });
+    var TILES = [['earned', 'Earned', earned, 'received ' + P.label.toLowerCase(), '#BFE3D0'], ['due', 'Still due', due, 'scheduled ' + P.label.toLowerCase(), '#F1F9A6'], ['late', 'Overdue', late, late.length ? 'needs a nudge or a tick' : 'all clear 🎉', '#F6C9C4'], ['ahead', 'Still to come', ahead, 'across every payment plan', '#FBE6FC']];
+    var pick = function (k, from, to) { S.finP = { k: k, from: from || (S.finP || {}).from, to: to || (S.finP || {}).to }; var P2 = finPeriod(); S.finMonth = k === 'all' ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(P2.from.getFullYear(), P2.from.getMonth(), 1); S.finBar = null; page(); };
+    var fromI = h('input', { class: 'bt-in sm', type: 'date', value: P.k === 'custom' ? ymd(P.from) : '', 'aria-label': 'From' }), toI = h('input', { class: 'bt-in sm', type: 'date', value: P.k === 'custom' ? ymd(addDays(P.to, -1)) : '', 'aria-label': 'To' });
+    var applyC = function () { if (fromI.value && toI.value) pick('custom', fromI.value, toI.value); };
+    fromI.addEventListener('change', applyC); toI.addEventListener('change', applyC);
+    sec.appendChild(h('div', { class: 'ad-card ad-fin-per' }, [h('div', { class: 'ad-chips' }, [['month', 'This month'], ['last', 'Last month'], ['30', 'Last 30 days'], ['year', 'Calendar year'], ['fy', 'Financial year'], ['lastfy', 'Last financial year'], ['all', 'All time']].map(function (x) {
+      return h('button', { class: 'ad-fchip' + (P.k === x[0] ? ' on' : ''), type: 'button', text: x[1], onclick: function () { pick(x[0]); } }); })),
+      h('div', { class: 'ad-fin-custom' }, [h('span', { class: 'ad-fk', text: 'Or date to date' }), fromI, h('span', { text: '→' }), toI]),
+      h('p', { class: 'ad-muted small', text: 'Showing ' + P.label + (P.k === 'custom' || P.k === 'fy' || P.k === 'lastfy' || P.k === 'year' ? ' (' + P.from.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + ' – ' + addDays(P.to, -1).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + ')' : '') + '. Tap a box to see exactly what’s in it.' })]));
+    // monthly goal (private: kept on Sav's own coach row, never in app settings)
+    var meC = S.clients.filter(function (c) { return c.id === S.me; })[0], GOAL = finGoal();
+    var mStart = new Date(now.getFullYear(), now.getMonth(), 1), mEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    var gotM = sum(all.filter(function (p) { return p.paid && p.date >= mStart && p.date < mEnd; })), dueM = sum(all.filter(function (p) { return !p.paid && p.c && p.date >= mStart && p.date < mEnd; }));
+    var pMonths = Math.max(1, Math.round((Math.min(P.to, new Date(2100, 0)) - P.from) / (30.44 * 864e5))), pGoal = GOAL * pMonths, gotP = sum(earned);
+    var gEdit = h('button', { class: 'ad3-link', type: 'button', text: 'Change goal', onclick: function () {
+      var inp = h('input', { class: 'bt-in sm', type: 'number', min: '0', step: '500', value: String(GOAL), 'aria-label': 'Monthly goal (AUD)' });
+      gEdit.replaceWith(h('span', { class: 'ad-ct-inline' }, [inp, h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Save', onclick: function () { if (meC && Number(inp.value) > 0) saveCoach(meC, { finGoal: Number(inp.value) }); } })])); inp.focus(); } });
+    var gk = function (n, d) { return Math.min(100, Math.round(100 * n / (d || 1))); };
+    sec.appendChild(h('div', { class: 'ad-card ad-goal' }, [
+      h('div', { class: 'ad-ct-top' }, [h('div', null, [h('span', { class: 'ad-fk', text: '🎯 Your goal' }), h('h3', { class: 'ad-h3 ad-goal-h', text: (GOAL % 1000 ? money0(GOAL) : '$' + GOAL / 1000 + 'K') + ' months' })]), gEdit]),
+      h('div', { class: 'ad-goal-row' }, [h('b', { class: 'ad-goal-big', text: money0(gotM) }), h('span', { class: 'ad-muted', text: 'of ' + money0(GOAL) + ' this month · ' + gk(gotM, GOAL) + '%' + (dueM ? ' · ' + money0(dueM) + ' still due this month' : '') })]),
+      (function () { var paidL = all.filter(function (p) { return p.paid && p.date >= mStart && p.date < mEnd; }), cs = catSums(paidL); return h('div', null, [catBar(cs, dueM, GOAL), catKey(cs, dueM)]); })(),
+      h('p', { class: 'ad-muted small', text: gotM >= GOAL ? 'Goal hit this month 🎉 ' : 'To go this month: ' + money0(GOAL - gotM) + (dueM ? ' (' + money0(Math.max(0, GOAL - gotM - dueM)) + ' once what’s due comes in)' : '') + '.' }),
+      gotM + dueM < GOAL ? gamePlan(GOAL - gotM - dueM, mStart) : null,
+      P.k !== 'month' && P.k !== 'all' ? h('p', { class: 'ad-muted small', text: P.label + ': ' + money0(gotP) + ' of ' + money0(pGoal) + ' (' + pMonths + ' month' + (pMonths === 1 ? '' : 's') + ' × ' + money0(GOAL) + ') · ' + gk(gotP, pGoal) + '%' }) : null]));
+    var GF = goalForecast(); if (GF) sec.appendChild(goalPlanCard(GF));
+    sec.appendChild(h('div', { class: 'ad-fin-tiles' }, TILES.map(function (t) {
+      return h('button', { class: 'ad-fin-tile' + (S.finOpen === t[0] ? ' on' : ''), type: 'button', style: '--tc:' + t[4], 'aria-expanded': S.finOpen === t[0] ? 'true' : 'false', onclick: function () { S.finOpen = S.finOpen === t[0] ? null : t[0]; page(); } },
+        [h('span', { class: 'ad-fk', text: t[1] }), h('b', { text: money0(sum(t[2])) }), h('span', { class: 'ad-muted', text: t[2].length + ' payment' + (t[2].length === 1 ? '' : 's') + ' · ' + t[3] }), h('span', { class: 'ad-fin-tap', text: S.finOpen === t[0] ? 'Hide ▴' : 'See what’s in it ▾' })]);
+    })));
+    var openT = TILES.filter(function (t) { return t[0] === S.finOpen; })[0];
+    if (openT) {
+      var srcOf = function (p) { var g = payGroup(p); return g === 'stripe' ? 'Stripe' : g === 'shopify' ? 'Shopify' : g === 'paypal' ? 'PayPal' : p.c ? 'Plan payment' : 'Other income'; };
+      var groups = {}; openT[2].forEach(function (p) { var k = srcOf(p); (groups[k] = groups[k] || []).push(p); });
+      sec.appendChild(h('div', { class: 'ad-card ad-fin-break' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: openT[1] + ' · ' + money0(sum(openT[2])) }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Close', onclick: function () { S.finOpen = null; page(); } })]),
+        Object.keys(groups).length > 1 ? h('div', { class: 'ad-fin-split' }, Object.keys(groups).map(function (k) { return h('span', null, [h('b', { text: money0(sum(groups[k])) }), ' ' + k + ' (' + groups[k].length + ')']); })) : null,
+        openT[2].length ? h('div', { class: 'ad-fin-blist' }, openT[2].slice().sort(function (a, b) { return a.date - b.date; }).map(payRow)) : h('p', { class: 'ad-muted', text: 'Nothing in here for this period.' })]));
+    }
     if (overdue.length) sec.appendChild(h('div', { class: 'ad-card ad-alerts' }, [h('h3', { class: 'ad-h3', text: 'Overdue, failed or not marked yet' })].concat(overdue.map(payRow))));
-    var um = unmatchedCard(); if (um) sec.appendChild(um);
-    // monthly bars: last 6 months + next 6
-    var months = []; for (var m = -5; m <= 6; m++) months.push(new Date(now.getFullYear(), now.getMonth() + m, 1));
+    // monthly bars: the months in the period you picked (a year, a financial year, your dates), otherwise the 6 months either side of it
+    var months = [], pM = new Date(P.from.getFullYear(), P.from.getMonth(), 1), pEnd = addDays(P.to, -1), span = (pEnd.getFullYear() - pM.getFullYear()) * 12 + pEnd.getMonth() - pM.getMonth() + 1;
+    if (P.k !== 'all' && span >= 3) { var st0 = span > 24 ? new Date(pEnd.getFullYear(), pEnd.getMonth() - 23, 1) : pM; for (var m = 0; m < Math.min(span, 24); m++) months.push(new Date(st0.getFullYear(), st0.getMonth() + m, 1)); }
+    else { var mid = P.k === 'all' ? new Date(now.getFullYear(), now.getMonth(), 1) : pM; for (var m = -5; m <= 6; m++) months.push(new Date(mid.getFullYear(), mid.getMonth() + m, 1)); }
     // received money split by where it came from: Stripe, Shopify, everything else (bank transfers, manual ticks, other income)
     var vals = months.map(function (d) { var l = all.filter(function (p) { return mk(p.date) === mk(d); }), got = l.filter(function (p) { return p.paid; });
       var st = sum(got.filter(function (p) { return payGroup(p) === 'stripe'; })), sh = sum(got.filter(function (p) { return payGroup(p) === 'shopify'; }));
       return { d: d, stripe: st, shopify: sh, other: sum(got) - st - sh, got: sum(got), due: sum(l.filter(function (p) { return !p.paid; })) }; });
-    var max = Math.max.apply(null, vals.map(function (v) { return v.got + v.due; }).concat([1]));
-    sec.appendChild(h('div', { class: 'ad-card' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Month by month' }), h('span', { class: 'ad-fin-key' }, [h('i', { class: 'stripe' }), 'Stripe ', h('i', { class: 'shopify' }), 'Shopify ', h('i', { class: 'other' }), 'Bank + other ', h('i', { class: 'due' }), 'Scheduled'])]),
-      h('div', { class: 'ad-fin-bars', role: 'img', 'aria-label': 'Income by month, split into Stripe, Shopify, bank and other, and scheduled' }, vals.map(function (v) {
+    var max = Math.max.apply(null, vals.map(function (v) { return v.got + v.due; }).concat([GOAL * 1.1]));
+    sec.appendChild(h('div', { class: 'ad-card' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Month by month · ' + P.label }), h('span', { class: 'ad-fin-key' }, [h('i', { class: 'stripe' }), 'Stripe ', h('i', { class: 'shopify' }), 'Shopify ', h('i', { class: 'other' }), 'Bank + other ', h('i', { class: 'due' }), 'Scheduled ', h('i', { class: 'goal' }), money0(GOAL) + ' goal'])]),
+      h('div', { class: 'ad-fin-bars', style: 'grid-template-columns:repeat(' + vals.length + ',minmax(0,1fr))', role: 'img', 'aria-label': 'Income by month, split into Stripe, Shopify, bank and other, and scheduled' }, vals.map(function (v) {
         var cur = mk(v.d) === thisM, seg = function (cls, n) { return n ? h('div', { class: cls, style: 'height:' + (n / max * 100) + '%' }) : null; };
-        return h('div', { class: 'ad-fin-col' + (cur ? ' cur' : ''), title: v.d.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ': Stripe ' + money0(v.stripe) + ', Shopify ' + money0(v.shopify) + ', bank + other ' + money0(v.other) + ', scheduled ' + money0(v.due) }, [
+        var on = S.finBar === mk(v.d), inPer = P.k !== 'all' && v.d >= new Date(P.from.getFullYear(), P.from.getMonth(), 1) && v.d < P.to;
+        return h('button', { type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: function () { S.finBar = on ? null : mk(v.d); S.finMonth = new Date(v.d.getFullYear(), v.d.getMonth(), 1); page(); }, class: 'ad-fin-col' + (cur ? ' cur' : '') + (on ? ' on' : '') + (inPer && span < 3 ? ' inp' : ''), title: v.d.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ': Stripe ' + money0(v.stripe) + ', Shopify ' + money0(v.shopify) + ', bank + other ' + money0(v.other) + ', scheduled ' + money0(v.due) }, [
           h('span', { class: 'ad-fin-v', text: v.got + v.due ? money0(v.got + v.due) : '' }),
-          h('div', { class: 'ad-fin-stack' }, [seg('due', v.due), seg('other', v.other), seg('shopify', v.shopify), seg('stripe', v.stripe)]),
+          h('div', { class: 'ad-fin-stack' + (v.got >= GOAL ? ' hit' : '') }, [seg('due', v.due), seg('other', v.other), seg('shopify', v.shopify), seg('stripe', v.stripe), h('i', { class: 'ad-fin-goal', style: 'bottom:' + (GOAL / max * 100) + '%' })]),
           h('span', { class: 'ad-fin-m', text: v.d.toLocaleDateString('en-AU', { month: 'short' }) })]);
-      }))]));
+      })), h('p', { class: 'ad-muted small', text: 'Tap a month to see everything that made it up.' })]));
+    var barV = vals.filter(function (v) { return mk(v.d) === S.finBar; })[0];
+    if (barV) {
+      var bl = all.filter(function (p) { return mk(p.date) === S.finBar; }).sort(function (a, b) { return a.date - b.date; });
+      var srcB = function (p) { var g = payGroup(p); return g === 'stripe' ? 'Stripe' : g === 'shopify' ? 'Shopify' : g === 'paypal' ? 'PayPal' : p.c ? 'Plan payment' : 'Other income'; };
+      var gotL = bl.filter(function (p) { return p.paid; }), dueL = bl.filter(function (p) { return !p.paid; }), gb = {}; gotL.forEach(function (p) { var k = srcB(p); (gb[k] = gb[k] || []).push(p); });
+      var byWho = {}; gotL.forEach(function (p) { var k = p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.real && (p.real.name || p.real.email) || p.other || 'Other'; byWho[k] = (byWho[k] || 0) + p.amount; });
+      var top = Object.keys(byWho).sort(function (a, b) { return byWho[b] - byWho[a]; }).slice(0, 5);
+      sec.appendChild(h('div', { class: 'ad-card ad-fin-break ad-fin-mb' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: barV.d.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ' · ' + money0(barV.got + barV.due) }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Close', onclick: function () { S.finBar = null; page(); } })]),
+        h('div', { class: 'ad-fin-split' }, [h('span', null, [h('b', { text: money0(barV.got) }), ' received (' + gotL.length + ')']), dueL.length ? h('span', null, [h('b', { text: money0(barV.due) }), ' still scheduled (' + dueL.length + ')']) : null].concat(Object.keys(gb).map(function (k) { return h('span', null, [h('b', { text: money0(sum(gb[k])) }), ' ' + k + ' (' + gb[k].length + ')']); }))),
+        top.length ? h('p', { class: 'ad-muted small', text: 'Biggest: ' + top.map(function (k) { return k + ' ' + money0(byWho[k]); }).join(' · ') }) : null,
+        gotL.length ? h('h4', { class: 'ad-fk', text: 'Received' }) : null, gotL.length ? h('div', { class: 'ad-fin-blist' }, gotL.map(payRow)) : null,
+        dueL.length ? h('h4', { class: 'ad-fk', text: 'Still scheduled' }) : null, dueL.length ? h('div', { class: 'ad-fin-blist' }, dueL.map(payRow)) : null,
+        !bl.length ? h('p', { class: 'ad-muted', text: 'Nothing in this month.' }) : null]));
+    }
     // calendar
     var fm = S.finMonth, first = new Date(fm.getFullYear(), fm.getMonth(), 1), lead = (first.getDay() + 6) % 7, dim = new Date(fm.getFullYear(), fm.getMonth() + 1, 0).getDate();
     var monthPays = all.filter(function (p) { return mk(p.date) === mk(fm); });
@@ -1123,36 +1483,68 @@
     for (var dd = 1; dd <= dim; dd++) {
       var key = ymd(new Date(fm.getFullYear(), fm.getMonth(), dd)), ps = monthPays.filter(function (p) { return p.key === key; });
       // Stripe and plan payments one by one; Shopify sales added up into one total for the day
-      var shop = ps.filter(function (p) { return payGroup(p) === 'shopify' && !p.c; }), solo = ps.filter(function (p) { return shop.indexOf(p) < 0; });
+      var lumpOf = function (g) { return ps.filter(function (p) { return payGroup(p) === g && !p.c; }); };
+      var shop = lumpOf('shopify'), pp = lumpOf('paypal'), solo = ps.filter(function (p) { return shop.indexOf(p) < 0 && pp.indexOf(p) < 0; });
+      var dayTotal = sum(ps.filter(function (p) { return p.paid; }));
       var chips = solo.map(function (p) {
-        var g = payGroup(p);
-        return h('span', { class: 'ad-fin-pay' + (p.paid ? ' paid' : p.key < today ? ' late' : '') + (g ? ' ' + g : ''), title: (p.c ? (p.c.full_name || p.c.email) + ' · payment ' + p.n + ' of ' + p.of : p.other) + ' · ' + money0(p.amount) + (g ? ' · ' + (g === 'stripe' ? 'Stripe' : 'Shopify') : '') }, [p.c ? photoBox(p.c, 'xxs') : null, money0(p.amount)]);
+        var g = payGroup(p), lab = g === 'stripe' || p.c ? payKind(p) : (p.other || '').split(' ')[0];
+        return h('span', { class: 'ad-fin-pay' + (p.paid ? ' paid' : p.key < today ? ' late' : '') + (g ? ' ' + g : '') + (lab === '1:1' ? ' k1' : lab === 'Group' ? ' kg' : ''), title: (p.c ? (p.c.full_name || p.c.email) + ' · payment ' + p.n + ' of ' + p.of : p.other) + ' · ' + money0(p.amount) + (g ? ' · ' + g : '') }, [h('i', { text: lab }), money0(p.amount)]);
       });
-      if (shop.length) chips.push(h('span', { class: 'ad-fin-pay paid shopify sum', title: 'Shopify · ' + shop.length + ' sale' + (shop.length === 1 ? '' : 's') + ' · ' + money0(sum(shop)) }, ['Shopify ' + money0(sum(shop)) + (shop.length > 1 ? ' ×' + shop.length : '')]));
-      grid.appendChild(h('div', { class: 'ad-fin-day' + (key === today ? ' today' : '') + (ps.length ? ' has' : '') }, [h('b', { text: String(dd) })].concat(chips)));
+      if (shop.length) chips.push(h('span', { class: 'ad-fin-pay paid shopify sum', title: 'Shopify · ' + money0(sum(shop)) }, [h('i', { text: '$' }), money0(sum(shop))]));
+      if (pp.length) chips.push(h('span', { class: 'ad-fin-pay paid paypal sum', title: 'PayPal · ' + pp.length + ' sale' + (pp.length === 1 ? '' : 's') + ' · ' + money0(sum(pp)) }, [h('i', { text: '$' }), money0(sum(pp))]));
+      grid.appendChild(h('div', { class: 'ad-fin-day' + (key === today ? ' today' : '') + (ps.length ? ' has' : '') }, [h('div', { class: 'ad-fin-dh' }, [h('b', { text: String(dd) }), dayTotal ? h('span', { class: 'ad-fin-dt', text: money0(dayTotal) }) : null])].concat(chips)));
     }
     sec.appendChild(h('div', { class: 'ad-card' }, [h('div', { class: 'ad-ct-top' }, [
       h('button', { class: 'bt-btn ghost sm', type: 'button', text: '‹', 'aria-label': 'Previous month', onclick: function () { S.finMonth = new Date(fm.getFullYear(), fm.getMonth() - 1, 1); page(); } }),
       h('h3', { class: 'ad-h3', text: fm.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ' · ' + money0(sum(monthPays)) }),
       h('button', { class: 'bt-btn ghost sm', type: 'button', text: '›', 'aria-label': 'Next month', onclick: function () { S.finMonth = new Date(fm.getFullYear(), fm.getMonth() + 1, 1); page(); } })]), grid]));
+    var key0 = h('p', { class: 'ad-fin-legend' }, [h('span', { class: 'ad-fin-pay paid stripe k1' }, [h('i', { text: '1:1' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid stripe kg' }, [h('i', { text: 'Group' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid shopify sum' }, [h('i', { text: '$' }), 'Shopify payout']), h('span', { class: 'ad-fin-pay paid paypal sum' }, [h('i', { text: '$' }), 'PayPal']), h('span', { class: 'ad-muted', text: 'The number in each day is everything you earned that day.' })]);
+    sec.lastChild.appendChild(key0);
+    // two lists: what clients paid (Stripe, per person) and what landed in your bank (payouts). Earnings only count the first.
+    var items0 = (S.pay || {}).items || [];
+    var inPd = function (x) { var d = new Date(x.date); return d >= P.from && d < P.to; };
+    var sf = items0.filter(function (x) { return x.src === 'Stripe' && x.status === 'paid' && inPd(x); }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var sfShow = S.sfAll ? sf : sf.slice(0, 12), monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    var po = items0.filter(function (x) { return (x.payout || x.src === 'Shopify payout') && inPd(x); }).map(function (x) { return { date: x.date, amount: Number(x.amount), src: x.src.replace(' payout', ''), st: x.status }; });
+    var ppDays = {}; items0.forEach(function (x) { if (/^PayPal/.test(x.src) && x.status === 'paid' && inPd(x)) { var k = ymd(new Date(x.date)); ppDays[k] = ppDays[k] || { date: x.date, amount: 0, src: 'PayPal', n: 0, st: 'paid' }; ppDays[k].amount += Number(x.amount); ppDays[k].n++; } });
+    po = po.concat(Object.keys(ppDays).map(function (k) { return ppDays[k]; })).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var poShow = S.poAll ? po : po.slice(0, 12);
+    var clientList = h('div', { class: 'ad-card ad-sfeed' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Client payments' }), h('span', { class: 'ad-ct-st signed', text: money0(sf.reduce(function (a, x) { return a + Number(x.amount); }, 0)) + ' · ' + P.label.toLowerCase() })]),
+      h('p', { class: 'ad-muted small', text: 'Every Stripe payment ' + (P.k === 'all' ? '' : 'in ' + P.label.toLowerCase().replace(/^the /, '') + ' ') + 'as it came through, newest first.' }),
+      S.pay && S.pay.loading ? h('p', { class: 'ad-muted', text: 'Checking Stripe…' }) : !sf.length ? h('p', { class: 'ad-muted', text: (S.pay && S.pay.stripe && S.pay.stripe.connected) ? 'No Stripe payments in this period.' : 'Stripe isn’t connected yet.' }) : null,
+      sf.length ? h('div', { class: 'ad-sf-l' }, sfShow.map(function (x) { var k = payKind({ real: x });
+        return h('div', { class: 'ad-sf-r' }, [h('span', { class: 'ad-fin-pay paid stripe' + (k === '1:1' ? ' k1' : k === 'Group' ? ' kg' : '') }, [h('i', { text: k })]), h('span', { class: 'ad-sf-t' }, [h('b', { text: x.name || x.email || 'Someone' }), h('span', { class: 'ad-muted', text: new Date(x.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (x.desc ? ' · ' + x.desc : '') })]), h('b', { class: 'ad-fin-amt', text: money0(Number(x.amount)) })]); })) : null,
+      sf.length > 12 ? h('button', { class: 'ad3-link', type: 'button', text: S.sfAll ? 'Show fewer' : 'Show all ' + sf.length, onclick: function () { S.sfAll = !S.sfAll; page(); } }) : null]);
+    var payoutList = h('div', { class: 'ad-card ad-sfeed ad-po' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Payouts to you' }), h('span', { class: 'ad-ct-st sent', text: money0(po.reduce(function (a, x) { return a + x.amount; }, 0)) + ' · ' + P.label.toLowerCase() })]),
+      h('p', { class: 'ad-muted small', text: 'What landed in your bank from Stripe, Shopify and PayPal. The Stripe ones are the same money as your client payments, so they’re never added to your earnings twice.' }),
+      po.length ? h('div', { class: 'ad-sf-l' }, poShow.map(function (x) { return h('div', { class: 'ad-sf-r' }, [h('span', { class: 'ad-fin-pay paid ' + (x.src === 'Stripe' ? 'stripe' : x.src === 'PayPal' ? 'paypal' : 'shopify') + ' sum' }, [h('i', { text: '$' }), x.src]), h('span', { class: 'ad-sf-t' }, [h('b', { text: new Date(x.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) }), h('span', { class: 'ad-muted', text: x.src === 'PayPal' ? x.n + ' sale' + (x.n === 1 ? '' : 's') + ' that day' : x.st === 'paid' ? 'In your bank' : 'On its way' })]), h('b', { class: 'ad-fin-amt', text: money0(x.amount) })]); })) : h('p', { class: 'ad-muted', text: S.pay && S.pay.loading ? 'Checking…' : 'No payouts found yet. (Stripe payouts need “Payouts: read” on your Stripe key; Shopify payouts need one extra Shopify permission.)' }),
+      po.length > 12 ? h('button', { class: 'ad3-link', type: 'button', text: S.poAll ? 'Show fewer' : 'Show all ' + po.length, onclick: function () { S.poAll = !S.poAll; page(); } }) : null]);
+    sec.appendChild(h('div', { class: 'ad-fin-two' }, [clientList, payoutList]));
+    sec.appendChild(h('div', { class: 'ad-fin-chk' }, [h('span', { class: 'ad-muted small', text: 'Live from Stripe and Shopify every time you open Finance' + (S.pay && S.pay.at ? ' · checked ' + new Date(S.pay.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : '') + '.' }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '↻ Check now', onclick: function () { loadPayments(true); page(); } })]));
     // upcoming list
-    var upcoming = all.filter(function (p) { return !p.paid && p.key >= today; }).slice(0, 15);
-    sec.appendChild(h('div', { class: 'ad-card' }, [h('h3', { class: 'ad-h3', text: 'Coming up' })].concat(upcoming.length ? upcoming.map(payRow) : [h('p', { class: 'ad-muted', text: 'Nothing scheduled. Payment plans show up here once a client has an agreement.' })])));
+    var upcoming = all.filter(function (p) { return !p.paid && p.key >= today && inP(p); }).slice(0, 15);
+    if (P.to > now) sec.appendChild(h('div', { class: 'ad-card' }, [h('h3', { class: 'ad-h3', text: 'Coming up · ' + P.label })].concat(upcoming.length ? upcoming.map(payRow) : [h('p', { class: 'ad-muted', text: 'Nothing scheduled. Payment plans show up here once a client has an agreement.' })])));
     // other income
     var amt = h('input', { class: 'bt-in sm', type: 'number', min: '0', placeholder: 'Amount (AUD)' }), dt = h('input', { class: 'bt-in sm', type: 'date', value: today }), note = h('input', { class: 'bt-in sm', placeholder: 'What for? e.g. course sale' });
     sec.appendChild(h('div', { class: 'ad-card' }, [h('h3', { class: 'ad-h3', text: 'Add other income' }), h('p', { class: 'ad-muted', text: 'Course sales, workshops, anything outside a payment plan.' }),
       h('div', { class: 'ad-ct-inline' }, [amt, dt, note, h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Add', onclick: function () { var me = S.clients.filter(function (c) { return c.id === S.me; })[0]; if (!me || !Number(amt.value)) return; saveCoach(me, { income: (coach(me).income || []).concat([{ amount: Number(amt.value), date: dt.value, note: note.value.trim() }]) }); } })])]));
     sec.appendChild(h('p', { class: 'ad-muted small', text: 'Schedules come from each client’s agreement (plan + start date). Stripe and Shopify payments tick themselves off when the email matches; bank transfers you tick off yourself. Payments that aren’t part of a plan (like course sales) count as other income.' }));
+    var vd = paySchedule(true).filter(function (p) { return p.void; });
+    if (vd.length) sec.appendChild(h('details', { class: 'ad-card ad-fin-void' }, [h('summary', { text: 'Voided payments (' + vd.length + ') · not counted anywhere' })].concat(vd.map(payRow))));
     return sec;
   }
   function tile(label, big, sub, col) { return h('div', { class: 'ad-fin-tile', style: '--tc:' + col }, [h('span', { class: 'ad-fk', text: label }), h('b', { text: big }), h('span', { class: 'ad-muted', text: sub })]); }
   function payRow(p) {
     var today = ymd(new Date());
+    var vb = (p.c || p.real) ? h('button', { class: 'bt-btn ghost sm ad-void-btn', type: 'button', text: p.void ? 'Un-void' : 'Void', title: p.void ? 'Count this payment again' : 'Mark as voided so it doesn’t count', onclick: function () { toggleVoid(p); } }) : null;
+    if (p.void) return h('div', { class: 'ad-fin-row voided' }, [p.c ? photoBox(p.c, 'xs') : h('span', { class: 'ad-photo xs', text: '＋' }),
+      h('div', { class: 'ad-fin-rt' }, [h('b', { text: p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.other }), h('span', { class: 'ad-muted', text: p.date.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · voided, not counted' })]),
+      h('b', { class: 'ad-fin-amt', text: money0(p.amount) }), h('span', { class: 'ad-pay-st void', text: 'Voided' }), vb]);
     return h('div', { class: 'ad-fin-row' + (p.key < today && !p.paid ? ' late' : '') + (p.flag && p.flag.status === 'failed' ? ' failed' : '') }, [p.c ? photoBox(p.c, 'xs') : h('span', { class: 'ad-photo xs', text: '＋' }),
       h('div', { class: 'ad-fin-rt' }, [h('b', { text: p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.other }), h('span', { class: 'ad-muted', text: p.date.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (p.c ? ' · payment ' + p.n + ' of ' + p.of : '') + (p.pending ? ' · agreement not signed yet' : '') })]),
       h('b', { class: 'ad-fin-amt', text: money0(p.amount) }),
       p.c ? h('span', { class: 'ad-pay-st ' + payStatus(p).cls, text: payStatus(p).text }) : p.real ? h('span', { class: 'ad-pay-st paid', text: '✓ ' + p.src }) : null,
-      p.c && !p.auto ? h('button', { class: 'bt-btn ' + (p.paid ? 'ghost' : 'lime') + ' sm', type: 'button', text: p.paid ? 'Undo' : 'Mark received', onclick: function () { var pays = Object.assign({}, coach(p.c).payments || {}); if (pays[p.key]) delete pays[p.key]; else pays[p.key] = Date.now(); saveCoach(p.c, { payments: pays }); } }) : null]);
+      p.c && !p.auto ? h('button', { class: 'bt-btn ' + (p.paid ? 'ghost' : 'lime') + ' sm', type: 'button', text: p.paid ? 'Undo' : 'Mark received', onclick: function () { var pays = Object.assign({}, coach(p.c).payments || {}); if (pays[p.key]) delete pays[p.key]; else pays[p.key] = Date.now(); saveCoach(p.c, { payments: pays }); } }) : null, vb]);
   }
 
   // links to other websites open in a new tab
@@ -1174,8 +1566,10 @@
       sb.from('client_data').select('user_id,value').eq('key', 'bt-profile'),
       sb.from('coach_clients').select('*').then(function (x) { return x; }, function () { return { data: [] }; }),
       sb.from('client_data').select('user_id,value').eq('key', 'program-decoder-v1'),
-      sb.from('contracts').select('user_id,status,terms,signed').then(function (x) { return x; }, function () { return { data: [] }; })
+      sb.from('contracts').select('user_id,status,terms,signed').then(function (x) { return x; }, function () { return { data: [] }; }),
+      sb.from('client_data').select('user_id,value').eq('key', 'bt-course').then(function (x) { return x; }, function () { return { data: [] }; })
     ]).then(function (r) {
+      S.prog = {}; ((r[8] && r[8].data) || []).forEach(function (row) { S.prog[row.user_id] = parse(row.value) || {}; });
       S.coach = {}; ((r[5] && r[5].data) || []).forEach(function (row) { S.coach[row.client_id] = row.data || {}; });
       S.decoder = {}; ((r[6] && r[6].data) || []).forEach(function (row) { S.decoder[row.user_id] = parse(row.value) || {}; });
       S.contracts = {}; ((r[7] && r[7].data) || []).forEach(function (row) { S.contracts[row.user_id] = row; });
@@ -1197,23 +1591,26 @@
 
   function page() {
     root.innerHTML = '';
+    Array.prototype.forEach.call(document.querySelectorAll('.ad-pop-bg'), function (x) { x.remove(); });
     var real = S.clients.filter(function (c) { return !c.is_admin; });
     var tabs = [['clients', 'Clients'], ['leads', 'Leads'], ['finance', 'Finance'], ['course', 'Course'], ['reminders', 'Open loops' + (openLoopCount() ? ' · ' + openLoopCount() : '')], ['invite', 'Add a client'], ['settings', 'App settings']];
-    root.appendChild(h('div', { class: 'ad-wrap' }, [
-      h('header', { class: 'ad-hero' }, [
-        h('div', { class: 'ad-hero-t' }, [
-          h('div', { class: 'ad-hero-t' }, [h('img', { class: 'ad-logo', src: 'icons/icon-192.png', alt: '' }), h('div', null, [h('p', { class: 'ad-kick', text: 'Back of house' }), h('h1', { class: 'ad-h1', text: 'Hey Sav' })])]),
-          h('div', { class: 'ad-topbtns' }, [h('a', { class: 'bt-btn lime', href: '/?asclient=1', text: 'Open the app' }), window.BT_DEMO ? null : h('a', { class: 'bt-btn ghost on-dark', href: 'https://claude.ai/artifact/KWLeN9A1fF4xqsCfJDWjyF', target: '_blank', rel: 'noopener', text: '🛝 Playground' }), window.BT_DEMO ? null : h('a', { class: 'bt-btn ghost on-dark', href: 'https://claude.ai/artifact/LB5jA1EzQPeiLbcN7r8UeQ', target: '_blank', rel: 'noopener', text: '🧠 Sav’s Brain' }), window.BT_DEMO ? null : h('a', { class: 'bt-btn ghost on-dark', href: '/?trial=1', target: '_blank', rel: 'noopener', text: '🧪 Try the new-client journey' }), h('a', { class: 'bt-btn ghost on-dark', href: window.BT_DEMO ? 'https://claude.ai/artifact/WA6wA6JZykpKyJ6gjs6NfF' : '/breakthrough', target: '_blank', rel: 'noopener', title: 'The stand-alone Breakthrough landing page. No login, no app access. Share this link: app.colourmeneurospicy.com.au/breakthrough', text: '🌐 Breakthrough landing page' }), h('a', { class: 'bt-btn ghost on-dark', href: window.BT_DEMO ? 'coaching.html' : '/coaching', target: '_blank', rel: 'noopener', title: 'Private coaching packages page. No login needed. Share this link: app.colourmeneurospicy.com.au/coaching', text: '🔥 Coaching packages page' }), h('a', { class: 'bt-btn ghost on-dark', href: window.BT_DEMO ? 'tools/emotional-blueprint-full.html' : '/tools/emotional-blueprint-full.html', target: '_blank', rel: 'noopener', title: 'The full, in-depth Emotional Blueprint, saved as a draft (clients don’t see this)', text: '📘 Emotional Blueprint: full version (draft)' }), h('button', { class: 'bt-btn ghost on-dark', text: 'Log out', onclick: function () { sb.auth.signOut().then(function () { location.reload(); }); } })])
-        ]),
-        h('div', { class: 'ad-stats' }, [
-          stat(real.length, 'clients', '#F1F9A6'),
-          stat(real.filter(function (c) { return c.tier === 'private'; }).length, '1:1 clients', '#F4C2F7'),
-          stat(real.filter(function (c) { return daysSince(c.last_seen_at) < 7; }).length, 'in the app this week', '#F28C3B'),
-          stat(real.filter(function (c) { return daysSince(c.created_at) < 30; }).length, 'new this month', '#FBE6FC')
-        ]),
-        h('svg', { class: 'ad-squiggle', viewBox: '0 0 400 40', 'aria-hidden': 'true' })
+    var more = h('details', { class: 'ad2-more' }, [h('summary', { 'aria-label': 'More links', text: '•••' }), h('div', { class: 'ad2-more-l' }, [
+      h('a', { href: '/breakthrough', target: '_blank', rel: 'noopener', text: '🌐 Breakthrough landing page' }),
+      h('a', { href: '/coaching', target: '_blank', rel: 'noopener', text: '🔥 Coaching packages page' }),
+      window.BT_DEMO ? null : h('a', { href: 'https://claude.ai/artifact/KWLeN9A1fF4xqsCfJDWjyF', target: '_blank', rel: 'noopener', text: '🛝 Playground' }),
+      window.BT_DEMO ? null : h('a', { href: 'https://claude.ai/artifact/LB5jA1EzQPeiLbcN7r8UeQ', target: '_blank', rel: 'noopener', text: '🧠 Sav’s Brain' }),
+      h('button', { type: 'button', text: 'Log out', onclick: function () { sb.auth.signOut().then(function () { location.href = '/'; }); } })])]);
+    root.appendChild(h('div', { class: 'ad-wrap ad2' }, [
+      h('header', { class: 'ad2-top' }, [
+        h('div', { class: 'ad2-brand' }, [h('img', { class: 'ad2-logo', src: 'icons/icon-192.png', alt: '' }), h('div', null, [h('span', { class: 'ad2-kick', text: 'Back of house' }), h('b', { text: 'Hey Sav' })])]),
+        h('div', { class: 'ad2-stats-s' }, [
+          h('span', null, [h('b', { text: String(real.length) }), ' clients']),
+          h('span', null, [h('b', { text: String(real.filter(function (c) { return c.tier === 'private'; }).length) }), ' 1:1']),
+          h('span', null, [h('b', { text: String(real.filter(function (c) { return daysSince(c.last_seen_at) < 7; }).length) }), ' in this week'])]),
+        h('div', { class: 'ad2-acts' }, [h('a', { class: 'bt-btn lime sm', href: appUrl(), text: 'Open the app' }), more])
       ]),
-      h('nav', { class: 'ad-tabs' }, tabs.map(function (t) { return h('button', { class: 'ad-tab' + (S.tab === t[0] ? ' on' : ''), text: t[1], onclick: function () { if (S.dirty && t[0] !== 'course' && S.tab === 'course') { S.tab = t[0]; S.open = null; page(); return; } S.tab = t[0]; S.open = null; page(); } }); })),
+      goalNudge(),
+      h('nav', { class: 'ad-tabs ad2-tabs' }, tabs.map(function (t) { return h('button', { class: 'ad-tab' + (S.tab === t[0] ? ' on' : ''), text: t[1], onclick: function () { if (S.dirty && t[0] !== 'course' && S.tab === 'course') { S.tab = t[0]; S.open = null; page(); return; } S.tab = t[0]; S.open = null; page(); } }); })),
       S.tab === 'clients' ? (S.open ? (S.open.invite ? inviteClientView(S.open) : clientView(S.open)) : clientList()) : S.tab === 'leads' ? leadsView() : S.tab === 'finance' ? financeView() : S.tab === 'course' ? courseView() : S.tab === 'reminders' ? remindersView() : S.tab === 'invite' ? inviteView() : settingsView()
     ]));
     var sq = root.querySelector('.ad-squiggle'); if (sq) sq.innerHTML = '<path d="M0 20 Q 25 0 50 20 T 100 20 T 150 20 T 200 20 T 250 20 T 300 20 T 350 20 T 400 20" fill="none" stroke="#F1F9A6" stroke-width="3" stroke-linecap="round"/>';
@@ -1357,6 +1754,41 @@
     var url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), link = document.createElement('a');
     link.href = url; link.download = 'breakthrough-leads.csv'; document.body.appendChild(link); link.click(); link.remove();
   }
+  /* Following up leads: tick Instagram DM and/or Email and today's date goes in. Then a nudge on day 3 and day 7.
+     Kept on your own coach row (coach-only), by lead id. */
+  function outOf() { return coach(coachRec()).outreach || {}; }
+  function outFor(l) { return outOf()[l.id] || {}; }
+  function saveOut(l, patch) { var all = Object.assign({}, outOf()); all[l.id] = Object.assign({}, all[l.id] || {}, patch); Object.keys(all[l.id]).forEach(function (k) { if (all[l.id][k] == null) delete all[l.id][k]; }); saveCoach(coachRec(), { outreach: all }); }
+  function ymdAdd(d, n) { var x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ymd(x); }
+  // where they're at: { step: 3 or 7, due: 'YYYY-MM-DD', late } or null
+  function followUp(l) {
+    var o = outFor(l), firstC = [o.ig, o.em].filter(Boolean).sort()[0]; if (!firstC || o.stop) return null;
+    if (!o.f3) return { step: 3, due: ymdAdd(firstC, 3) };
+    if (!o.f7) return { step: 7, due: ymdAdd(firstC, 7) };
+    return null;
+  }
+  function followMsg(l, step) {
+    var f = (l.first_name || 'lovely').replace(/^Example:\s*/i, '').split(' ')[0];
+    return step === 3 ? 'Hey ' + f + '! Just floating back to the top of your inbox 💛 Did you get a chance to look at Breakthrough? Doors open 1 February and I’d love to have you in there. Any questions at all, just hit reply.'
+      : 'Hey ' + f + ', last little nudge from me, I promise! If now’s not the time, that’s completely okay. If part of you is still curious about Breakthrough, here’s the application: https://app.colourmeneurospicy.com.au/apply.html. Applying just saves your seat and I’ll book a quick chat with you. 💛';
+  }
+  function followCard(rows) {
+    var today = ymd(new Date()), due = rows.map(function (l) { var f = followUp(l); return f && f.due <= today ? { l: l, f: f } : null; }).filter(Boolean);
+    var soon = rows.filter(function (l) { var f = followUp(l); return f && f.due > today; }).length;
+    if (!due.length && !soon) return null;
+    return h('div', { class: 'ld-follow' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '💬 Follow-ups due' }), h('span', { class: 'ad-ct-st ' + (due.length ? 'draft' : 'signed'), text: due.length ? due.length + ' today' : 'None today · ' + soon + ' coming up' })])].concat(due.map(function (x) {
+      var msg = followMsg(x.l, x.f.step), o = outFor(x.l), cp = h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Copy message', onclick: function () { copyText(msg, cp); } });
+      return h('div', { class: 'ld-fu' }, [h('div', { class: 'ld-fu-t' }, [h('b', { text: [x.l.first_name, x.l.last_name].filter(Boolean).join(' ') || x.l.email }),
+        h('span', { class: 'ad-muted', text: 'Day ' + x.f.step + ' follow-up' + (x.f.due < today ? ' · was due ' + new Date(x.f.due + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '') + ' · first messaged by ' + [o.ig ? 'Instagram' : '', o.em ? 'email' : ''].filter(Boolean).join(' + ') }), h('p', { class: 'ld-fu-m', text: msg })]),
+        h('div', { class: 'ld-fu-a' }, [cp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: '✓ Sent', onclick: function () { var pt = {}; pt['f' + x.f.step] = today; saveOut(x.l, pt); } }), h('button', { class: 'ad3-link', type: 'button', text: 'Stop following up', onclick: function () { saveOut(x.l, { stop: today }); } })])]);
+    })));
+  }
+  function outCell(l, key, label) {
+    var o = outFor(l), v = o[key], cb = h('input', { type: 'checkbox', 'aria-label': label + ' sent to ' + (l.first_name || l.email) }); cb.checked = !!v;
+    var stop = function (e) { e.stopPropagation(); };
+    cb.addEventListener('click', stop); cb.addEventListener('change', function () { var pt = {}; pt[key] = cb.checked ? ymd(new Date()) : null; saveOut(l, pt); });
+    return h('td', { class: 'ld-out', onclick: stop }, [h('label', { class: 'ld-ck' }, [cb, h('span', { text: v ? new Date(v + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '' })])]);
+  }
   function leadsView() {
     if (!S.leads) { loadLeads(); return h('div', { class: 'ad-card' }, [h('p', { class: 'ad-muted', text: 'Loading your leads…' })]); }
     if (S.leads.loading) return h('div', { class: 'ad-card' }, [h('p', { class: 'ad-muted', text: 'Loading your leads…' })]);
@@ -1381,23 +1813,29 @@
     var sortSel = h('select', { class: 'bt-in sm ld-sort', 'aria-label': 'Sort' }, [['new', 'Newest first'], ['hot', 'Hottest first']].map(function (x) { return h('option', { value: x[0], text: x[1], selected: (S.lsort || 'new') === x[0] ? 'selected' : null }); }));
     sortSel.addEventListener('change', function () { S.lsort = sortSel.value; page(); });
     var applied = rows.filter(function (l) { return l.applied_at; }).length;
-    var head = h('tr', null, ['Name', 'Heat', 'Interested in / tags', 'Phone', 'Country', 'Applied', 'Joined'].map(function (t) { return h('th', { scope: 'col', text: t }); }));
+    var AQ = LQ.filter(function (q) { return q[0] !== 'interests' && rows.some(function (l) { return (l.application || {})[q[0]]; }); });
+    var head = h('tr', null, ['Name', 'Instagram DM', 'Email', 'Follow up', 'Heat', 'Interested in / tags', 'Phone', 'Country', 'Applied', 'Joined'].concat(AQ.map(function (q) { return q[1]; })).map(function (t, i) { return h('th', { scope: 'col', class: i === 0 ? 'ld-stick' : i > 9 ? 'ld-aq ' + aqSize(AQ[i - 10][0]) : i >= 6 ? 'ld-nw' : null, text: t }); }));
+    function aqSize(k) { return /^(age|pronouns)$/.test(k) ? 'xs' : /^(location|instagram|diagnosis|otherDiagnosis|work)$/.test(k) ? 'md' : ''; }
+    var todayY = ymd(new Date());
     var trs = []; list.forEach(function (l) {
       var open = S.leadOpen === l.id;
       trs.push(h('tr', { class: 'ld-row' + (open ? ' open' : ''), tabindex: '0', role: 'button', 'aria-expanded': String(open), onclick: function () { S.leadOpen = open ? null : l.id; page(); }, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.leadOpen = open ? null : l.id; page(); } } }, [
-        h('td', null, [h('b', { text: [l.first_name, l.last_name].filter(Boolean).join(' ') || '(no name)' }), h('span', { class: 'ld-em', text: l.email })]),
+        h('td', { class: 'ld-stick' }, [h('b', { text: [l.first_name, l.last_name].filter(Boolean).join(' ') || '(no name)' }), h('span', { class: 'ld-em', text: l.email })]),
+        outCell(l, 'ig', 'Instagram DM'), outCell(l, 'em', 'Email'),
+        (function () { var f = followUp(l), o = outFor(l); return h('td', { class: 'ld-fucell' }, [f ? h('span', { class: 'ld-fus' + (f.due <= todayY ? ' due' : ''), text: (f.due <= todayY ? 'Due: day ' : 'Day ') + f.step + (f.due > todayY ? ' · ' + new Date(f.due + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '') }) : o.f7 ? h('span', { class: 'ld-fus done', text: '✓ Followed up' }) : o.stop ? h('span', { class: 'ld-fus', text: 'Stopped' }) : h('span', { class: 'ad-muted', text: '–' })]); })(),
         h('td', null, [heatPill(l)]),
         h('td', null, [h('div', { class: 'ad-tags sm' }, segTags(l).map(function (t) { return h('span', { class: 'ad-tag', style: '--tg:' + leadTagColor(t), text: t }); }))]),
-        h('td', { text: l.phone || '' }), h('td', { text: l.country || '' }),
-        h('td', { text: l.applied_at ? '✓ ' + new Date(l.applied_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '–' }),
-        h('td', { text: new Date(l.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) })
-      ]));
-      if (open) trs.push(h('tr', { class: 'ld-open' }, [h('td', { colspan: '7' }, [leadDetail(l)])]));
+        h('td', { class: 'ld-nw', text: l.phone || '' }), h('td', { class: 'ld-nw', text: l.country || '' }),
+        h('td', { class: 'ld-nw', text: l.applied_at ? '✓ ' + new Date(l.applied_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '–' }),
+        h('td', { class: 'ld-nw', text: new Date(l.created_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) })
+      ].concat(AQ.map(function (q) { var v = (l.application || {})[q[0]]; return h('td', { class: 'ld-aq ' + aqSize(q[0]) }, [v ? h('span', { class: 'ld-aqv', text: String(v) }) : h('span', { class: 'ad-muted', text: '–' })]); }))));
+      if (open) trs.push(h('tr', { class: 'ld-open' }, [h('td', { colspan: String(10 + AQ.length) }, [h('div', { class: 'ld-open-in' }, [leadDetail(l)])])]));
     });
     return h('div', { class: 'ad-card ld-card' }, [
       h('div', { class: 'ld-top' }, [h('div', null, [h('h2', { class: 'ad-h2', text: 'Leads' }), h('p', { class: 'ad-muted', text: rows.length + ' people · ' + applied + ' applied · ' + rows.filter(function (l) { return /fire|hot/.test(heatOf(l)); }).length + ' hot or on fire' })]),
         h('div', { class: 'ld-acts' }, [h('a', { class: 'bt-btn ghost sm', href: 'apply.html', target: '_blank', rel: 'noopener', text: 'See the application' }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '⬇ Download CSV', onclick: function () { leadsCsv(list); } }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '↻ Refresh', onclick: function () { S.leads = null; page(); } })])]),
-      segTabs, search, h('div', { class: 'ad-filtwrap' }, [heatChips, tagChips]), h('div', { class: 'ld-bar' }, [h('span', { class: 'ad-muted', text: 'Showing ' + list.length }), sortSel]),
+      followCard(rows),
+      segTabs, search, h('div', { class: 'ad-filtwrap' }, [heatChips, tagChips]), AQ.length ? h('p', { class: 'ad-muted small', text: '← Scroll across the table to read all their answers →' }) : null, h('div', { class: 'ld-bar' }, [h('span', { class: 'ad-muted', text: 'Showing ' + list.length }), sortSel]),
       list.length ? h('div', { class: 'ld-scroll' }, [h('table', { class: 'ld-table' }, [h('thead', null, [head]), h('tbody', null, trs)])]) : h('p', { class: 'ad-muted', text: rows.length ? 'Nobody matches that search.' : 'No leads yet. They’ll appear here as soon as someone joins the waitlist.' })
     ]);
   }
@@ -1424,7 +1862,8 @@
     var tagchips = allTags.length ? h('div', { class: 'ad-tags filt' }, allTags.map(function (t) {
       return h('button', { type: 'button', class: 'ad-tag ad-tagbtn ' + (S.tagf === t ? 'on' : 'none'), style: '--tg:' + tagColor(t), text: t + ' · ' + everyone.filter(function (c) { return metaOf(c).tags.some(function (x) { return x.t === t; }); }).length, onclick: function () { S.tagf = S.tagf === t ? '' : t; page(); } });
     })) : null;
-    filters = h('div', { class: 'ad-filtwrap' }, [filters, stchips, tagchips]);
+    S.filter = 'all';
+    filters = h('div', { class: 'ad-filtwrap' }, [h('details', { class: 'ad2-filt', open: S.stf !== 'current' || S.tagf ? 'open' : null }, [h('summary', { text: 'More filters' + (S.tagf ? ' · ' + S.tagf : '') }), stchips, tagchips])]);
     var cards = list.map(function (c) {
       var act = S.activity[c.id] || [], avail = toolsFor(c);
       var used = avail.filter(function (t) { return act.some(function (a) { return a.key === t.key; }); });
@@ -1443,7 +1882,8 @@
         h('div', { class: 'ad-dots', 'aria-hidden': 'true' }, avail.map(function (t) { return h('span', { class: 'ad-tdot' + (used.indexOf(t) >= 0 ? ' on' : ''), style: used.indexOf(t) >= 0 ? 'background:' + t.color : '', title: t.name }); })),
         tz ? h('span', { class: 'ad-loc' }, [h('span', { text: '📍 ' + placeOf(c) + ' · ' }), liveClock(tz)]) : h('span', { class: 'ad-loc muted', text: '📍 Timezone not set yet' }),
         h('span', { class: 'ad-meta' }, [h('span', { class: 'ad-live' + (fresh ? ' on' : '') }), 'Last in ' + when(c.last_seen_at) + (last ? ' · last saved ' + when(last) : '')]),
-        al || nw ? h('div', { class: 'ad-flags' }, [al ? h('span', { class: 'ad-flag warn', text: '⚠ Next 1:1 not booked' }) : null, nw ? h('span', { class: 'ad-flag win', text: '🎉 ' + nw + ' new win' + (nw === 1 ? '' : 's') }) : null]) : null,
+        (function () { var P = c.tier === 'private' ? paceOf(c) : null, bh = P && P.callsDone && P.behind; return al || nw || bh ? h('div', { class: 'ad-flags' }, [bh ? h('span', { class: 'ad-flag warn', text: '🐢 ' + P.behind + ' week' + (P.behind === 1 ? '' : 's') + ' behind in the course' }) : null, al ? h('span', { class: 'ad-flag warn', text: '⚠ Next 1:1 not booked' }) : null, nw ? h('span', { class: 'ad-flag win', text: '🎉 ' + nw + ' new win' + (nw === 1 ? '' : 's') }) : null]) : null; })(),
+        c.tier === 'private' ? checkInList(c) : null,
         tagPills(c, true)
       ])]);
     });
@@ -1461,11 +1901,26 @@
         tagPills(inviteClient(i), true)
       ])]);
     });
-    return h('section', { class: 'ad-sec' }, [coachHome(), search, filters,
-      wcards.length ? h('h3', { class: 'ad-h3 ad-wait-h', text: 'Added, waiting for them to log in (' + wcards.length + ')' }) : null,
-      wcards.length ? h('div', { class: 'ad-grid' }, wcards) : null,
-      wcards.length && cards.length ? h('h3', { class: 'ad-h3 ad-wait-h', text: 'In the app' }) : null,
-      cards.length ? h('div', { class: 'ad-grid' }, cards) : wcards.length ? null : h('p', { class: 'ad-card', text: S.clients.length ? 'No one matches that.' : 'No clients yet. Once someone logs in to the app they’ll show up here.' })]);
+    // compact rows for the lists you don't need as often
+    var row = function (c, sub, flag, onclick) { return h('button', { class: 'ad-crow', type: 'button', onclick: onclick || function () { openClient(c); } }, [photoBox(c, 'xs'), h('span', { class: 'ad-crow-t' }, [h('b', { text: (c.full_name || c.email).replace(/^Example:\s*/i, '') }), h('span', { class: 'ad-muted', text: sub })]), flag || null, h('span', { class: 'ad-crow-go', 'aria-hidden': 'true', text: '›' })]); };
+    var ones = list.filter(function (c) { return !c.is_admin && c.tier === 'private'; }).map(function (c) { return cards[list.indexOf(c)]; });
+    var selfs = list.filter(function (c) { return !c.is_admin && c.tier !== 'private'; }), mine = list.filter(function (c) { return c.is_admin; });
+    var waitRows = waiting.map(function (i) {
+      var st = i.contract ? (i.contract_status === 'sent' ? 'Agreement ready' : 'Agreement draft') : (i.tier === 'private' ? 'No agreement yet' : '');
+      return row(inviteClient(i), (i.tier === 'private' ? '1:1' : 'Self-paced') + ' · added ' + when(i.created_at), st ? h('span', { class: 'ad-flag' + (i.contract_status === 'sent' ? ' win' : ' warn'), text: st }) : null, function () { S.open = inviteClient(i); page(); window.scrollTo(0, 0); });
+    });
+    var selfRows = selfs.map(function (c) { return row(c, 'Last in ' + when(c.last_seen_at), daysSince(c.last_seen_at) < 7 ? h('span', { class: 'ad-live on', title: 'In this week' }) : null); });
+    var listCard = function (title, sub, rows, empty) { return h('div', { class: 'ad-card ad-clist' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: title }), h('span', { class: 'ad-ct-st sent', text: String(rows.length) })]), sub ? h('p', { class: 'ad-muted small', text: sub }) : null].concat(rows.length ? rows : [h('p', { class: 'ad-muted', text: empty })])); };
+    return h('section', { class: 'ad-sec' }, [quickLinks(),
+      h('div', { class: 'ad-cl-lay' }, [
+        h('div', { class: 'ad-cl-main' }, [h('div', { class: 'ad-cl-srch' }, [search, filters]),
+          h('div', { class: 'ad-ct-top ad-ones-h' }, [h('h2', { class: 'ad-h2', text: 'Your 1:1 clients' }), h('span', { class: 'ad-ct-st signed', text: String(ones.length) })]),
+          ones.length ? h('div', { class: 'ad-grid ad-ones' }, ones) : h('p', { class: 'ad-card ad-muted', text: q ? 'No 1:1 clients match that.' : 'No 1:1 clients in the app yet.' })]),
+        h('aside', { class: 'ad-cl-side' }, [coachHome(), winsCol()])]),
+      h('div', { class: 'ad-cl-two' }, [
+        listCard('Waiting to log in', 'Added, but they haven’t opened the app yet. Tap one to set up their agreement before they arrive.', waitRows, 'Nobody waiting.'),
+        listCard('Self-paced', 'Everyone doing the course on their own.', selfRows, 'No self-paced clients yet.')]),
+      mine.length ? h('details', { class: 'ad-card ad3-fold' }, [h('summary', { text: 'My test logins (' + mine.length + ')' }), h('div', { class: 'ad-clist' }, mine.map(function (c) { return row(c, c.email); }))]) : null]);
   }
 
   function isPlay() { return !!window.BT_DEMO || (window.BT_CONFIG || {}).supabaseUrl === 'playground'; }
@@ -1548,7 +2003,7 @@
   /* ---------- Their journey: one place for progress, every answer, coach notes and search ---------- */
   // which saved data belongs to which activity card in the course
   var RES_KEYS = { setup: ['cmn-companion#setup'], intent: ['cmn-companion#intent'], whatif: ['what-if-workout-v1'], vagal: ['bt-vwork'], breathe: ['bt-breath'], dose: ['bt-dose'], pause: ['bt-pause'], move: ['bt-move'],
-    proof: ['bt-wins'], box: ['program-decoder-v1'], ub: ['understanding-bridge-v1'], rewind: ['rewind-v1'], comehome: ['coming-home-v3'], blueprint: ['emotional-blueprint-v1'], star: ['north-star-home-v1', 'star-goal-activity-v1', 'star-plan-v1'] };
+    proof: ['bt-wins'], box: ['program-decoder-v1'], ub: ['understanding-bridge-v1'], rewind: ['rewind-v1'], comehome: ['coming-home-v3'], blueprint: ['emotional-blueprint-v1'], star: ['north-star-home-v1', 'star-goal-activity-v1', 'star-plan-v1'], fwp: ['for-what-purpose-v1'], exitthink: ['exit-overthinking-v1'], ladder: ['thought-ladder-v1'], reframe: ['reframe-generator-v1'] };
   var INTENT_F = ['anchor', 'anchorStar', 'nsToward', 'nsAway', 'intention', 'want', 'feel', 'wantHave', 'wantBe', 'doneBeing', 'doneFeeling'];
   var SEARCH_CHIPS = [['Limiting beliefs', ['belief', 'not good enough', 'i can’t', 'i can\'t', 'not enough', 'i always', 'i never', 'i should', 'i’m not', 'i\'m not', 'i am not', 'story', 'program']], ['Dopamine', ['dopamine', 'dose', 'reward', 'motivation']], ['Anger', ['anger', 'angry', 'rage', 'frustrat', 'irritat', 'snap']],
     ['Fear', ['fear', 'scared', 'afraid', 'anxious', 'anxiety', 'worry']], ['Shame', ['shame', 'ashamed', 'embarrass', 'guilt']], ['Money', ['money', 'income', 'debt', 'pay', 'financ']], ['Relationships', ['partner', 'husband', 'wife', 'boyfriend', 'girlfriend', 'mum', 'mom', 'dad', 'friend']]];
@@ -1702,8 +2157,32 @@
       coachNoteBox(c, 'home', 'their intentions')
     ]);
   }
+  // the course as a thermometer: a notch for each week, the fill is where they're up to, the arrow is where they should be by their next call
+  function thermo(c, lessons, nextS) {
+    var L = lessons.filter(function (x) { return x.w && x.w.week !== 99; }); if (!L.length) return null;
+    var N = L.length, pos = nextS ? L.indexOf(nextS) : -1; if (pos < 0) pos = L.filter(function (x) { return x.done; }).length;
+    var wk = []; L.forEach(function (x, i) { var last = wk[wk.length - 1]; if (!last || last.w !== x.w) wk.push({ w: x.w, a: i, b: i + 1 }); else last.b = i + 1; });
+    var P = paceOf(c), tgt = null;
+    if (P) { var tw = P.weeks[P.target - 1], seg = wk.filter(function (x) { return x.w.week === tw.week; })[0]; if (seg) tgt = { at: seg.b, w: seg.w }; }
+    var pct = function (n) { return Math.max(0, Math.min(100, 100 * n / N)); };
+    var cur = nextS && nextS.w ? nextS : null, inW = cur ? L.filter(function (x) { return x.w === cur.w; }) : [], lesN = cur ? inW.indexOf(cur) + 1 : 0;
+    var where = cur ? 'Module ' + (cur.w.week + 1) + ' · Lesson ' + lesN + ': ' + String(cur.title).replace(/^Lesson \d+:\s*/i, '') : pos >= N ? 'Finished the course 🎉' : 'Not started yet';
+    var behind = tgt && pos < tgt.at, gap = behind ? wk.filter(function (x) { return x.b > pos && x.b <= tgt.at; }).length : 0;
+    var tube = h('div', { class: 'th-tube', role: 'img', 'aria-label': 'Up to ' + where + (tgt ? '. Should be through ' + weekLabel(tgt.w) + ' by the next call.' : '') }, [
+      h('div', { class: 'th-fill' + (behind ? ' behind' : ''), style: 'width:' + pct(pos) + '%' }),
+      tgt && behind ? h('div', { class: 'th-gap', style: 'left:' + pct(pos) + '%;width:' + (pct(tgt.at) - pct(pos)) + '%' }) : null]
+      .concat(wk.slice(0, -1).map(function (x) { return h('i', { class: 'th-tick', style: 'left:' + pct(x.b) + '%' }); }))
+      .concat([h('span', { class: 'th-you', style: 'left:' + Math.max(2.5, Math.min(97.5, pct(pos))) + '%' })]));
+    var labels = h('div', { class: 'th-wks' }, wk.map(function (x, i) { return h('span', { class: 'th-wk' + (x.b <= pos ? ' done' : x.a <= pos ? ' cur' : ''), style: 'left:' + pct(x.a) + '%;width:' + (pct(x.b) - pct(x.a)) + '%', title: weekLabel(x.w), text: String(x.w.week + 1) }); }));
+    var arrow = tgt ? h('div', { class: 'th-arrows' }, [h('span', { class: 'th-arrow', style: 'left:' + pct(tgt.at) + '%' }, [h('b', { text: '▼' }), h('em', { text: 'should be here' })])]) : null;
+    return h('div', { class: 'th' }, [
+      h('div', { class: 'th-top' }, [h('div', null, [h('span', { class: 'th-k', text: 'Where they are now' }), h('b', { class: 'th-where', text: where })]),
+        tgt ? h('span', { class: 'ad-ct-st ' + (behind ? 'draft' : 'signed'), text: behind ? '⚠ ' + gap + ' week' + (gap === 1 ? '' : 's') + ' behind' : '✓ On track' }) : null]),
+      arrow, tube, labels,
+      h('p', { class: 'ad-muted small th-note', text: (tgt ? '▼ By their next call they should be through ' + weekLabel(tgt.w) + '. ' : '') + 'Notches are weeks; the fill is where they’re up to.' })]);
+  }
   function journeyHub(c, all, rowBy) {
-    S.jh = S.jh || {}; var st = S.jh[c.id] = S.jh[c.id] || { mode: 'lesson', q: '' };
+    S.jh = S.jh || {}; var st = S.jh[c.id] = S.jh[c.id] || { mode: 'feed', q: '' };
     var secs = journeySections(c, all, rowBy), first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0];
     var root = h('div', { class: 'jh' }), out = h('div', { class: 'jh-out' });
     var lessons = secs.filter(function (s) { return s.kind === 'lesson'; }), acts = secs.filter(function (s) { return s.kind === 'act' && !s.extra; });
@@ -1714,7 +2193,9 @@
     var bar = function (n, t, cls) { return h('div', { class: 'jh-bar ' + cls }, [h('div', { class: 'jh-bar-f', style: 'width:' + (t ? Math.round(100 * n / t) : 0) + '%' }), h('span', { text: n + ' of ' + t + (cls === 'l' ? ' lessons' : ' activities') })]); };
     root.appendChild(h('div', { class: 'jh-now' }, [
       h('p', { class: 'ad-jl-w', text: 'Up to now' }),
-      bar(lDone, lessons.length, 'l'), bar(aDone, acts.length, 'a'),
+      nextS ? h('p', { class: 'jh-upto' }, [h('span', { text: 'Up to: ' }), h('b', { text: nextS.title }), nextS.w ? h('span', { class: 'ad-muted', text: ' · ' + weekLabel(nextS.w) }) : null]) : null,
+      thermo(c, lessons, nextS),
+      h('details', { class: 'jh-more' }, [h('summary', { text: lDone + ' of ' + lessons.length + ' lessons · ' + aDone + ' of ' + acts.length + ' activities' }), bar(lDone, lessons.length, 'l'), bar(aDone, acts.length, 'a')]),
       h('div', { class: 'jh-now-row' }, [
         lastS ? h('button', { class: 'jh-chip', type: 'button', onclick: function () { jump(lastS.id); } }, ['Last: ', h('b', { text: lastS.title }), ' · ' + when(new Date(lastS.at).toISOString())]) : null,
         nextS ? h('button', { class: 'jh-chip next', type: 'button', onclick: function () { jump(nextS.id); } }, ['Up next: ', h('b', { text: nextS.title })]) : h('span', { class: 'jh-chip', text: 'Everything open so far is done 🎉' }),
@@ -1723,7 +2204,7 @@
     root.appendChild(intentionsHome(c, all));
     // view + search
     var q = h('input', { class: 'bt-in jh-q', type: 'search', placeholder: 'Search everything they’ve written… e.g. anger, dopamine, “not good enough”', value: st.q, 'aria-label': 'Search their answers' });
-    var tabs = h('div', { class: 'jh-tabs', role: 'tablist' }, [['lesson', 'By lesson'], ['module', 'By module'], ['feed', 'Everything (feed)']].map(function (m) {
+    var tabs = h('div', { class: 'jh-tabs', role: 'tablist' }, [['feed', 'Their answers'], ['lesson', 'Every lesson']].map(function (m) {
       return h('button', { class: 'jh-tab' + (st.mode === m[0] ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': st.mode === m[0] ? 'true' : 'false', text: m[1], onclick: function () { st.mode = m[0]; st.q = q.value; tabs.querySelectorAll('.jh-tab').forEach(function (b) { b.classList.toggle('on', b === this); b.setAttribute('aria-selected', b === this ? 'true' : 'false'); }, this); draw(); } });
     }));
     var chips = h('div', { class: 'jh-chips' }, SEARCH_CHIPS.map(function (x) { return h('button', { class: 'jh-sc', type: 'button', text: x[0], onclick: function () { q.value = x[0]; st.q = x[0]; draw(); } }); }));
@@ -1733,7 +2214,7 @@
     function jump(id) { st.q = ''; q.value = ''; st.mode = 'lesson'; st.open = id; draw(); var el = document.getElementById('jh-' + id.replace(/[^a-z0-9]+/gi, '-')); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     function draw() {
       out.innerHTML = '';
-      tabs.querySelectorAll('.jh-tab').forEach(function (b, i) { var on = ['lesson', 'module', 'feed'][i] === st.mode; b.classList.toggle('on', on); });
+      tabs.querySelectorAll('.jh-tab').forEach(function (b, i) { var on = ['feed', 'lesson'][i] === st.mode; b.classList.toggle('on', on); });
       var terms = hiTerms(st.q);
       if (terms.length) { // search results across everything, coach notes included
         var hits = [];
@@ -1837,23 +2318,223 @@
       ]);
     }) : [h('p', { class: 'ad-card', text: 'Nothing saved yet. Their answers appear here as soon as they start a tool.' })];
 
-    return h('section', { class: 'ad-sec' }, [back, h('div', { class: 'ad-cols' }, [
-      h('div', { class: 'ad-main' }, [
-        h('div', { class: 'ad-card' }, [head]), ctabs,
-        c.is_admin ? null : tagsCard(c),
-        c.is_admin ? null : mapCard(c, all),
-        c.is_admin ? null : loopsCard(c),
-        sessionsCard(c),
-        h('h3', { class: 'ad-h3', text: 'Their journey' }),
-        h('div', { class: 'ad-card' }, [journeyHub(c, all, rowBy)]),
-        c.tier === 'private' || c.is_admin ? profilesCard(c, all) : null,
-        c.tier === 'private' || c.is_admin ? insightCard(c, all) : null,
-        contractCard(c, d),
-        paymentsCard(c),
-        h('details', { class: 'ad-raw' }, [h('summary', { text: 'All saved data, tool by tool (the old view)' }), h('div', { class: 'ad-tools' }, sections)])
-      ]),
-      h('aside', { class: 'ad-side' }, [timeCard(c), notesCard(c, d), detailsCard(c)])
-    ])]);
+    return clientDash(c, d, all, rowBy, back, viewHref, sections);
+  }
+
+  /* ---------- One client, as a dashboard (Dec 2026) ----------
+     Top: who they are, their time vs yours, enter their app, their Becoming Book.
+     Then money at a glance, then small cards you tap to open (where they're up to, package, sessions, search).
+     Right: a tick list (consent, agreement, package, start date, welcome email, tags) + your notes. */
+  // a pop-up in the middle of the screen (calls, package)
+  function popUp(title, node, onClose) {
+    var bg = h('div', { class: 'ad-pop-bg', onclick: function (e) { if (e.target === bg) close(); } });
+    var close = function () { bg.remove(); document.removeEventListener('keydown', esc); if (onClose) onClose(); };
+    var esc = function (e) { if (e.key === 'Escape') close(); };
+    bg.appendChild(h('div', { class: 'ad-pop', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [h('div', { class: 'ad-pop-h' }, [h('h3', { class: 'ad-h3', text: title }), h('button', { class: 'ad-pop-x', type: 'button', 'aria-label': 'Close', text: '✕', onclick: close })]), h('div', { class: 'ad-pop-b' }, [node])]));
+    document.body.appendChild(bg); document.addEventListener('keydown', esc);
+    return close;
+  }
+  function fmtD(d) { return new Date(String(d).length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function pkgEnd(t) {
+    if (!t || !t.start || t.ongoing) return null;
+    var e = new Date(t.start + 'T00:00:00');
+    if (t.months) e.setMonth(e.getMonth() + Number(t.months)); else e.setDate(e.getDate() + 7 * (Number(t.weeks) || 8));
+    e.setDate(e.getDate() - 1); return ymd(e);
+  }
+  function pkgRange(t) { var e = pkgEnd(t); return t && t.start ? fmtD(t.start) + ' – ' + (e ? fmtD(e) : 'ongoing') : ''; }
+  // their onboarding, ticked off by itself as the app sees each step done
+  function onboardSteps(c, all, d) {
+    var o = all['cmn-1to1-dashboard'] || {}, rep = all['cmn-rep-results'], k = d.contract;
+    var steps = [['Logged into the app', !c.invite && !!c.last_seen_at],
+      ['Signed their agreement', !!(k && k.status === 'signed')], ['Messaged you on WhatsApp', !!o.wa]];
+    if (c.tier === 'private') steps = steps.concat([['Test: Representational System', !!((rep && rep.ranks) || o.repDone || o.repImg)], ['Test: Human Design', !!o.hd], ['Test: DISC', !!o.disc], ['Told you their goals', !!(o.goals && o.goals.at)]]);
+    return steps;
+  }
+  // their tasking from your calls (what they see in their app), with their ticks
+  function theirTasks(c, all) {
+    var done = ((all['cmn-1to1-dashboard'] || {}).tasksDone) || {}, k = (S.contracts || {})[c.id], notes = ((((k || {}).terms || {}).call || {}).notes) || {}, out = [];
+    Object.keys(notes).forEach(function (key) { (notes[key].todo || []).forEach(function (t, i) { out.push({ text: t, at: notes[key].start, done: !!done[key + '-' + i], shared: true }); }); });
+    var ses = coach(c).sessions || {};
+    Object.keys(ses).forEach(function (key) { if (notes[key] || !ses[key] || !ses[key].summary) return; readSummary(ses[key].summary).steps.filter(function (x) { return !isCoachName(x.who); }).forEach(function (x) { out.push({ text: x.text, at: ses[key].at || '', done: false, shared: false }); }); });
+    return out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  }
+  // every program they've been in, oldest first
+  function timeline(c, d) {
+    var k = d.contract, items = [];
+    ((k && k.terms && k.terms.archive) || []).forEach(function (x) { var t = (x.signed && x.signed.terms) || {}; items.push({ name: (t.package || '1:1') + ' · ' + (t.programs || ['Breakthrough']).join(' + '), range: pkgRange(t), start: t.start || '', done: true }); });
+    var t = k ? ((k.signed && k.signed.terms) || k.terms || {}) : null;
+    if (t && t.start) items.push({ name: (t.package || '1:1') + ' · ' + (t.programs || ['Breakthrough']).join(' + '), range: pkgRange(t), start: t.start, now: true });
+    items.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+    var tags = metaOf(c).tags.filter(function (x) { return !items.some(function (i) { return i.name.indexOf(x.t) >= 0; }); });
+    return h('div', { class: 'ad-card ad3-tl' }, [h('span', { class: 'ad3-k', text: 'Their journey with you' }),
+      items.length ? h('ol', { class: 'ad3-tl-l' }, items.map(function (i) { return h('li', { class: i.now ? 'now' : '' }, [h('b', { text: i.name }), h('span', { class: 'ad-muted', text: i.range + (i.now ? ' · now' : '') })]); })) : h('p', { class: 'ad-muted', text: 'Programs show here once they have an agreement.' }),
+      tags.length ? h('p', { class: 'ad-muted small', text: 'Also: ' + tags.map(function (x) { return x.t + (x.on === false ? ' (done)' : ''); }).join(', ') }) : null]);
+  }
+
+  /* Before your next call: a short read on where they're at and what to focus on next, toward their goals.
+     Written by AI from their goals, your last calls, their tasking ticks and where they're up to; kept on their coach row.
+     Refreshes itself after each new call summary. Without AI (or in the playground) it's put together from the same facts. */
+  function coachBrief(c, all, d, upTo, tasks) {
+    if (c.is_admin || c.tier !== 'private') return null;
+    var first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0], co = coach(c), g = ((all['cmn-1to1-dashboard'] || {}).goals) || null;
+    var ses = co.sessions || {}, keys = Object.keys(ses).filter(function (k) { return ses[k] && ses[k].summary; }).sort(function (a, b) { return String((ses[b] || {}).at || '').localeCompare(String((ses[a] || {}).at || '')); });
+    var newest = keys.reduce(function (m, k) { return Math.max(m, Number(ses[k].recapAt || 0) || Date.parse(ses[k].at || 0) || 0); }, 0);
+    var tDone = tasks.filter(function (x) { return x.done; }).length;
+    var facts = { goals: g, upTo: upTo, tasking: tDone + ' of ' + tasks.length + ' tasks ticked off' + (tasks.length ? ' (still open: ' + tasks.filter(function (x) { return !x.done; }).slice(0, 4).map(function (x) { return x.text; }).join('; ') + ')' : ''), hours: (function () { var p = sessionPlan(c); return (p.used || 0) + ' of ' + p.total + ' hours used'; })() };
+    var br = co.brief || null, box = h('div', { class: 'ad-card ad3-brief' });
+    var fallback = function () {
+      var bits = [];
+      if (g && g.big) bits.push('Their big goal: “' + g.big + '”');
+      bits.push('Up to: ' + upTo + '.');
+      bits.push('Tasking: ' + facts.tasking + '.');
+      if (keys[0]) { var R = readSummary(ses[keys[0]].summary); if (R.overview) bits.push('Last call: ' + firstSentence(R.overview)); }
+      if (!g) bits.push('Ask them to fill in “Tell me about your goals” in their app.');
+      return bits.join(' ');
+    };
+    var gen = function (btn) {
+      // the latest call: its summary, their next steps (not ticked yet) and Sav's own follow-ups
+      var R = keys[0] ? readSummary(ses[keys[0]].summary) : null;
+      var openT = tasks.filter(function (x) { return !x.done; }).map(function (x) { return x.text; });
+      var mineT = R ? R.steps.filter(function (x) { return isCoachName(x.who); }).map(function (x) { return x.text; }) : [];
+      var plain = function () { var ov = R && R.overview ? (String(R.overview).match(/[^.!?]+[.!?]+/g) || [String(R.overview)]).slice(0, 2).join(' ').trim() : '';
+        return { v: 2, recap: ov || (keys[0] ? 'See your last call summary on this page.' : 'No call yet: use the first call to set their goals and plan.'), accountable: openT.slice(0, 4), mine: mineT.slice(0, 3), focus: g ? '' : 'Ask them to fill in “Tell me about your goals” in their app.' }; };
+      if (isPlay() || (window.BT_CONFIG || {}).aiEnabled === false) { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true }) }); return; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Thinking…'; }
+      var prevOpen = (br && br.v === 2 ? (br.accountable || []).concat(br.mine || []) : []).filter(function (t) { return !tickOf(c, t); });
+      var prompt = 'You are helping Savannah, an NLP coach, pick up where she left off with her 1:1 client ' + first + '. Write to Savannah in plain, direct Australian English, short like a note to herself. Leave out anything about health, diagnoses or trauma. Reply with ONLY JSON: {"recap": "a quick memory jog of the last call, only what she needs to pick up where she left off: the thread they were on, the breakthrough or block, what was agreed. 2 to 3 short sentences.", "accountable": ["up to 4 things ' + first + ' committed to doing this week that Sav should check in on and hold them accountable to, short"], "mine": ["up to 3 things Sav said she would do or follow up on for them, short"], "focus": "one sentence: where to take the next call", "done": ["copy, word for word, any of the OPEN ITEMS FROM BEFORE that the last call summary says are now done"]}.\n\nOPEN ITEMS FROM BEFORE: ' + JSON.stringify(prevOpen) + '\n\nTHEIR GOALS:\n' + JSON.stringify(g || 'not filled in yet') + '\n\nTHEIR TASKS NOT TICKED OFF YET: ' + JSON.stringify(openT.slice(0, 8)) + '\nTASKS TICKED OFF: ' + tDone + '\n\nLAST CALL SUMMARY:\n' + (keys[0] ? String(ses[keys[0]].summary).slice(0, 8000) : 'none yet') + (keys[1] ? '\n\nTHE CALL BEFORE THAT (for context only):\n' + String(ses[keys[1]].summary).slice(0, 2500) : '');
+      sb.auth.getSession().then(function (r) { var tok = r.data && r.data.session && r.data.session.access_token; return fetch('/.netlify/functions/ai', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ json: true, prompt: prompt }) }); })
+        .then(function (x) { return x.json(); }).then(function (dd) { var J = (dd && dd.json) || {}, A = function (a) { return (Array.isArray(a) ? a : []).map(function (x) { return String(x || '').trim(); }).filter(Boolean); };
+          var tk = Object.assign({}, coach(c).ticks || {}); A(J.done).forEach(function (t) { if (prevOpen.some(function (p) { return tickKey(p) === tickKey(t); })) tk[tickKey(t)] = { at: Date.now(), auto: true, call: keys[0] }; });
+          saveCoach(c, { ticks: tk, brief: J.recap ? { v: 2, recap: String(J.recap), accountable: A(J.accountable).slice(0, 4), mine: A(J.mine).slice(0, 3), focus: String(J.focus || ''), at: Date.now() } : Object.assign(plain(), { at: Date.now() }) }); })
+        .catch(function () { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true }) }); });
+    };
+    S.briefTried = S.briefTried || {};
+    if ((!br || br.v !== 2 || (newest && newest > br.at)) && !S.briefTried[c.id]) { S.briefTried[c.id] = 1; setTimeout(function () { gen(null); }, 50); }
+    var rb = h('button', { class: 'ad3-link', type: 'button', text: '↻ Refresh', onclick: function (e) { gen(e.target); } });
+    box.appendChild(h('div', { class: 'ad-ct-top' }, [h('span', { class: 'ad3-k', text: '🧭 Before your next call with ' + first }), rb]));
+    var row = function (ic, k, t) { return t ? h('div', { class: 'ad3-br' }, [h('span', { class: 'ad3-br-ic', 'aria-hidden': 'true', text: ic }), h('div', null, [h('b', { text: k }), h('p', { text: t })])]) : null; };
+    var lrow = function (ic, k, arr, empty) { return h('div', { class: 'ad3-br' }, [h('span', { class: 'ad3-br-ic', 'aria-hidden': 'true', text: ic }), h('div', null, [h('b', { text: k }), arr && arr.length ? h('ul', { class: 'ad3-br-l ad-ticks' }, arr.map(function (t) { return tickItem(c, t); })) : h('p', { class: 'ad-muted', text: empty })])]); };
+    var ok = br && br.v === 2;
+    box.appendChild(h('div', { class: 'ad3-brs' }, ok ? [
+      row('🧠', 'Last call, in a nutshell', br.recap),
+      lrow('✅', 'Keep ' + first + ' accountable to', br.accountable, 'Nothing open from last call.'),
+      lrow('📌', 'You said you’d', br.mine, 'Nothing on your list for them.'),
+      br.focus ? row('💡', 'Take the next call here', br.focus) : null] : [h('p', { class: 'ad-muted', text: 'Putting it together…' })]));
+    box.appendChild(h('p', { class: 'ad-muted small', text: (br ? 'Updated ' + when(new Date(br.at).toISOString()) + ' · ' : '') + tDone + ' of ' + tasks.length + ' tasks ticked off in their app · ' + facts.hours }));
+    return box;
+  }
+
+  /* ---------- One client, as a dashboard (Dec 2026) ---------- */
+  function clientDash(c, d, all, rowBy, back, viewHref, sections) {
+    var first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0], tz = tzOf(c);
+    S.cx = S.cx || {}; var ox = S.cx[c.id] = S.cx[c.id] || {};
+    var toggle = function (k) { return function () { ox[k] = !ox[k]; page(); }; };
+    // money, visual
+    var pays = paySchedule(true).filter(function (p) { return p.c && p.c.id === c.id && !p.void; }), today = ymd(new Date());
+    var paid = pays.filter(function (p) { return p.paid; }).reduce(function (a, p) { return a + p.amount; }, 0), tot = pays.reduce(function (a, p) { return a + p.amount; }, 0), left = Math.max(0, tot - paid);
+    var late = pays.filter(function (p) { return !p.paid && (p.key < today || (p.flag && /failed|overdue/.test(p.flag.status))); }), nextP = pays.filter(function (p) { return !p.paid && p.key >= today; })[0];
+    var viaStripe = pays.filter(function (p) { return p.paid && p.auto; }).slice(-1)[0], pct = tot ? Math.round(100 * paid / tot) : 0;
+    var money = tot ? h('div', { class: 'ad3-money2' + (late.length ? ' late' : '') }, [
+      h('div', { class: 'ad3-m-big' }, [h('div', null, [h('b', { class: 'paid', text: money0(paid) }), h('span', { text: 'paid to date' })]), h('div', { class: 'r' }, [h('b', { class: 'left', text: left ? money0(left) : 'All paid 🎉' }), h('span', { text: left ? 'left to pay' : 'of ' + money0(tot) })])]),
+      h('div', { class: 'ad3-m-bar', role: 'img', 'aria-label': pct + '% paid' }, [h('i', { style: 'width:' + pct + '%' }), late.length ? h('em', { style: 'left:' + pct + '%;width:' + Math.min(100 - pct, Math.round(100 * late.reduce(function (a, p) { return a + p.amount; }, 0) / tot)) + '%' }) : null]),
+      h('div', { class: 'ad3-m-foot' }, [h('span', { text: pct + '% of ' + money0(tot) }), late.length ? h('span', { class: 'ad3-pill bad', text: '⚠ ' + money0(late.reduce(function (a, p) { return a + p.amount; }, 0)) + ' overdue' }) : null,
+        nextP ? h('span', { text: 'Next ' + money0(nextP.amount) + ' · ' + nextP.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) }) : null,
+        viaStripe ? h('span', { text: 'Last came through ' + viaStripe.auto.src + ' ✓' }) : null,
+        h('button', { class: 'ad3-link', type: 'button', text: ox.pay ? 'Hide payments' : 'Every payment', onclick: toggle('pay') })])
+    ]) : null;
+    var top = h('div', { class: 'ad3-top' }, [
+      h('div', { class: 'ad3-who' }, [h('label', { class: 'ad3-ph', for: 'ad3-ph-' + c.id, title: 'Add or change their photo (only you see it)' }, [photoBox(c, 'md'), h('span', { class: 'ad3-ph-e', text: coach(c).photo ? 'Change' : '+ Photo' }),
+          h('input', { type: 'file', accept: 'image/*', class: 'bt-file', id: 'ad3-ph-' + c.id, onchange: function (e) { var f = e.target.files && e.target.files[0]; if (!f) return; squarePhoto(f).then(function (u) { saveCoach(c, { photo: u }); toastA('Photo saved ✓ Only you see it, it doesn’t change their app.'); }); } })]), h('div', null, [h('h2', { class: 'ad-h2', text: c.full_name || c.email }),
+        h('p', { class: 'ad-muted', text: c.email + ' · last in ' + when(c.last_seen_at) }),
+        h('span', { class: 'ad-badge ' + (c.is_admin ? 'me' : c.tier), text: c.is_admin ? 'You (test login)' : c.tier === 'private' ? '1:1 client' : 'Self-paced' })])]),
+      h('div', { class: 'ad3-time' }, tz ? [h('span', { class: 'ad3-k', text: first + '’s time · ' + placeOf(c) }), liveClock(tz, 'big'), h('span', { class: 'ad-muted', text: diffLabel(tz) })] : [h('span', { class: 'ad3-k', text: first + '’s time' }), h('span', { class: 'ad-muted', text: 'Timezone not set yet' })]),
+      h('div', { class: 'ad3-btns' }, [h('a', { class: 'bt-btn lime', href: viewHref, target: window.BT_DEMO ? null : '_blank', rel: 'noopener', text: '👀 Enter their app' }),
+        h('button', { class: 'bt-btn ghost', type: 'button', text: '📖 Becoming Book', onclick: function () { S.ctab = 'book'; page(); window.scrollTo(0, 0); } })])
+    ]);
+    // where they're up to
+    var secs = journeySections(c, all, rowBy), lessons = secs.filter(function (x) { return x.kind === 'lesson'; }), lDone = lessons.filter(function (x) { return x.done; }).length;
+    var nextS = secs.filter(function (x) { return !x.done && !x.locked && !x.extra; })[0], lastS = secs.filter(function (x) { return x.at; }).sort(function (a, b) { return b.at - a.at; })[0];
+    var weeksL = []; lessons.forEach(function (x) { if (x.w && x.w.week !== 99 && weeksL.indexOf(x.w) < 0) weeksL.push(x.w); });
+    var modN = nextS && nextS.w ? nextS.w.week + 1 : 0, inWk = nextS && nextS.w ? lessons.filter(function (x) { return x.w === nextS.w; }) : [], lesN = inWk.indexOf(nextS) + 1;
+    // pace: before call N they should have Week N's videos done (Week 1 before the first call, Week 2 before the second…)
+    var isVid = function (x) { return !/^(activity|embodiment|bonus)/i.test(x.title || ''); };
+    var wkDone = function (w) { return lessons.filter(function (x) { return x.w === w && (w.week === 0 || isVid(x)); }).every(function (x) { return x.done; }); };
+    var doneW = 0; for (var wi = 0; wi < weeksL.length; wi++) { if (wkDone(weeksL[wi])) doneW = wi + 1; else break; }
+    var callsDone = c.tier === 'private' && !c.is_admin ? sessionPlan(c).past.length : 0, targetW = Math.min(weeksL.length, callsDone + 1), behind = c.tier === 'private' ? Math.max(0, targetW - doneW) : 0;
+    var upto = h('div', { class: 'ad-card ad3-card ad3-upto' }, [h('div', { class: 'ad-ct-top' }, [h('span', { class: 'ad3-k', text: 'Where they’re up to' }), c.tier === 'private' && !c.is_admin ? h('span', { class: 'ad-ct-st ' + (behind ? 'draft' : 'signed'), text: behind ? '⚠ ' + behind + ' week' + (behind === 1 ? '' : 's') + ' behind' : '✓ On track' }) : null]),
+      nextS ? h('div', { class: 'ad3-ml' }, [h('span', { class: 'ad3-ml-n', text: 'Module ' + modN + (lesN > 0 ? ' · Lesson ' + lesN : '') }), h('b', { class: 'ad3-big', text: String(nextS.title).replace(/^Lesson \d+:\s*/i, '') })]) : h('b', { class: 'ad3-big', text: lDone ? 'All caught up 🎉' : 'Not started yet' }),
+      c.tier === 'private' && !c.is_admin ? h('p', { class: 'ad-muted small ad3-pace-l', text: callsDone + ' call' + (callsDone === 1 ? '' : 's') + ' done, so they should have ' + (weeksL[targetW - 1] ? weekLabel(weeksL[targetW - 1]) : 'Week ' + targetW) + ' finished before the next one.' + (behind ? ' Their app is showing them how to catch up.' : '') }) : null,
+      h('ol', { class: 'ad3-mods' }, weeksL.map(function (w, wi) {
+        var ls = lessons.filter(function (x) { return x.w === w; }), dn = ls.filter(function (x) { return x.done; }).length, n = wi + 1, cur = nextS && nextS.w === w;
+        var st = n <= doneW ? 'done' : cur ? 'cur' : 'later';
+        return h('li', { class: 'ad3-mod ' + st + (n === targetW && c.tier === 'private' ? ' goal' : '') + (n <= targetW && n > doneW && c.tier === 'private' ? ' due' : '') }, [h('span', { class: 'ad3-mod-n', text: st === 'done' ? '✓' : String(n) }),
+          h('span', { class: 'ad3-mod-t' }, [h('b', { text: weekLabel(w) }), h('span', { text: dn + ' of ' + ls.length + (cur ? ' · up to Lesson ' + lesN : '') })]), n === targetW && c.tier === 'private' ? h('span', { class: 'ad3-mod-flag', text: '⛳ by next call' }) : null,
+          h('i', { class: 'ad3-mod-bar' }, [h('i', { style: 'width:' + Math.round(100 * dn / ls.length) + '%' })])]);
+      })),
+      h('span', { class: 'ad-muted', text: lDone + ' of ' + lessons.length + ' lessons done' + (lastS ? ' · last saved ' + when(new Date(lastS.at).toISOString()) : '') })]);
+    // package (opens in a pop-up), new package
+    var k = d.contract, t = k ? ((k.signed && k.signed.terms) || k.terms || {}) : null, C = window.BT_CONTRACT;
+    var pkgName = t ? (t.package || '1:1') + (t.one && t.one.per === '4 months' ? ' · ' + t.one.n + ' hours' : '') : 'No package yet';
+    // the package pop-up re-draws with the page, so presets and saves show straight away inside it
+    var openPkg = function () { ox.pkgPop = true; page(); };
+    if (ox.pkgPop) setTimeout(function () { var holder = h('div'); holder.appendChild(contractCard(c, d)); popUp('Package & agreement · ' + first, holder, function () { ox.pkgPop = false; }); }, 0);
+    var newPkg = function () {
+      if (!k || k.status !== 'signed' || !k.signed) { openPkg(); return; }
+      var nt = Object.assign({}, k.signed.terms, { archive: ((k.terms || {}).archive || []).concat([{ signed: k.signed, signed_at: k.signed_at }]), call: Object.assign({}, (k.terms || {}).call || {}, { done: [], sessions: [], upcoming: [] }) });
+      var row = { user_id: c.id, terms: nt, status: 'draft', signed: null, signed_at: null, updated_at: new Date().toISOString() };
+      sb.from('contracts').upsert(row).then(function (r) { if (r.error) { toastA('Couldn’t start a new package: ' + r.error.message); return; } d.contract = row; openPkg(); toastA('New package started ✓ Pick it at the top, then send it to ' + first + '. The old one is in their timeline.'); });
+    };
+    // calls: every hour in their package, oldest at the top (done = green, booked = yellow, still to book = grey)
+    var sess = null;
+    if (c.tier === 'private' && !c.is_admin) {
+      var sp = sessionPlan(c), al = bookingAlert(c), snotes = coach(c).sessions || {};
+      var openCall = function (e) {
+        var rec = snotes[e.id] || {}, fut = new Date(e.start) > new Date();
+        var body = rec.summary ? summaryView(c, e.id, Object.assign({ _start: e.start }, rec), function () { ox.sess = true; page(); }) : h('p', { class: 'ad-muted', text: fut ? 'Booked. The Zoom summary and their recap come through by themselves after the call.' : 'No Zoom summary yet. It usually lands within an hour of the call (or open Settings and tap “Check Zoom”).' });
+        popUp(tFmt(myTz(), new Date(e.start), { weekday: 'long', day: 'numeric', month: 'long' }) + (tzOf(c) ? ' · ' + tFmt(tzOf(c), new Date(e.start), {}) + ' their time' : ''), body);
+      };
+      sess = h('div', { class: 'ad-card ad3-callsm' }, [
+        h('div', { class: 'ad-ct-top' }, [h('div', { class: 'ad3-ml' }, [h('span', { class: 'ad3-k', text: '1:1 calls' }), h('b', { class: 'ad3-big', text: sp.total ? (sp.used || 0) + ' of ' + sp.total + ' hours booked or used' : 'Calls' })]),
+          h('button', { class: 'bt-btn ghost sm', type: 'button', text: ox.sess ? 'Close settings' : 'Settings', onclick: toggle('sess') })]),
+        al ? h('p', { class: 'ad-sess-alert', text: '⚠ ' + al }) : null,
+        h('ol', { class: 'ad3-cl' }, sp.slots.filter(function (x) { return !x.part; }).map(function (x) {
+          var lab = x.hrs > 1 ? x.n + '–' + (x.n + x.hrs - 1) : String(x.n);
+          if (!x.ev) return h('li', { class: 'ad3-cl-i empty' }, [h('span', { class: 'ad3-cl-n', text: lab }), h('span', { class: 'ad3-cl-t' }, [h('b', { text: 'Needs to be booked' })])]);
+          var rec = snotes[x.ev.id] || {}, done = x.state === 'done';
+          return h('li', null, [h('button', { type: 'button', class: 'ad3-cl-i ' + (done ? 'done' : 'booked'), onclick: function () { openCall(x.ev); } }, [h('span', { class: 'ad3-cl-n', text: lab }),
+            h('span', { class: 'ad3-cl-t' }, [h('b', { text: tFmt(myTz(), new Date(x.ev.start), { weekday: 'short', day: 'numeric', month: 'short' }) + (x.hrs > 1 ? ' · ' + x.hrs + ' hrs' : '') }), h('span', { text: done ? (rec.summary ? '✓ Summary' + (rec.recapAt ? ' · recap sent' : '') : 'Done') : 'Booked' })]), h('span', { class: 'ad3-go', text: '›' })])]);
+        })),
+        ox.sess ? sessionsCard(c) : null]);
+    }
+    // close the loop: their tasking | yours
+    var tt = theirTasks(c, all), tDone = tt.filter(function (x) { return x.done; }).length;
+    var loops = c.is_admin ? null : h('div', { class: 'ad3-loops' }, [
+      h('div', { class: 'ad-card ad3-their' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '📝 ' + first + '’s tasking' }), h('span', { class: 'ad-ct-st ' + (tt.length && tDone === tt.length ? 'signed' : 'draft'), text: tt.length ? tDone + ' of ' + tt.length + ' done' : 'None yet' })]),
+        tt.length ? h('ul', { class: 'ad3-tasks' }, tt.slice(0, 12).map(function (x) { return h('li', { class: x.done ? 'done' : '' }, [h('span', { class: 'ad3-tk', text: x.done ? '✓' : '' }), h('span', null, [x.text, x.shared ? null : h('em', { class: 'ad-muted', text: ' · from the Zoom summary, not shared yet' })])]); }))
+          : h('p', { class: 'ad-muted', text: 'Their next steps from each call land here. Share a call’s recap and they see it on their Home with tick boxes.' })]),
+      loopsCard(c)]);
+    var search = h('div', { class: 'ad-card ad3-search' }, [h('span', { class: 'ad3-k', text: 'Search their whole app' }), journeyHub(c, all, rowBy)]);
+    var main = h('div', { class: 'ad-main ad3-main' }, [coachBrief(c, all, d, nextS ? 'Module ' + modN + (lesN > 0 ? ' Lesson ' + lesN : '') + ': ' + String(nextS.title).replace(/^Lesson \d+:\s*/i, '') : (lDone ? 'all caught up' : 'not started yet'), tt), h('div', { class: 'ad-card ad3-card ad3-thermo' }, [thermo(c, lessons, nextS)]), h('div', { class: 'ad3-split' }, [upto, sess]), loops,
+      c.tier === 'private' ? goalsAdminCard(c, all) : null,
+      c.tier === 'private' || c.is_admin ? coachProfileMini(c, all) : null,
+      search,
+      h('details', { class: 'ad-card ad3-fold ad3-fold-ins' }, [h('summary', { text: '🧠 Belief map + full coaching profile' }), c.is_admin ? null : mapCard(c, all), c.tier === 'private' || c.is_admin ? insightCard(c, all) : null]),
+      h('details', { class: 'ad-card ad3-fold' }, [h('summary', { text: '🗂 All saved data, tool by tool' }), h('div', { class: 'ad-tools' }, sections)])]);
+    // right: onboarding to-do (gone once it's all done), at a glance, their calls
+    var steps = c.is_admin ? [] : onboardSteps(c, all, d), stepsLeft = steps.filter(function (x) { return !x[1]; }).length;
+    var todo = stepsLeft ? h('div', { class: 'ad-card ad3-todo' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Getting started' }), h('span', { class: 'ad-ct-st draft', text: (steps.length - stepsLeft) + ' of ' + steps.length })]),
+      h('ul', null, steps.map(function (x) { return h('li', { class: x[1] ? 'ok' : '' }, [h('span', { class: 'ad3-tk', text: x[1] ? '✓' : '' }), h('span', { text: x[0] })]); })),
+      h('p', { class: 'ad-muted small', text: 'Ticks itself as their app sees each one done. Disappears when they’re all ticked.' })]) : null;
+    var ct = d.contract, signed = ct && ct.status === 'signed', cons = signed && ct.signed ? ((ct.signed.client || {}).consent || 'none') : '';
+    var tick = function (ok, label, sub, onclick) { return h('li', { class: (ok === true ? 'ok' : ok === false ? 'no' : 'wait') + (onclick ? ' lnk' : ''), onclick: onclick || null, role: onclick ? 'button' : null, tabindex: onclick ? '0' : null }, [h('span', { class: 'ad3-tk', 'aria-hidden': 'true', text: ok === true ? '✓' : ok === false ? '✕' : '…' }), h('span', null, [h('b', { text: label }), sub ? h('span', { class: 'ad-muted', text: sub }) : null]), onclick ? h('span', { class: 'ad3-go', text: '›' }) : null]); };
+    var checks = c.is_admin ? null : h('div', { class: 'ad-card ad3-checks' }, [h('h3', { class: 'ad-h3', text: 'At a glance' }), h('ul', null, [
+      tick(t ? true : false, 'Package: ' + pkgName, t ? pkgRange(t) + (C ? ' · ' + C.planLines(t).line.replace(/^[^:]+: /, '') : '') : 'Tap to set one up', openPkg),
+      tick(signed ? true : ct && ct.status === 'sent' ? null : false, 'Agreement', signed ? 'Signed ' + fmtD(ct.signed_at) : ct && ct.status === 'sent' ? 'Sent, waiting for them to sign' : ct ? 'Draft, not sent yet' : 'None yet', openPkg),
+      tick(cons ? cons !== 'none' : null, 'Social media', cons === 'public' ? 'Yes, can be publicly identified' : cons === 'anon' ? 'Yes, identity kept confidential' : cons === 'none' ? 'No consent' : 'Not answered yet'),
+      tick(!!welcomeSentAt(c), 'Welcome email', welcomeSentAt(c) ? 'Sent ' + when(new Date(welcomeSentAt(c)).toISOString()) : 'Not sent yet')
+    ]), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '+ Add a new package', onclick: newPkg }), welcomeSentAt(c) ? null : welcomeBar(c)]);
+    var side = h('aside', { class: 'ad-side ad3-side' }, [todo, checks, timeline(c, d), c.is_admin ? null : tagsCard(c), notesCard(c, d), h('details', { class: 'ad-card ad3-fold' }, [h('summary', { text: '⚙️ Their details, login + time zones' }), detailsCard(c), timeCard(c)])]);
+    return h('section', { class: 'ad-sec ad3' }, [back, h('div', { class: 'ad-card ad3-hero' }, [top, money]), ox.pay ? paymentsCard(c) : null, h('div', { class: 'ad-cols' }, [main, side])]);
   }
 
   function detailsCard(c) {
@@ -1925,11 +2606,26 @@
       h('h3', { class: 'ad-h3', text: 'Their details' }),
       wk && wk > 0 ? h('p', { class: 'ad-week' }, [h('b', { text: 'Week ' + wk }), ' since they started']) : null,
       h('label', { class: 'ad-field' }, ['Name', name]), h('label', { class: 'ad-field' }, ['Access', tier]), h('label', { class: 'ad-field' }, ['Program start (week 1 opens this day)', start]), save,
-      c.tier === 'private' ? h('div', { class: 'ad-field' }, [h('span', { text: '1:1 weeks open (you unlock each week)' }), weekCtl]) : h('label', { class: 'ad-field' }, ['Course weeks open', drip]), c.tier === 'private' ? null : h('p', { class: 'ad-muted', text: 'Self-paced clients only go as far as your 1:1 clients: up to Week ' + (spCap() + 1) + ' for now (and never more than one new week every 7 days from their start). When you unlock the next week for a 1:1 client it opens for them too, with a notification and an email.' }), dripMsg,
-      loginHelp(c)
+      c.tier === 'private' ? h('div', { class: 'ad-field' }, [h('span', { text: '1:1 weeks' }), h('p', { class: 'ad-muted', text: 'Nothing to unlock: each week opens by itself once ' + ((c.full_name || 'they').replace(/^Example:\s*/, '').split(' ')[0]) + ' has watched every video in the week before (activities don’t hold them back).' })]) : h('label', { class: 'ad-field' }, ['Course weeks open', drip]), c.tier === 'private' ? null : h('p', { class: 'ad-muted', text: 'Self-paced clients only go as far as your 1:1 clients: up to Week ' + (spCap() + 1) + ' for now (and never more than one new week every 7 days from their start). When you unlock the next week for a 1:1 client it opens for them too, with a notification and an email.' }), dripMsg,
+      loginHelp(c), deleteBox(c)
     ]);
   }
   // Login help: passwords are stored scrambled, so nobody (not even you) can see them. You can set a new one for them.
+  // delete a test account for good (two taps). Your main login can't be deleted.
+  function deleteBox(c) {
+    if (c.id === S.me || /@colourmeneurospicy\.com\.au$/i.test(c.email || '')) return null;
+    var msg = h('span', { class: 'ad-muted', role: 'status' });
+    var b = h('button', { class: 'bt-btn ghost sm ad-del-acc', type: 'button', text: 'Delete this account', onclick: function () {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again: deletes ' + (c.full_name || c.email) + ' for good (can’t be undone)'; return; }
+      if (isPlay()) { msg.textContent = 'Playground: nothing was deleted. On the live app this removes their login, answers and agreement for good.'; return; }
+      b.disabled = true; msg.textContent = 'Deleting…';
+      sb.auth.getSession().then(function (ss) { var tok = ss.data && ss.data.session && ss.data.session.access_token;
+        return fetch('/.netlify/functions/admin-user', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ id: c.id, action: 'delete' }) }).then(function (r) { return r.json(); }); })
+        .then(function (o) { if (o && o.ok) { S.clients = S.clients.filter(function (x) { return x.id !== c.id; }); S.open = null; page(); } else { b.disabled = false; msg.textContent = 'Couldn’t delete: ' + ((o && o.error) || 'try again'); } })
+        .catch(function () { b.disabled = false; msg.textContent = 'Couldn’t delete. Check your internet and try again.'; });
+    } });
+    return h('div', { class: 'ad-field ad-delacc' }, [h('span', { text: 'Test or old account?' }), h('span', { class: 'ad-muted', text: 'Deleting removes their login, everything they saved and their agreement, so it stops counting in your numbers.' }), b, msg]);
+  }
   function loginHelp(c) {
     var first = (c.full_name || 'them').replace(/^Example:\s*/, '').split(' ')[0];
     var pw = h('input', { class: 'bt-in', type: 'text', autocomplete: 'off', placeholder: 'New password (8+ characters)', 'aria-label': 'New password for ' + first });
@@ -1966,6 +2662,7 @@
         if (r.error && c.invite) { toastA('Couldn’t save: your database needs one quick update first. Ask Claude for the “invite agreements” SQL.'); return; }
         if (!r.error && c.invite) { c.invite.contract = terms; c.invite.contract_status = status; }
         if (r.error) { alert0('Couldn’t save: ' + r.error.message); toastA('Couldn’t save the agreement: ' + r.error.message); return; }
+        if (S.ctDraft) delete S.ctDraft[c.id];
         var was = (d.contract || {}).status; d.contract = Object.assign({}, d.contract || {}, row); page();
         toastA(c.invite ? (status === 'sent' ? 'Saved ✓ ' + first + '’s app opens on the agreement as soon as they first log in.' : 'Saved as a draft ✓ ' + first + ' won’t see it until you send it.') : status === 'sent' ? (was === 'sent' ? 'Agreement updated ✓ ' + first + ' sees the changes straight away.' : 'Sent ✓ ' + first + '’s app now opens on the agreement until they sign.') : 'Saved as a draft ✓ ' + first + ' can’t see it until you send it.');
       }, function (e) { toastA('Couldn’t save the agreement. Check your internet and try again.'); });
@@ -1974,7 +2671,7 @@
     if (ct && ct.status === 'signed' && ct.signed) {
       var sv = ct.signed.terms || {}, pl = C.planLines(sv);
       card.appendChild(h('div', { class: 'ad-facts' }, [
-        fact('Package', (sv.package || '1:1') + ' · ' + (sv.programs || []).join(' + ')), fact('Length', (sv.ongoing ? 'Ongoing' : (sv.weeks || 8) + ' weeks') + ' from ' + C.fmtDate(sv.start)),
+        fact('Package', (sv.package || '1:1') + ' · ' + (sv.programs || []).join(' + ')), fact('Length', (sv.ongoing ? 'Ongoing' : sv.months ? sv.months + ' months' : (sv.weeks || 8) + ' weeks') + ' from ' + C.fmtDate(sv.start)), sv.one && sv.one.per === '4 months' ? fact('1:1 hours', sv.one.n + ' hours, booked as they wish') : null,
         fact('Investment', C.money(sv.amount)), fact('Payment plan', pl.line),
         fact('Marketing consent', ({ none: 'No consent', anon: 'Yes, identity confidential', public: 'Yes, publicly identified' })[(ct.signed.client || {}).consent] || 'No consent (left blank)'),
         fact('Signed as', (ct.signed.client || {}).signedName || '')
@@ -1993,21 +2690,26 @@
       return card;
     }
     // edit form
-    var t = Object.assign(C.defaults(c.program_start || undefined), ct ? ct.terms : {});
+    S.ctDraft = S.ctDraft || {};
+    var t = Object.assign(C.defaults(c.program_start || undefined), ct ? ct.terms : {}, S.ctDraft[c.id] || {});
     t.inclusions = Object.assign({}, C.defaults().inclusions, t.inclusions || {}); t.bespoke = Object.assign({ per: '', freq: '', count: '', notes: '' }, t.bespoke || {});
-    var pkg = h('select', { class: 'bt-in', 'aria-label': 'Package' }, ['1:1', 'Group', 'Self-paced'].map(function (x) { return h('option', { value: x, text: x, selected: t.package === x ? 'selected' : null }); }));
+    var PKGS = ['Breakthrough 1:1', 'Group', 'Starter', 'Momentum', 'All in', 'Self-paced']; if (t.package && PKGS.indexOf(t.package) < 0) PKGS.push(t.package);
+    var pkg = h('select', { class: 'bt-in', 'aria-label': 'Package' }, PKGS.map(function (x) { return h('option', { value: x, text: x, selected: t.package === x ? 'selected' : null }); }));
     var progs = h('div', { class: 'ad-ct-chk' }, C.PROGRAMS.concat((t.programs || []).filter(function (x) { return C.PROGRAMS.indexOf(x) < 0; })).map(function (pn) { var cb = h('input', { type: 'checkbox', value: pn }); cb.checked = (t.programs || []).indexOf(pn) >= 0; return h('label', { class: 'cb-check' }, [cb, pn]); }));
     var incl = h('div', { class: 'ad-ct-chk col' }, C.INCL.map(function (x) { var cb = h('input', { type: 'checkbox', value: x[0] }); cb.checked = !!t.inclusions[x[0]]; return h('label', { class: 'cb-check' }, [cb, h('span', null, [x[1], x[0] === 'library' ? h('span', { class: 'ad-ct-note', text: ' Opens the resource library in their app. The library isn’t built yet: Claude will remind you.' }) : null])]); }));
-    var PER = ['Week', 'Fortnight', 'Month'];
-    function perSel(v) { return h('select', { class: 'bt-in sm' }, PER.map(function (x) { return h('option', { value: x, text: 'per ' + x.toLowerCase(), selected: v === x ? 'selected' : null }); })); }
-    var gN = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: t.group.n }), gP = perSel(t.group.per), oN = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: t.one.n }), oP = perSel(t.one.per);
+    var PER = ['Week', 'Fortnight', 'Month', '4 months'];
+    function perSel(v, flex) { return h('select', { class: 'bt-in sm' }, PER.filter(function (x) { return flex || x !== '4 months'; }).map(function (x) { return h('option', { value: x, text: x === '4 months' ? 'per 4 months (book as they wish)' : 'per ' + x.toLowerCase(), selected: v === x ? 'selected' : null }); })); }
+    var gN = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: t.group.n }), gP = perSel(t.group.per), oN = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: t.one.n }), oP = perSel(t.one.per, true);
+    var flexNote = h('p', { class: 'ad-muted ad-ct-flex', text: C.FLEX_NOTE, hidden: t.one.per !== '4 months' });
+    oP.addEventListener('change', function () { flexNote.hidden = oP.value !== '4 months'; });
     var weeks = h('input', { class: 'bt-in', type: 'number', min: '1', value: t.weeks }), start = h('input', { class: 'bt-in', type: 'date', value: t.start || '' });
     var ongoing = h('input', { type: 'checkbox' }); ongoing.checked = !!t.ongoing;
     var amount = h('input', { class: 'bt-in', type: 'number', min: '0', step: '1', value: t.amount });
     var bPer = h('input', { class: 'bt-in sm', type: 'number', min: '0', placeholder: 'Amount', value: t.bespoke.per }), bFreq = h('select', { class: 'bt-in sm' }, ['week', 'fortnight', 'month', 'payment'].map(function (x) { return h('option', { value: x, text: 'per ' + x, selected: t.bespoke.freq === x ? 'selected' : null }); })), bCount = h('input', { class: 'bt-in sm', type: 'number', min: '1', placeholder: 'How many', value: t.bespoke.count }), bNotes = h('input', { class: 'bt-in', placeholder: 'Notes (e.g. first payment due on…)', value: t.bespoke.notes });
     var bespokeBox = h('div', { class: 'ad-ct-bes', hidden: t.plan !== 'bespoke' }, [h('div', { class: 'ad-ct-inline' }, [bPer, bFreq, bCount]), bNotes]);
-    var planBox = h('div', { class: 'ad-ct-plans', role: 'radiogroup', 'aria-label': 'Payment plan' }, ['full', 'in4', 'weekly', 'bespoke'].map(function (k) {
-      var P = C.PLANS[k];
+    var PLX = C.plansFor ? C.plansFor(t) : C.PLANS, PLK = ['monthly', 'full', 'in4', 'weekly', 'bespoke'].filter(function (k) { return PLX[k]; });
+    var planBox = h('div', { class: 'ad-ct-plans', role: 'radiogroup', 'aria-label': 'Payment plan' }, PLK.map(function (k) {
+      var P = PLX[k];
       return h('button', { class: 'ad-ct-plan' + (t.plan === k ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': t.plan === k ? 'true' : 'false', onclick: function () { t.plan = k; if (P.total) amount.value = P.total; bespokeBox.hidden = k !== 'bespoke'; Array.prototype.forEach.call(planBox.children, function (b) { b.classList.toggle('on', b === this); b.setAttribute('aria-checked', b === this ? 'true' : 'false'); }, this); } }, [h('b', { text: P.label }), h('span', { text: k === 'bespoke' ? 'Set your own' : P.line.replace(/^[^:]+: /, '') }), P.total ? h('span', { class: 'ad-muted', text: 'Total ' + C.money(P.total) }) : null]);
     }));
     function bespokeTotal() { var v = Number(bPer.value) * Number(bCount.value); if (v) amount.value = v; }
@@ -2016,16 +2718,22 @@
       return Object.assign({}, ct ? ct.terms : {}, { package: pkg.value, programs: Array.prototype.filter.call(progs.querySelectorAll('input'), function (x) { return x.checked; }).map(function (x) { return x.value; }),
         inclusions: Array.prototype.reduce.call(incl.querySelectorAll('input'), function (o, x) { o[x.value] = x.checked; return o; }, {}),
         group: { n: Number(gN.value) || 0, per: gP.value }, one: { n: Number(oN.value) || 0, per: oP.value }, weeks: Number(weeks.value) || 8, ongoing: ongoing.checked, start: start.value,
+        preset: t.preset || '', months: t.months || 0,
         plan: t.plan, amount: Number(amount.value) || 0, bespoke: { per: bPer.value, freq: bFreq.value, count: bCount.value, notes: bNotes.value.trim() }, coach: 'Savannah Barber' });
     }
     var prev = h('div');
+    // tap a package and the whole agreement fills itself in (sessions, length, payment options and prices)
+    if (C.PRESET_ORDER) card.appendChild(h('div', { class: 'ad-ct-presets' }, [h('span', { class: 'ad-fk', text: 'Start from a package' })].concat(C.PRESET_ORDER.map(function (k) {
+      var P = C.PRESETS[k];
+      return h('button', { class: 'ad-ct-pre' + (t.preset === k ? ' on' : ''), type: 'button', 'aria-pressed': t.preset === k ? 'true' : 'false', onclick: function () { S.ctDraft[c.id] = C.applyPreset(read(), k); page(); } }, [h('b', { text: P.label }), h('span', { text: P.full ? '$' + P.full.toLocaleString('en-AU') + ' or 4 × $' + P.each.toLocaleString('en-AU') : P.monthly ? '$' + P.monthly + ' a month' : 'Breakthrough prices' })]);
+    }))));
     card.appendChild(h('div', { class: 'ad-ct-form' }, [
       h('label', { class: 'ad-field' }, ['Package', pkg]),
       h('div', { class: 'ad-field' }, [h('span', { text: 'Program' }), progs]),
       h('div', { class: 'ad-field wide' }, [h('span', { text: 'Inclusions' }), incl]),
       h('div', { class: 'ad-field' }, [h('span', { text: 'Group 1 hour sessions' }), h('div', { class: 'ad-ct-inline' }, [gN, gP])]),
-      h('div', { class: 'ad-field' }, [h('span', { text: 'Individual 1 hour sessions' }), h('div', { class: 'ad-ct-inline' }, [oN, oP])]),
-      h('div', { class: 'ad-field' }, [h('span', { text: 'How long (weeks)' }), weeks, h('label', { class: 'cb-check' }, [ongoing, 'Ongoing (month to month, no set length)'])]),
+      h('div', { class: 'ad-field' }, [h('span', { text: 'Individual 1:1 hours' }), h('div', { class: 'ad-ct-inline' }, [oN, oP]), flexNote]),
+      h('div', { class: 'ad-field' }, [h('span', { text: t.months ? 'How long (weeks) · ' + t.months + ' months' : 'How long (weeks)' }), weeks, h('label', { class: 'cb-check' }, [ongoing, 'Ongoing (month to month, no set length)'])]),
       h('label', { class: 'ad-field' }, [h('span', null, ['Start date ', h('span', { class: 'ad-muted', text: '(no fixed end date, in case they extend)' })]), start]),
       h('div', { class: 'ad-field wide' }, [h('span', { text: 'Payment plan' }), planBox, bespokeBox]),
       h('label', { class: 'ad-field' }, ['Investment (AUD, total)', amount])
@@ -2065,7 +2773,7 @@
   function weekLabel(w) { return w.week === 0 ? w.title : 'Week ' + (w.week + 1) + ' · ' + w.title; }
   function weeksOpenFor(c) {
     var u = (S.settings.unlocks || {})[c.id]; if (u === 'all') return 99;
-    if (c.tier === 'private') return typeof u === 'number' ? u : 1;
+    if (c.tier === 'private') return 99; // 1:1: weeks open by themselves as they finish each week's videos
     var st = c.program_start ? new Date(c.program_start + 'T00:00:00') : c.created_at ? new Date(c.created_at) : new Date();
     var w = Math.min(1 + Math.floor((Date.now() - st.getTime()) / (7 * 86400000)), spCap());
     return Math.max(1, typeof u === 'number' ? Math.max(u, w) : w);
@@ -2182,7 +2890,25 @@
       });
     }).catch(function () { done('Couldn’t reach Vimeo just now. Try again in a minute.'); });
   }
+  function appUrl() { return isPlay() ? 'app.html?door=private&peek=1&unlock=1' : '/?asclient=1'; }
+  // Course tab: the course exactly as it looks in the app, with the builder one tap away
   function courseView() {
+    S.cmode = S.cmode || 'see';
+    var sw = h('div', { class: 'ad-chips cv-sw' }, [['see', '👀 As clients see it'], ['edit', '✏️ Edit the course']].map(function (x) { return h('button', { class: 'ad-fchip' + (S.cmode === x[0] ? ' on' : ''), type: 'button', text: x[1], onclick: function () { S.cmode = x[0]; page(); } }); }));
+    if (S.cmode === 'edit') { var ed = courseEditor(); ed.insertBefore(sw, ed.firstChild); return ed; }
+    var fr = h('iframe', { class: 'cv-frame', title: 'The course, as it looks in the app' });
+    if (isPlay()) fetch('app.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+      var base = new URL('app.html', document.baseURI).href.replace(/[^\/]*$/, '');
+      var inj = '<base href="' + base + '"><script>window.BT_DEMO=' + JSON.stringify({ door: 'private', file: 'app.html', peek: true, viewAs: '', tour: false, fresh: false, skip: '', unlock: true }) + ';try{location.hash="#Course"}catch(e){}<\/script>';
+      fr.srcdoc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + inj; }) : inj + html;
+    }); else fr.src = appUrl() + '#Course';
+    var wide = S.cwide !== false;
+    return h('section', { class: 'ad-sec cv' }, [sw,
+      h('div', { class: 'ad-ct-top' }, [h('p', { class: 'ad-muted small', text: 'This is the real app, logged in as you, with everything unlocked. Tap around exactly like a client would. To change a lesson, video or activity, tap “Edit the course”.' }),
+        h('div', { class: 'ad-chips' }, [['wide', '💻 Computer'], ['phone', '📱 Phone']].map(function (x) { return h('button', { class: 'ad-fchip' + ((x[0] === 'wide') === wide ? ' on' : ''), type: 'button', text: x[1], onclick: function () { S.cwide = x[0] === 'wide'; page(); } }); }))]),
+      h('div', { class: 'cv-wrap' + (wide ? '' : ' phone') }, [fr])]);
+  }
+  function courseEditor() {
     if (!S.course) S.course = JSON.parse(JSON.stringify(courseData()));
     var C = S.course, RES = window.BT_RESOURCES || [];
     var DM = ((window.BT_COURSE_DEFAULT || {}).mini || {}).setup;
@@ -2276,7 +3002,7 @@
     // the "Set yourself up for success" mini course: one video per lesson (0 Intro, 1–8 steps)
     var miniCard = !(C.mini && C.mini.setup) ? null : h('section', { class: 'cb-w' }, [
       h('div', { class: 'cb-wh' }, [h('span', { class: 'cb-wn', text: 'Mini' }), h('b', { text: C.mini.setup.title || 'Set yourself up for success' }),
-        h('span', { class: 'ad-muted cb-drip', text: 'Opens from the “Set yourself up for success” card in the Introduction. Name the Vimeo videos “0. Setting up for success – Intro”, “1. Setting up for success – …” and Sync links them by the number.' })]),
+        h('span', { class: 'ad-muted cb-drip', text: 'Opens from the “Set yourself up for success” card in Week 1. Name the Vimeo videos “0. Setting up for success – Intro”, “1. Setting up for success – …” and Sync links them by the number.' })]),
       h('div', { class: 'cb-ls' }, C.mini.setup.lessons.map(function (l) {
         var vNote = h('span', { class: 'ad-muted', text: vimeoNote(l.vimeo) });
         var vim = input(l, 'vimeo', { placeholder: 'https://vimeo.com/123456789/abcdef', type: 'url' }); vim.addEventListener('input', function () { vNote.textContent = vimeoNote(vim.value); });
