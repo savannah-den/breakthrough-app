@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Breakthrough with Sav · Colour Me Neurospicy</title>
+<meta name="description" content="Breakthrough: stop surviving your brain and start living your life. The program for AuDHD brains that are done with overthinking, overwhelm and starting again.">
+<meta name="theme-color" content="#4E0C08">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Poppins:wght@400;500;600;700&family=Patrick+Hand+SC&display=swap">
+<!-- Breakthrough landing page (Dec 2026): the shorter, one-path version from the landing page audit.
+     The previous long version lives at /breakthrough-classic. DOORS_OPEN (bottom script) switches the buttons between early access and joining. -->
+<style>
+:root{--maroon:#4E0C08;--red:#D3302B;--red2:#A8231F;--pink:#F4C2F7;--pink2:#FBE6FC;--lime:#F1F9A6;--mint:#BFE3D0;--ink:#1F1412;--soft:#463A38;--mute:#6A5A57;--line:#EDE3DF;--bg:#FCF5F2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.narrow{max-width:720px;margin:0 auto}
+.hand{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em}
+.kick{display:block;font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:20px;color:var(--red2);margin-bottom:8px}
+.sec{padding:72px 0}
+.sec h2{font-size:clamp(32px,5.2vw,48px);font-weight:800;color:var(--maroon)}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--soft);margin:14px 0 0}
+.center{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:15px 30px;border-radius:999px;background:var(--red);color:#fff;font:600 17px Poppins,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background .15s;text-align:center}
+.btn:hover{background:var(--red2);transform:translateY(-1px)}
+.btn.lime{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
+.btn.lime:hover{background:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn.block{width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+.bar{background:var(--lime);color:var(--ink);text-align:center;font-weight:600;font-size:15px;padding:10px 16px;border-bottom:2px solid var(--ink)}
+.bar a{font-weight:700}
+
+.hero{background:var(--maroon);color:#FFF4EE;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;left:-180px;bottom:-220px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(244,194,247,.4),transparent 65%)}
+.hero .wrap{position:relative;z-index:1;display:grid;gap:32px;align-items:center;padding-top:48px;padding-bottom:64px}
+@media(min-width:880px){.hero .wrap{grid-template-columns:1.1fr .9fr}}
+.hero h1{font-size:clamp(36px,4.6vw,56px);line-height:1.08;font-weight:800;color:var(--lime)}
+.hero p{font-size:clamp(18px,2.3vw,21px);margin:18px 0 0;max-width:560px}
+.hero .ph{border-radius:28px;overflow:hidden;border:3px solid var(--lime)}
+.hero .ph-m{display:block;margin:20px 0 4px;max-width:620px}
+.hero .wrap>.ph{display:none}
+@media(min-width:880px){.hero .wrap{grid-template-columns:minmax(0,760px)!important;justify-content:center}}
+.hero p.led mark{background:linear-gradient(transparent 72%,rgba(232,51,138,.55) 72%);color:#F1F9A6;font-weight:600;padding:0 2px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chips span{font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;background:rgba(255,244,238,.12);border:1px solid rgba(255,244,238,.35)}
+
+.feels{display:grid;gap:12px;margin-top:28px}
+@media(min-width:720px){.feels{grid-template-columns:1fr 1fr}}
+.feel{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;font-size:17px;font-style:italic}
+.feel::before{content:'“';font-family:'Playfair Display',Georgia,serif;font-size:34px;line-height:0;color:var(--red);vertical-align:-12px;margin-right:4px;font-style:normal}
+.feel-wide{max-width:940px}
+.wb{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.wb-row{display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;gap:4px}
+.wb-want,.wb-but{display:flex;gap:10px;align-items:baseline;border-radius:16px;padding:14px 18px;height:100%;box-sizing:border-box}
+.wb-want{background:#fff;border:1.5px solid #EDE3DF}
+.wb-but{background:#FBE6FC;border:1.5px solid #FBE6FC}
+.wb p{margin:0;font-size:16px;line-height:1.5;color:#1F1412}
+.wb mark{background:linear-gradient(transparent 62%,#F1F9A6 62%);color:inherit;font-weight:600;padding:0 1px}
+.wb-but mark{background:linear-gradient(transparent 62%,#F4C2F7 62%)}
+.wb-ic{flex:none;font:700 15px/1 Poppins,sans-serif}
+.wb-ic.ok{color:#3E9B4F}.wb-ic.no{color:#D3302B}
+.wb-arr{width:40px;height:20px;justify-self:center;opacity:.8}
+@media(max-width:700px){.wb{gap:22px}.wb-row{grid-template-columns:1fr;gap:0}.wb-arr{transform:rotate(90deg);width:30px;height:18px;margin:2px auto}.wb-want,.wb-but{padding:13px 16px}}
+.loop2{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin-top:28px}
+.lp{background:#fff;border:1.5px solid #EDE3DF;border-radius:20px;padding:18px 16px;height:100%;box-sizing:border-box}
+.lp-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);font-weight:700;font-size:14px;margin-bottom:8px}
+.lp b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--maroon)}
+.lp-e{display:block;margin-top:4px;font-size:15px;color:var(--soft);font-style:italic}
+.lp-arr{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
+.lp-arr svg{width:56px;height:22px}
+.lp-arr i{font-family:'Patrick Hand SC',cursive;font-style:normal;font-size:15px;color:#A8231F;text-align:center;line-height:1.1}
+@media(max-width:820px){.loop2{grid-template-columns:1fr;gap:4px}.lp-arr{width:auto;flex-direction:row;justify-content:center;gap:8px;margin:2px 0}.lp-arr svg{transform:rotate(90deg);width:40px;height:20px}}
+.lp-see{display:block;margin-top:10px;font-family:'Patrick Hand SC',cursive;font-size:22px;color:#A8231F;letter-spacing:.04em}
+.loop-say{max-width:720px;margin:22px auto 0;text-align:center;font-size:clamp(17px,2vw,20px);line-height:1.55}
+.loop-say b{display:block;margin-top:8px;font-family:'Playfair Display',Georgia,serif;font-size:1.2em;color:var(--maroon)}
+.turn span{display:block;margin-top:8px;font-weight:500;font-size:.85em;line-height:1.5}
+.wants{display:grid;gap:12px;margin-top:28px}
+@media(min-width:760px){.wants{grid-template-columns:1fr 1fr}}
+.want{background:#fff;border:1.5px solid var(--line);border-left:5px solid var(--red);border-radius:18px;padding:18px 20px}
+.want b{display:block;font-weight:600;font-size:16.5px;color:var(--ink)}
+.want span{display:block;margin-top:6px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:18px;color:var(--red2)}
+.turn{margin-top:26px;padding:22px 24px;border-radius:22px;background:var(--lime);border:2px solid var(--ink);font-size:19px;font-weight:600}
+
+.loop{display:grid;gap:12px;margin-top:28px;counter-reset:l}
+@media(min-width:820px){.loop{grid-template-columns:repeat(4,1fr)}}
+.loop div{background:#fff;border:1.5px solid var(--ink);border-radius:20px;padding:18px}
+.loop b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--maroon)}
+.loop span{font-size:15px;color:var(--soft)}
+.loop div::before{counter-increment:l;content:counter(l);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);border:1.5px solid var(--ink);font-weight:700;font-size:14px;margin-bottom:8px}
+.snip{margin-top:20px;font-size:19px}
+.snip b{color:var(--red2)}
+
+.stories{display:grid;gap:18px;margin-top:30px}
+@media(min-width:820px){.stories{grid-template-columns:1fr 1fr}}
+.story{background:#fff;border:1.5px solid var(--ink);border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.who{display:flex;gap:14px;align-items:center}
+.who img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)}
+.who b{display:block;font-size:18px}
+.who span{font-size:14px;color:var(--mute)}
+.ba{display:grid;gap:8px}
+.ba p{margin:0;font-size:15.5px;padding:10px 14px;border-radius:14px}
+.ba .b{background:#F3ECE9}
+.ba .a{background:var(--mint)}
+.ba strong{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.story q{font-style:italic;color:var(--soft);font-size:15.5px}
+.story .tag{align-self:flex-start;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--pink2)}
+
+.outs{display:grid;gap:14px;margin-top:30px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.out{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:22px}
+.out .ic{font-size:28px}
+.out h3{font-size:23px;color:var(--maroon);margin:6px 0}
+.out p{margin:0;color:var(--soft);font-size:15.5px}
+.out q{display:block;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line);font-style:italic;font-size:14.5px}
+.out q b{font-style:normal}
+.out q::before,.out q::after{content:none}
+
+.how{display:grid;gap:28px;align-items:center;margin-top:30px}
+@media(min-width:880px){.how{grid-template-columns:1fr 1fr}}
+.how ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.how li{display:flex;gap:14px;align-items:flex-start;font-size:17px}
+.how li i{flex:none;font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--lime);border:1.5px solid var(--ink)}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shots img{border-radius:16px;border:1.5px solid var(--ink);aspect-ratio:9/16;object-fit:cover;object-position:top}
+.quote{margin-top:20px;padding:18px 20px;border-radius:20px;background:var(--pink2);font-style:italic}
+
+.sav{background:var(--maroon);color:#FFF4EE}
+.sav h2{color:var(--lime)!important}
+.sav .wrap{display:grid;gap:32px;align-items:center}
+@media(min-width:880px){.sav .wrap{grid-template-columns:.8fr 1.2fr}}
+.sav img{border-radius:26px;border:3px solid var(--pink)}
+.sav p{margin:14px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:22px}
+.stats b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:34px;color:var(--lime)}
+.stats span{font-size:14px}
+
+.ways{display:grid;gap:18px;margin-top:32px;align-items:stretch}
+@media(min-width:900px){.ways{grid-template-columns:repeat(3,1fr)}}
+.way{background:#fff;border:1.5px solid var(--ink);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:12px;position:relative}
+.way.pop{border-width:3px;box-shadow:8px 8px 0 var(--pink)}
+.way .flag{position:absolute;top:-14px;left:24px;background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+.way h3{font-size:28px;color:var(--maroon)}
+.way .for{font-size:15px;color:var(--soft);margin:0}
+.way .price{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:800;line-height:1}
+.way .price small{font:500 14px Poppins,system-ui,sans-serif;color:var(--mute);margin-left:6px}
+.way .plan{font-size:14px;color:var(--mute);margin:-6px 0 0}
+.way ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15.5px}
+.way li{display:flex;gap:8px}
+.way li::before{content:'✓';font-weight:700;color:#3E9B4F}
+.way .btn{margin-top:auto}
+.way .how2{font-size:13px;color:var(--mute);text-align:center;margin:0}
+
+.guar{margin-top:30px;display:flex;gap:18px;align-items:center;padding:24px;border-radius:24px;background:var(--mint);border:2px solid var(--ink)}
+.guar .seal{flex:none;width:72px;height:72px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:30px}
+.guar p{margin:4px 0 0;font-size:15.5px}
+
+.fit{display:grid;gap:18px;margin-top:28px}
+@media(min-width:820px){.fit{grid-template-columns:1.3fr 1fr}}
+.fit div{background:#fff;border-radius:24px;padding:24px;border:1.5px solid var(--line)}
+.fit h3{font-size:24px;margin-bottom:12px}
+.fit ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+
+.faq{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.faq details{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:4px 20px}
+.faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:'+';font-size:22px;line-height:1}
+.faq details[open] summary::after{content:'–'}
+.faq p{margin:0 0 16px;color:var(--soft)}
+
+.final{background:var(--maroon);color:#FFF4EE;text-align:center}
+.final h2{color:var(--lime)!important}
+.form{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.form input{min-height:56px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);font:500 16px Poppins,system-ui,sans-serif;min-width:0;flex:1 1 200px;max-width:280px}
+.form .ok{flex-basis:100%;margin:6px 0 0;font-weight:600;color:var(--lime)}
+footer{background:#2A0604;color:#FFF4EE;font-size:14px;padding:26px 0;text-align:center}
+footer a{font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">Doors open 1 February · secure your seat now · <a href="/apply.html">apply now</a></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kick" style="color:var(--pink)">Breakthrough with Sav</span>
+      <h1 class="prog">The 8-week neurodivergent breakthrough program</h1>
+      <div class="ph ph-m"><img src="/img/landing/breakthrough-hero-2.jpg" alt="Sav breaking through tape that says overwhelm, self doubt, people pleasing and burnout"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rrRough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>
+      <ul class="rrr3" aria-label="What you’ll do">
+        <li><svg class="rr-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 26c4-9 7-9 10 0s6 9 9 0 6-9 9 0 6 6 10 1" stroke="#F4C2F7" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 36c6-2 12-2 16 0s10 2 16 0" stroke="#F4C2F7" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg><b>Regulate</b><span>your nervous system</span></li>
+        <li><svg class="rr-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 9c-6-1-11 3-11 8-4 1-6 5-4 9-2 4 1 9 6 9 1 4 6 5 9 3V9z" stroke="#F1F9A6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 9c6-1 11 3 11 8 4 1 6 5 4 9 2 4-1 9-6 9-1 4-6 5-9 3V9z" stroke="#F1F9A6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 20c2 1 3 3 2 5M31 22c-2 1-3 4-1 6" stroke="#F1F9A6" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M40 6l1.2 2.8 2.8 1.2-2.8 1.2L40 14l-1.2-2.8L36 10l2.8-1.2z" fill="#F1F9A6"/></svg><b>Rewire</b><span>your AuDHD brain</span></li>
+        <li><svg class="rr-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36h36" stroke="#FFB27A" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 36c0-7 5-12 11-12s11 5 11 12" stroke="#FFB27A" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 17v-7M24 10l-4 4M24 10l4 4M10 22l-4-3M38 22l4-3" stroke="#FFB27A" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Rise</b><span>as an empowered neurospicy woman</span></li>
+      </ul>
+      <p class="led">Learn from Sav, a <mark>spicy as f*ck autistic and ADHD</mark> neuro-linguistic programming coach who’s <mark>been exactly where you have been</mark>.</p>
+      <div class="cta"><a class="btn lime" href="/apply.html">Apply now →</a><a class="btn ghost" href="#ways">See the ways in</a></div>
+      <p style="font-size:15px;margin-top:12px;opacity:.85">Doors open 1 February. Apply now to secure your seat: applicants get first access and first pick of the 15 group spots.</p>
+      <div class="chips"><span>13,636 people helped</span><span>95 countries</span><span>Built by an AuDHD coach</span></div>
+    </div>
+    <div class="ph"><img src="/img/landing/breakthrough-hero-2.jpg" alt="Sav breaking through tape that says overwhelm, self doubt, people pleasing and burnout"></div>
+  </div>
+</header>
+
+<main>
+  <section class="sec" aria-labelledby="h-feel">
+    <div class="wrap narrow feel-wide">
+      <span class="kick">Sound familiar?</span>
+      <h2 id="h-feel">You’re not lazy.<br>You’re not broken.<br>You’re stuck in a loop.</h2>
+      <div class="wb">
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You want to have the <mark>energy</mark> to do more in life.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But <mark>burnout</mark> always seems to be just around the corner.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You want to <mark>start a business</mark> or change careers.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But <mark>fear</mark> has you stuck where you feel safe.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You want a <mark>closer, more loving relationship</mark> with your family.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But everything they do <mark>overwhelms and frustrates</mark> you.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You just want people to <mark>make sense of you</mark> and your brain.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But you have <mark>no idea how to explain it</mark> to them.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You keep tying your <mark>self-worth</mark> to achieving everything, even when you know you <mark>need to rest</mark>.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But every time you rest, you <mark>feel guilty</mark>.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You <mark>start a lot of things</mark> and finish none of them.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But you <mark>can’t figure out how to change</mark> that.</p></div></div>
+        <div class="wb-row"><div class="wb-want"><span class="wb-ic ok" aria-hidden="true">✓</span><p>You want to be more <mark>confident</mark> and start <mark>unmasking</mark>.</p></div><svg class="wb-arr" viewBox="0 0 64 32" aria-hidden="true"><path d="M4 18c10-6 22 4 32-2s14-4 22-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M50 8l9 7-10 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="wb-but"><span class="wb-ic no" aria-hidden="true">✕</span><p>But you care so deeply what people think that you fear taking the mask off will <mark>make them leave</mark>.</p></div></div>
+      </div>
+      <p class="turn">Your ADHD or autistic brain was never the problem. Your thoughts were.<span>Change your thoughts, rewire your brain and regulate your nervous system, and the thing that used to feel like a disability will start looking a whole lot more empowering.</span></p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-labelledby="h-loop">
+    <div class="wrap">
+      <span class="kick">The real reason you’re stuck</span>
+      <h2 id="h-loop">Breaking the loop requires changing your thoughts.</h2>
+      <div class="loop2">
+        <div class="lp"><span class="lp-n">1</span><b>Your thoughts</b><span class="lp-e">“I’m not good enough.”</span></div>
+        <div class="lp-arr" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M4 13c12-7 26 5 40-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M38 5l9 7-9 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i>create your</i></div>
+        <div class="lp"><span class="lp-n">2</span><b>Feelings</b><span class="lp-e">Anxious, small, frozen.</span></div>
+        <div class="lp-arr" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M4 13c12-7 26 5 40-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M38 5l9 7-9 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i>which create your</i></div>
+        <div class="lp"><span class="lp-n">3</span><b>Actions</b><span class="lp-e">You hide, people-please or put it off.</span></div>
+        <div class="lp-arr" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M4 13c12-7 26 5 40-1" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round"/><path d="M38 5l9 7-9 6" fill="none" stroke="#E8338A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><i>which build your</i></div>
+        <div class="lp"><span class="lp-n">4</span><b>Reality</b><span class="lp-e">Nothing changes, which “proves” the thought right.</span></div>
+      </div>
+      <p class="loop-say"><b>So imagine what could be true for you if you changed your thoughts?</b><span class="lp-see">See for yourself ↓</span></p>
+      <p class="snip">Breakthrough is where we <b>snip the loop</b>. First we calm your nervous system so your brain can think differently. Then we rewire the thought. Then you rise into a new reality. <strong>Regulate. Rewire. Rise.</strong></p>
+    </div>
+  </section>
+
+  <section class="sec" id="stories" style="background:#fff" aria-labelledby="h-stories">
+    <div class="wrap">
+      <span class="kick">Find yourself in their story</span>
+      <h2 id="h-stories">They were exactly where you are</h2>
+      <div class="stories">
+        <article class="story">
+          <div class="who"><img src="/img/landing/av-tahlia.jpg" alt=""><div><b>Tahlia · Australia</b><span>Burnt out, again and again</span></div></div>
+          <div class="ba"><p class="b"><strong>Before</strong>Stuck in a burnout cycle: take on too much, crash, quit, start again. Six years of panic attacks.</p><p class="a"><strong>After</strong>Resigned, started her own business, and taught a Pilates class of 19.</p></div>
+          <q>This year I didn’t have a big PTSD flare up. This year was just another day.</q>
+          <span class="tag">If you’re burnt out</span>
+        </article>
+        <article class="story">
+          <div class="who"><img src="/img/landing/av-martina.jpg" alt=""><div><b>Martina · Netherlands</b><span>Anxious and frozen</span></div></div>
+          <div class="ba"><p class="b"><strong>Before</strong>Stuck, procrastinating, running around “like a headless chicken” in survival mode.</p><p class="a"><strong>After</strong>Calm and clear-minded. Passed her exams and started her own coaching business.</p></div>
+          <q>One of my greatest wins is that I feel so much calmer. I’m not getting flustered or overwhelmed as easily.</q>
+          <span class="tag">If anxiety runs the show</span>
+        </article>
+        <article class="story">
+          <div class="who"><img src="/img/landing/av-anna.jpg" alt=""><div><b>Anna · Sweden</b><span>A mum running on empty</span></div></div>
+          <div class="ba"><p class="b"><strong>Before</strong>Pouring everything into everyone else. White as a ghost, running on empty.</p><p class="a"><strong>After</strong>Vibrant again: weekly Pilates, pottery, and her confidence back.</p></div>
+          <q>Thank you Sav for seeing what I couldn’t yet see in myself. You helped me rediscover myself.</q>
+          <span class="tag">If you’ve lost yourself</span>
+        </article>
+        <article class="story">
+          <div class="who"><img src="/img/landing/av-emma.jpg" alt=""><div><b>Emma · UK → Australia</b><span>Handcuffed to a desk</span></div></div>
+          <div class="ba"><p class="b"><strong>Before</strong>Waking up anxious, panicking when the to-do list didn’t get done.</p><p class="a"><strong>After</strong>Quit her job and went back to uni to do what she loves.</p></div>
+          <q>For the first time in a long time I feel genuinely excited about my future.</q>
+          <span class="tag">If you feel trapped</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-outs">
+    <div class="wrap">
+      <span class="kick">In 8 weeks</span>
+      <h2 id="h-outs">What changes for you</h2>
+      <div class="outs">
+        <div class="out"><span class="ic" aria-hidden="true">🌿</span><h3>A calm nervous system</h3><p>Bounce back from stress faster, so the big days stop wiping you out.</p><q>“I passed my exam! I actually did breathing exercises during it so I didn’t panic and freeze.” <b>Martina</b></q></div>
+        <div class="out"><span class="ic" aria-hidden="true">💗</span><h3>Rejection that doesn’t ruin your week</h3><p>Stop one tiny moment from turning into days of spiralling.</p><q>“My communication of my boundaries with my mum has become so much better.” <b>Zoe</b></q></div>
+        <div class="out"><span class="ic" aria-hidden="true">🗑️</span><h3>Less overthinking</h3><p>Thoughts that actually serve you, and the life you want to build.</p><q>“The thought ladder puts a stop to black and white thinking. It opens a world of possibilities.” <b>Zoe</b></q></div>
+        <div class="out"><span class="ic" aria-hidden="true">🌊</span><h3>Feelings you can feel</h3><p>Name it, feel it safely and let it move, instead of bottling it up or exploding.</p><q>“I’m breaking my patterns of disassociating and bottling it up.” <b>Anna</b></q></div>
+        <div class="out"><span class="ic" aria-hidden="true">🔓</span><h3>No more self-sabotage</h3><p>Find the beliefs that kept you small, and collect proof of who you really are.</p><q>“I filmed myself playing the piano. Really scary, since I’ve feared being seen doing anything imperfect.” <b>Martina</b></q></div>
+        <div class="out"><span class="ic" aria-hidden="true">🚀</span><h3>Action without waiting to feel ready</h3><p>Real steps toward your goals, in tiny doable reps.</p><q>“I did all this without procrastinating. Usually this would’ve overwhelmed me.” <b>Emma</b></q></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="background:#fff" aria-labelledby="h-how">
+    <div class="wrap">
+      <span class="kick">“I’ve never finished a course.”</span>
+      <h2 id="h-how">Me neither. So I built one for brains like ours.</h2>
+      <div class="how">
+        <div>
+          <ul>
+            <li><i aria-hidden="true">⏱</i><span><b>5 to 20 minute lessons.</b> No three-hour webinars.</span></li>
+            <li><i aria-hidden="true">📱</i><span><b>Everything in one app.</b> Lessons, tools and your Becoming Book, on your phone.</span></li>
+            <li><i aria-hidden="true">🌱</i><span><b>One week at a time.</b> Never behind, never drowning in 47 tabs.</span></li>
+            <li><i aria-hidden="true">🔔</i><span><b>Gentle nudges.</b> Kind reminders, no guilt spiral.</span></li>
+            <li><i aria-hidden="true">💬</i><span><b>You’re not alone.</b> A community of people who just get it.</span></li>
+          </ul>
+          <p class="quote">“I mentioned my fear that this course would be like every other course: dopamine hit then crickets. It has been anything but that!” <b style="font-style:normal">Lelia</b></p>
+        </div>
+        <div class="shots">
+          <img src="/img/landing/s-vagal2.jpg" alt="The Vagal Tone Workout in the app">
+          <img src="/img/landing/s-proof2.jpg" alt="The proof portfolio in the app">
+          <img src="/img/landing/s-breathe2.jpg" alt="The Breathe tool in the app">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sav" aria-labelledby="h-sav">
+    <div class="wrap">
+      <img src="/img/sav/jump.jpg" alt="Sav jumping in the air in a red blazer">
+      <div>
+        <span class="kick" style="color:var(--pink)">Hey, I’m Sav</span>
+        <h2 id="h-sav">I’ve sat exactly where you’re sitting</h2>
+        <p>Always too much, or not enough. So masked I’d lost who I was. Then came anxiety, ADHD and autism: three A’s I didn’t ask for, and a pit of overwhelm I couldn’t see out of.</p>
+        <p>I spent five years and everything I had learning neuroscience, NLP, somatics and nervous system work to climb out. Now I’m an autistic and ADHD NLP coach, and I’m just a few rungs higher on the ladder, reaching down to give you a hand.</p>
+        <div class="stats"><div><b>13,636</b><span>people helped</span></div><div><b>95</b><span>countries</span></div><div><b>174k</b><span>on Instagram</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="ways" aria-labelledby="h-ways">
+    <div class="wrap">
+      <div class="center"><span class="kick">Pick your way in</span><h2 id="h-ways">Three ways to do Breakthrough</h2><p class="lead">Same program, same tools. The difference is how close you want me.</p></div>
+      <div class="ways">
+        <article class="way">
+          <h3>Self-paced</h3>
+          <p class="for">For you if you want to start today and go at your own pace.</p>
+          <div class="price">$997<small>AUD</small></div>
+          <p class="plan">or 4 payments of $269</p>
+          <ul><li>Every lesson and tool in the app, for life</li><li>The community board</li><li>Start the same day</li></ul>
+          <a class="btn block" href="/apply.html?want=community" data-want="community">Apply for early access →</a>
+          <p class="how2">No call needed · opens 1 February</p>
+        </article>
+        <article class="way pop">
+          <span class="flag">Most loved · 15 spots</span>
+          <h3>The group</h3>
+          <p class="for">For you if you want me in your corner, and real change fast.</p>
+          <div class="price">$3,700<small>AUD</small></div>
+          <p class="plan">or 4 payments of $975</p>
+          <ul><li>Everything in self-paced</li><li>8 weeks of live weekly calls with me</li><li>My voice notes and WhatsApp support</li><li>A small group who become friends for life</li></ul>
+          <a class="btn block" href="/apply.html?want=group">Apply for the group →</a>
+          <p class="how2">Apply, then a quick call with me</p>
+        </article>
+        <article class="way">
+          <h3>1:1 with Sav</h3>
+          <p class="for">For you if you want to go all in, with a program built around you.</p>
+          <div class="price">from $4,997<small>AUD</small></div>
+          <p class="plan">payment plans on the call</p>
+          <ul><li>Everything in the group</li><li>A private hour with me, every week</li><li>Your direct line to me</li></ul>
+          <a class="btn lime block" href="/apply.html?want=1:1">Apply for 1:1 →</a>
+          <p class="how2">Apply, then a call with me</p>
+        </article>
+      </div>
+      <div class="guar">
+        <span class="seal" aria-hidden="true">🤝</span>
+        <div><b style="font-size:19px">The “do the work” guarantee</b><p>Go all in. Do all the work, watch all the lessons, show up to all the calls and follow the app to the letter for 14 days. If you feel you haven’t seen any benefit, I’ll refund you in full.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-labelledby="h-fit">
+    <div class="wrap">
+      <h2 id="h-fit" class="center">Is this for you?</h2>
+      <div class="fit">
+        <div><h3>It is if…</h3><ul><li>You feel everything deeply, and rejection hits like a truck</li><li>You keep repeating patterns you know aren’t serving you</li><li>You’re tired of coping and ready to actually change</li><li>You can give it around 20 minutes on most days</li><li>You’re ready to work with your brain, not against it</li></ul></div>
+        <div><h3>It isn’t if…</h3><ul><li>You want a magic pill without doing the reps</li><li>You want someone to “fix” you (you’re not broken)</li><li>You’re in crisis right now (please reach out to your GP or a crisis line first)</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" aria-labelledby="h-faq">
+    <div class="wrap narrow">
+      <h2 id="h-faq" class="center">Questions</h2>
+      <div class="faq">
+        <details><summary>How much time does it take?</summary><p>Around 20 minutes on most days: a short lesson and a few minutes of daily reps. Some days it’s two minutes, and that still counts.</p></details>
+        <details><summary>What if I fall behind?</summary><p><b>Self-paced:</b> there’s no behind. One week opens at a time and you go at your pace. You keep everything for life.</p><p><b>Group + 1:1:</b> you’re accountable to yourself and the group, and you have a heap of support along the way.</p></details>
+        <details><summary>Do I need a diagnosis?</summary><p>No. It doesn’t matter if you’re diagnosed, going through the process right now or self-identified, you’re welcome here.</p></details>
+        <details><summary>Is this therapy?</summary><p>No. It’s coaching and education built on NLP, neuroscience and nervous system work. Lots of people do it alongside therapy and see incredible benefits.</p></details>
+        <details><summary>Can I pay in instalments?</summary><p>Yes. Self-paced is 4 payments of $269 and the group is 4 payments of $975. 1:1 plans are set on your call.</p></details>
+        <details><summary>When are the group calls?</summary><p>Weekly on Zoom, at a time set with the group. Replays are in the app if you miss one.</p></details>
+        <details><summary>I’m not in Australia. Can I join?</summary><p>Yes. People have joined from the UK, the Netherlands, Sweden, the US and more. Prices are in Australian dollars.</p></details>
+        <details><summary>How long do I keep the app?</summary><p>For life, including updates and new tools.</p></details>
+        <details><summary>What’s the difference between self-paced and the group?</summary><p>Same lessons and tools. The group adds support, accountability and time with me: live weekly calls, voice notes and WhatsApp support, and a small group of people going through it with you, with me guiding you and adding so much more value as you go.</p></details>
+        <details><summary>I don’t feel ready.</summary><p>That’s okay, because ready isn’t a feeling. It’s a decision.</p></details>
+        <details><summary>What if it’s not for me?</summary><p>Go all in for 14 days: all the work, all the lessons, all the calls, following the app to the letter. If you feel you haven’t seen any benefit, I’ll refund you in full.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec final" id="early" aria-labelledby="h-final">
+    <div class="wrap narrow">
+      <span class="kick" style="color:var(--pink)" id="final-kick">Doors open 1 February</span>
+      <h2 id="h-final">You don’t need to feel ready. Ready isn’t a feeling, it’s a decision.</h2>
+      <p class="lead" style="color:#FFF4EE" id="final-lead">Apply now to secure your seat, and I’ll book a call with you in January. It takes about 5 minutes, and it doesn’t lock you in.</p>
+      <p style="margin-top:24px"><a class="btn lime" href="/apply.html">Apply now →</a></p>
+      <p style="margin-top:22px;font-size:15px">Not ready to apply? Pop your name down and I’ll remind you before doors open.</p>
+      <form class="form" id="early-form">
+        <label class="sr" for="fn" style="position:absolute;left:-9999px">First name</label><input id="fn" name="first_name" autocomplete="given-name" placeholder="First name" required>
+        <label for="em" style="position:absolute;left:-9999px">Email</label><input id="em" name="email" type="email" autocomplete="email" placeholder="Email" required>
+        <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <button class="btn ghost" type="submit" style="color:#FFF4EE">Keep me posted →</button>
+        <p class="ok" id="ok" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>Colour Me Neurospicy · Breakthrough with Sav · <a href="https://www.instagram.com/colour_me_neurospicy/">@colour_me_neurospicy</a></footer>
+
+<script>
+(function () {
+  // Flip to true on launch day: the bar and buttons switch from early access to joining.
+  var DOORS_OPEN = false, CHECKOUT = '#early';
+  var want = 'community';
+  if (DOORS_OPEN) {
+    document.getElementById('bar').innerHTML = 'Doors are open · only [X] group spots left · <a href="#ways">choose your way in</a>';
+    document.querySelectorAll('[data-want]').forEach(function (a) { a.href = CHECKOUT; });
+  }
+  document.querySelectorAll('[data-want]').forEach(function (a) { a.addEventListener('click', function () { want = a.getAttribute('data-want') || 'community'; }); });
+  var f = document.getElementById('early-form'), ok = document.getElementById('ok');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = { kind: 'waitlist', first_name: f.first_name.value.trim(), email: f.email.value.trim(), website: f.website.value, interests: [want], source: 'breakthrough page v2' };
+    var b = f.querySelector('button'); b.disabled = true; b.textContent = 'Saving…';
+    if (window.BT_V2_DEMO) { ok.hidden = false; ok.textContent = 'You’re on the list! (Playground: nothing was saved.)'; b.disabled = false; b.textContent = 'Keep me posted →'; return; }
+    fetch('https://app.colourmeneurospicy.com.au/.netlify/functions/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { ok.hidden = false; ok.textContent = r && r.ok ? 'You’re on the list! Check your inbox for your welcome email.' : (r && r.error) || 'Something went wrong. Please try again.'; b.disabled = false; b.textContent = 'Keep me posted →'; if (r && r.ok) f.reset(); })
+      .catch(function () { ok.hidden = false; ok.textContent = 'Couldn’t save that. Check your internet and try again.'; b.disabled = false; b.textContent = 'Keep me posted →'; });
+  });
+})();
+</script>
+</body>
+</html>
