@@ -9,6 +9,10 @@
     'rewind': { name: 'REWIND', keys: ['rewind-v1'], href: '/tools/rewind.html' },
     'coming-home': { name: 'Coming Home', keys: ['coming-home-v3'], href: '/tools/coming-home.html' },
     'emotional-blueprint': { name: 'Emotional Blueprint', keys: ['emotional-blueprint-v1', 'what-am-i-feeling-v1'], href: '/tools/emotional-blueprint.html' },
+    'for-what-purpose': { name: 'For What Purpose?', clearOnSave: true, keys: ['for-what-purpose-v1'], href: '/tools/for-what-purpose.html' },
+    'exit-overthinking': { name: 'The Exit Plan', clearOnSave: true, keys: ['exit-overthinking-v1'], href: '/tools/exit-overthinking.html' },
+    'thought-ladder': { name: 'The Thought Ladder', keys: ['thought-ladder-v1'], href: '/tools/thought-ladder.html' },
+    'reframe-generator': { name: 'The Reframe Generator', clearOnSave: true, keys: ['reframe-generator-v1'], href: '/tools/reframe-generator.html' },
     'breaking-out': { name: 'Breaking Out of Your Box', keys: ['program-decoder-v1'], href: 'BreakingOut.dc.html' },
     'money-magic': { name: 'Money Magic', keys: [], href: '#Lesson-mm1', auto: true }
   };
@@ -82,7 +86,30 @@
     var t = TOOLS[item.tool] || { name: 'Saved' };
     var body = h('div', { class: 'bs-view' }, [h('span', { class: 'bs-k2', text: t.name + ' · saved ' + fmt(item.at) })]);
     var keys = Object.keys(item.data || {});
+    if (item.unfinished) {
+      body.appendChild(h('div', { style: 'display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#FBE6FC' }, [
+        h('b', { text: 'You haven’t finished this one yet.' }),
+        h('span', { class: 'bs-muted', text: 'Pick up right where you left off, or void it if you don’t need it anymore.' }),
+        h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, [
+          h('a', { class: 'bt-btn lime', href: t.href, text: 'Finish it →' }),
+          h('button', { class: 'bt-btn ghost', type: 'button', text: 'Void it', onclick: function () { if (!this.dataset.sure) { this.dataset.sure = 1; this.textContent = 'Tap again to void it'; return; } voidRun(item.tool, item.run, true); var bg = document.querySelector('.bs-bg'); if (bg) bg.remove(); if (after) after(); alertMsg('Voided. It’s out of your book.'); } })])]));
+    }
+    if (item.plan) body.appendChild(h('blockquote', { class: 'bs-plan', style: 'margin:6px 0 4px;padding:16px 18px;border-radius:18px;background:#4E0C08;color:#FFF4EE;font-family:"Playfair Display",Georgia,serif;font-size:19px;line-height:1.45', text: item.plan }));
     var any = false, ans = item.img ? h('details', { class: 'bs-more' }, [h('summary', { text: 'See all my answers' })]) : body;
+    if (item.plan) { // the plan is the bit that matters; the full activity is one tap away
+      var fullBox = h('div', { class: 'bs-obj', hidden: true }, (item.full && item.full.length ? item.full : []).map(function (r) { return h('div', { class: 'bs-row' }, [h('span', { class: 'bs-k', text: r.label }), value(r.text, r.label)]); }));
+      if (!(item.full && item.full.length)) keys.forEach(function (k) { var r = value(item.data[k]); if (r) fullBox.appendChild(r); });
+      body.appendChild(h('button', { class: 'bt-btn ghost', type: 'button', style: 'align-self:flex-start', text: 'See the full activity', onclick: function () { fullBox.hidden = !fullBox.hidden; this.textContent = fullBox.hidden ? 'See the full activity' : 'Hide the full activity'; } }));
+      body.appendChild(fullBox);
+      sheet(item.title || t.name, body, function (close) {
+        var del = h('button', { class: 'bt-btn ghost', type: 'button', text: 'Delete', onclick: function () {
+          if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Tap again to delete'; return; }
+          var d = all(); d.items = d.items.filter(function (x) { return x.id !== item.id; }); write(d); close(); if (after) after();
+        } });
+        return [del, h('button', { class: 'bt-btn lime', type: 'button', text: 'Close', onclick: close })];
+      });
+      return;
+    }
     if (item.img) body.appendChild(h('img', { class: 'bs-shot', src: item.img, alt: (item.title || t.name) + ', as saved' }));
     keys.forEach(function (k) { var r = value(item.data[k]); if (r) { any = true; if (t.auto) ans.appendChild(h('h3', { class: 'bs-sec', text: k })); ans.appendChild(r); } });
     if (t.auto) body.insertBefore(h('p', { class: 'bs-muted', text: 'This one fills itself in as you go through Money Magic.' }), body.children[1] || null);
@@ -148,8 +175,18 @@
       return [h('button', { class: 'bt-btn lime', type: 'button', text: 'Save', onclick: function () {
         var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
         captureImage(function (img) {
-        var d = all(), it = { id: Date.now().toString(36), tool: slug, title: title.value.trim() || TOOLS[slug].name, at: Date.now(), data: data }; if (img) it.img = img; d.items.push(it); write(d);
+        var d = all(), run = null; try { run = (data[TOOLS[slug].keys[0]] || {}).run; } catch (e) {}
+        var it = run ? d.items.filter(function (x) { return x.tool === slug && x.run === run; })[0] : null;
+        if (it) { it.title = title.value.trim() || it.title; it.at = Date.now(); it.data = data; it.unfinished = false; if (img) it.img = img; }
+        else { it = { id: Date.now().toString(36), tool: slug, title: title.value.trim() || TOOLS[slug].name, at: Date.now(), data: data }; if (img) it.img = img; d.items.push(it); }
+        write(d);
         close(); if (after) after();
+        if (TOOLS[slug].clearOnSave) { // these ones start fresh once they're in the book, so the old plan doesn't get re-run
+          TOOLS[slug].keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+          alertMsg('In your Becoming Book ✓ Starting you a fresh one.');
+          setTimeout(function () { if (onFresh) onFresh(); else location.reload(); }, 1200);
+          return;
+        }
         var done = h('div', { class: 'bs-view' }, [h('p', { class: 'bs-big', text: 'In your book ✓' }), h('p', { class: 'bs-muted', text: 'It’s in your Becoming Book now. Want a blank one for next time?' })]);
         sheet('Saved', done, function (c2) {
           return [h('button', { class: 'bt-btn ghost', type: 'button', text: 'Keep this one open', onclick: c2 }),
@@ -162,6 +199,26 @@
       } })];
     });
   }
+
+  /* a plan the tool saves for them when they commit to it: one entry per run, kept up to date */
+  function autoSave(slug, o) {
+    if (!TOOLS[slug] || !o || !o.run) return;
+    var d = all(), it = d.items.filter(function (x) { return x.tool === slug && x.run && x.run === o.run; })[0];
+    if (!it) { it = { id: Date.now().toString(36), tool: slug, run: o.run }; d.items.push(it); }
+    it.at = Date.now(); it.title = o.title || TOOLS[slug].name; it.plan = o.plan || ''; it.full = o.full || []; it.data = snapshot(slug);
+    if (o.done) it.unfinished = false; else if (it.unfinished !== false) it.unfinished = true; // once finished, it stays finished
+    delete it.img; delete it.noImg;
+    write(d);
+  }
+  // "void it": an unfinished one they don't need. Deletes it from the book (and clears the tool if that's the one open there)
+  function voidRun(slug, run, force) {
+    var d = all(), it = d.items.filter(function (x) { return x.tool === slug && x.run === run; })[0];
+    if (!it || (!it.unfinished && !force)) return false;
+    d.items = d.items.filter(function (x) { return x !== it; }); write(d);
+    (TOOLS[slug].keys || []).forEach(function (k) { try { var v = parse(localStorage.getItem(k)); if (v && v.run === run) localStorage.removeItem(k); } catch (e) {} });
+    return true;
+  }
+  function unfinished() { return all().items.filter(function (x) { return x.unfinished && TOOLS[x.tool]; }); }
 
   /* the bar inside a tool */
   var bar = null;
@@ -198,7 +255,7 @@
     return wrap;
   }
 
-  window.BT_SAVES = { tools: TOOLS, mount: mount, unmount: unmount, list: list, profileSection: profileSection, open: openItem, save: function (slug, onFresh) { saveFlow(slug, onFresh); }, value: value };
+  window.BT_SAVES = { autoSave: autoSave, voidRun: voidRun, unfinished: unfinished, tools: TOOLS, mount: mount, unmount: unmount, list: list, profileSection: profileSection, open: openItem, save: function (slug, onFresh) { saveFlow(slug, onFresh); }, value: value };
   // buttons inside the tools ("Save to my Becoming Book") point at #bt-book-save
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href="#bt-book-save"]') : null;

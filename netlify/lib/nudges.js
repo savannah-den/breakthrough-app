@@ -9,6 +9,8 @@
 //      Tapping it opens Home at the reps card.
 //   4. Otherwise (reps not switched on yet, early Week 1): a gentle 1% nudge, unless they've already been in a lesson today.
 // Shared by the hourly sender and the coach dashboard preview, so what Sav sees is what clients get.
+// a block planned for a time that hasn't come yet isn't part of their log
+const real = (bl) => (bl || []).filter(b => !(b && b.plan && b.at && b.at > Date.now()));
 const COMEBACK_DAYS = [3, 7, 14, 21, 30];
 const REPS = [
   ['Today’s reps 💪', 'One tap each: DOSE, breathe, pause, move. That’s you rewiring, one rep at a time.'],
@@ -54,11 +56,11 @@ function pick(data, opts) {
   const eaAt = Number((prog.doneAt || {}).w2a2) || 0;
   if (eaAt) {
     const eDay = Math.round((Date.parse(padKey(now, tz)) - Date.parse(padKey(eaAt, tz))) / 864e5) + 1;
-    const ea = parse(data['bt-energy-v1']) || {}, eToday = (((ea.days || {})[padKey(now, tz)] || {}).blocks || []).length;
+    const ea = parse(data['bt-energy-v1']) || {}, eToday = real((((ea.days || {})[padKey(now, tz)] || {}).blocks || [])).length;
     if (eDay >= 1 && eDay <= 7 && eToday < 3) { const l = ENERGY[n % ENERGY.length]; return { kind: 'energy', title: l[0], body: l[1].replace('{d}', eDay), url: '/#Energy' }; }
   }
   // new patterns in their Energy Audit they haven't looked at yet: opens straight onto the Audit tab
-  { const ea = parse(data['bt-energy-v1']) || {}, logged = Object.keys(ea.days || {}).filter(k => ((ea.days[k] || {}).blocks || []).length >= 3).length;
+  { const ea = parse(data['bt-energy-v1']) || {}, logged = Object.keys(ea.days || {}).filter(k => real((ea.days[k] || {}).blocks || []).length >= 3).length;
     if (logged >= 3 && (Number(ea.patSeen) || 0) < logged) return { kind: 'energy-patterns', title: 'I found patterns in your energy 👀', body: 'Your Energy Audit has something to show you: what drains you, what fills you up, and where your nervous system spent the week.', url: '/?go=ea-audit#Energy' }; }
   // Coming Home: the few-times-a-month things on their plan ("you wanted to go to pilates this month"), every 3rd day until they've done it once this month
   { const ch = parse(data['coming-home-v3']) || {}, mon = (padKey(now, tz) || '').slice(0, 7).split('-'), mk = Number(mon[0]) + '-' + Number(mon[1]);

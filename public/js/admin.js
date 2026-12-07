@@ -31,7 +31,7 @@
     { key: 'coming-home-v3', name: 'Coming Home', note: 'Back into the body', color: '#FFD9A8' },
     { key: 'understanding-bridge-v1', name: 'Understanding Bridge', note: 'Meeting people where they are', color: '#F1F9A6' },
     { key: 'for-what-purpose-v1', name: 'For What Purpose?', note: 'Hidden needs (secondary gain) and new routes', color: '#FBE6FC' },
-    { key: 'exit-overthinking-v1', name: 'Exit the Overthinking', note: 'Brain dumps, state changes and flipped thinking', color: '#DCEFF7' },
+    { key: 'exit-overthinking-v1', name: 'The Exit Plan', note: 'Brain dumps, state changes and flipped thinking', color: '#DCEFF7' },
     { key: 'thought-ladder-v1', name: 'Thought Ladder', note: 'Limiting thought to believable rungs', color: '#F1F9A6' },
     { key: 'reframe-generator-v1', name: 'Reframe Generator', note: 'Stuck beliefs and new meanings', color: '#FFD9A8' }
   ];
@@ -42,7 +42,7 @@
     { view: 'Dashboard.dc.html', label: 'Companion home', fields: [['videoUrl', 'Start-here video link'], ['holVideoUrl', 'Second video link'], ['courseLink', 'Course link'], ['discountCode', 'Discount code'], ['contactEmail', 'Contact email']] },
     { view: 'OneOnOne.dc.html', label: '1:1 home', fields: [['courseLink', 'Course link'], ['whatsappNumber', 'WhatsApp number']] },
     { view: 'ECT.dc.html', label: 'ECT page', fields: [['ectVideoUrl', 'ECT video link'], ['enquiryEmail', 'Enquiry email']] },
-    { view: 'tool:exit-overthinking', label: 'Exit the Overthinking', fields: [['igUrl', 'Write it out: Sav’s video link 1'], ['igUrl2', 'Write it out: Sav’s video link 2'], ['tonyUrl', 'Move it out: Tony Robbins video link']] },
+    { view: 'tool:exit-overthinking', label: 'The Exit Plan', fields: [['igUrl', 'Write it out: Sav’s video link 1'], ['igUrl2', 'Write it out: Sav’s video link 2'], ['tonyUrl', 'Move it out: Tony Robbins video link']] },
     { view: 'tool:emotional-blueprint', label: 'Emotional Blueprint', fields: [['courseIntroVideo', 'Course intro video link'], ['courseVideos', 'Course videos link'], ['ectVideoUrl', 'ECT video link'], ['anxietyVideoUrl', 'Anxiety video link'], ['enquiryEmail', 'Enquiry email'], ['big7Name', 'Name for the "Big 7"']] }
   ];
 
@@ -1678,16 +1678,16 @@
      Rows come from the public waitlist page and /apply.html (via the "lead" function). Heat is worked out from
      their answers (lead-score.js), and Sav can override it. Program tags (community / group / 1:1) are added
      automatically once that email becomes a client. */
-  var LEAD_TAGS = [['breakthrough waitlist', '#F1F9A6'], ['mini course waitlist', '#BFD7F2'], ['self-paced waitlist', '#D9C8F5'], ['community waitlist', '#FFE08A'], ['group waitlist', '#BFE3A0'], ['1:1 waitlist', '#F4C2F7'], ['applied', '#BFD7F2'], ['community', '#FFE08A'], ['group', '#7FCB6A'], ['1:1', '#E58BEA']];
+  var LEAD_TAGS = [['ta-da challenge waitlist', '#F7B58A'], ['ta-da checkout started', '#FFD08A'], ['ta-da paid', '#9BD68A'], ['breakthrough waitlist', '#F1F9A6'], ['mini course waitlist', '#BFD7F2'], ['self-paced waitlist', '#D9C8F5'], ['community waitlist', '#FFE08A'], ['group waitlist', '#BFE3A0'], ['1:1 waitlist', '#F4C2F7'], ['applied', '#BFD7F2'], ['community', '#FFE08A'], ['group', '#7FCB6A'], ['1:1', '#E58BEA']];
   // which waitlist(s) someone is on, from what they picked (older leads had "waitlist / group enquiry / 1:1 enquiry" tags)
-  var SEGS = [['all', 'Everyone'], ['general', 'Breakthrough waitlist · no pick yet'], ['mini', 'Mini courses'], ['self', 'Self-paced'], ['community', 'Community'], ['group', 'Intimate group'], ['1:1', '1:1 with Sav'], ['applied', 'Applied']];
+  var SEGS = [['all', 'Everyone'], ['general', 'Breakthrough waitlist · no pick yet'], ['mini', 'Mini courses'], ['self', 'Self-paced'], ['community', 'Community'], ['group', 'Intimate group'], ['1:1', '1:1 with Sav'], ['applied', 'Applied'], ['tada', 'Ta-Da challenge']];
   function segTags(l) {
-    var i = l.interests || [], out = ['breakthrough waitlist'];
+    var i = l.interests || [], tg = l.tags || [], tadaOnly = tg.some(function (t) { return /^ta-da (challenge waitlist|checkout started|paid)$/.test(t); }) && tg.indexOf('breakthrough waitlist') < 0, out = tadaOnly ? [] : ['breakthrough waitlist'];
     if (i.indexOf('mini') >= 0) out.push('mini course waitlist'); if (i.indexOf('self') >= 0) out.push('self-paced waitlist'); if (i.indexOf('community') >= 0) out.push('community waitlist'); if (i.indexOf('group') >= 0) out.push('group waitlist'); if (i.indexOf('1:1') >= 0) out.push('1:1 waitlist'); if (l.applied_at) out.push('applied');
     (l.tags || []).forEach(function (t) { if (['waitlist', 'group enquiry', '1:1 enquiry'].indexOf(t) < 0 && out.indexOf(t) < 0) out.push(t); });
     return out;
   }
-  function inSeg(l, k) { var i = l.interests || []; return k === 'all' || (k === 'general' ? !i.length : k === 'applied' ? !!l.applied_at : i.indexOf(k) >= 0); }
+  function inSeg(l, k) { var i = l.interests || [], tg = l.tags || [], tada = tg.some(function (t) { return /^ta-da (challenge waitlist|checkout started|paid)$/.test(t); }); return k === 'all' || (k === 'tada' ? tada : k === 'general' ? !i.length && !(tada && tg.indexOf('breakthrough waitlist') < 0) : k === 'applied' ? !!l.applied_at : i.indexOf(k) >= 0); }
   var HEATS = [['fire', '🔥 On fire', '#E8338A'], ['hot', 'Hot', '#F28C3B'], ['warm', 'Warm', '#F2D23B'], ['cold', 'Cold', '#9CC7E8']];
   function leadTagColor(t) { var m = LEAD_TAGS.filter(function (x) { return x[0] === t; })[0]; return m ? m[1] : '#FBE6FC'; }
   function heatOf(l) { return l.heat_override || l.heat || 'cold'; }
@@ -1718,7 +1718,7 @@
       Object.assign(l, patch); page(); if (msg) toastA(msg);
     });
   }
-  var LQ = [['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
+  var LQ = [['procrastinate', 'Procrastinates on most (Ta-Da)'], ['procFeel', 'How that makes them feel (Ta-Da)'], ['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
     ['kids', 'Kids'], ['partner', 'Partner (and are they ND?)'], ['partnerWork', 'Partner’s work'], ['challenges', 'Biggest challenges right now'], ['tried', 'What they’ve tried'], ['wand', 'Magic wand: one thing to master'],
     ['future', 'How their future self feels'], ['worth', 'What becoming that person is worth'], ['commitment', 'How committed they are']];
   function leadDetail(l) {

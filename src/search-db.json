@@ -1081,13 +1081,15 @@
    "mean to myself"
   ],
   "res": [
+   "exitthink",
    "whatif",
    "box",
    "breathe"
   ],
   "watch": [
    "w2l6",
-   "w1l5"
+   "w1l5",
+   "w5l4"
   ],
   "line": "Thoughts aren’t facts. Catch one, write it down, and check it against your proof.",
   "tip": ""
@@ -1180,15 +1182,215 @@
    "overthinking"
   ],
   "res": [
+   "exitthink",
    "whatif",
    "move",
    "pause"
   ],
   "watch": [
    "w1l5",
-   "w2l6"
+   "w2l6",
+   "w5l4"
   ],
   "line": "",
   "tip": ""
+ },
+ {
+  "id": "overthinking",
+  "label": "I can’t stop overthinking",
+  "kw": [
+   "overthinking",
+   "overthink",
+   "over thinking",
+   "looping",
+   "in my head",
+   "brain won’t stop",
+   "brain wont stop",
+   "can’t switch off",
+   "cant switch off",
+   "analysing",
+   "analyzing",
+   "replaying",
+   "thinking too much",
+   "brain box",
+   "stuck in my head"
+  ],
+  "line": "You can’t think your way out of overthinking. Get it out of your head, change your state, then flip it.",
+  "watch": [
+   "w5l4",
+   "w4l1"
+  ],
+  "res": [
+   "exitthink",
+   "comehome",
+   "whatif"
+  ],
+  "tip": "Write it all out for two minutes, then change rooms and move your body.",
+  "chip": "I’m overthinking"
+ },
+ {
+  "id": "secondarygain",
+  "label": "I keep doing something I want to stop",
+  "kw": [
+   "keep doing",
+   "why do i keep",
+   "pattern",
+   "habit",
+   "secondary gain",
+   "for what purpose",
+   "self sabotage",
+   "sabotage",
+   "people pleasing",
+   "people pleaser",
+   "chocolate",
+   "can’t stop",
+   "again and again"
+  ],
+  "line": "Every pattern is meeting a need. Keep the need, change the route.",
+  "watch": [
+   "w5l1"
+  ],
+  "res": [
+   "fwp"
+  ],
+  "tip": "Ask yourself: for what purpose do I keep doing this? What would I lose if it stopped tomorrow?",
+  "jp": "w5l1:1"
+ },
+ {
+  "id": "excuses",
+  "label": "I keep saying “I can’t”",
+  "kw": [
+   "i can’t",
+   "i cant",
+   "can’t because",
+   "excuse",
+   "excuses",
+   "too tired",
+   "no time",
+   "i don’t",
+   "not able",
+   "won’t be able"
+  ],
+  "line": "Every excuse is a beacon shining a light on a limiting belief. Swap “I can’t” for “How can I?”",
+  "watch": [
+   "w5l2"
+  ],
+  "res": [
+   "fwp",
+   "ladder"
+  ],
+  "tip": "Over it, under it, around it, or blow it up. How can you?",
+  "jp": "w5l2:1"
+ },
+ {
+  "id": "negthought",
+  "label": "I can’t believe the positive version",
+  "kw": [
+   "affirmation",
+   "affirmations",
+   "positive thinking",
+   "toxic positivity",
+   "don’t believe it",
+   "dont believe",
+   "negative thought",
+   "limiting thought",
+   "change a thought",
+   "thought ladder",
+   "believe in myself"
+  ],
+  "line": "Don’t leap the canyon, climb. One believable rung at a time.",
+  "watch": [
+   "w5l5"
+  ],
+  "res": [
+   "ladder",
+   "proof"
+  ],
+  "tip": "Try “I’m learning how to…” or “It’s possible that…”. Smaller rungs are easier to believe.",
+  "jp": "w5l5:1"
+ },
+ {
+  "id": "reframe",
+  "label": "I can’t see it any other way",
+  "kw": [
+   "reframe",
+   "reframing",
+   "stuck belief",
+   "another way",
+   "different perspective",
+   "meaning",
+   "failure",
+   "failed",
+   "black and white",
+   "all or nothing",
+   "duality",
+   "mistake",
+   "wrong choice",
+   "decision"
+  ],
+  "line": "Change the frame, change the meaning. Failure is feedback, and two things get to be true at once.",
+  "watch": [
+   "w5l7",
+   "w5l8"
+  ],
+  "res": [
+   "reframe",
+   "ub"
+  ],
+  "tip": "Ask: what else could this mean? Was there ever a time it wasn’t true?",
+  "jp": "w5l7:1"
+ },
+ {
+  "id": "words",
+  "label": "I want to change the way I talk to myself",
+  "kw": [
+   "language",
+   "words",
+   "self talk",
+   "try",
+   "should",
+   "always",
+   "never",
+   "inner critic",
+   "negative self talk",
+   "talk to myself"
+  ],
+  "line": "Your brain is listening. Tell it what you want, not what you don’t.",
+  "watch": [
+   "w5l6",
+   "w5l4"
+  ],
+  "res": [
+   "ladder",
+   "reframe"
+  ],
+  "tip": "Catch one “try”, “can’t” or “never” today and swap it.",
+  "jp": "w5l6:1"
+ },
+ {
+  "id": "backpack",
+  "label": "I’m carrying so much from the past",
+  "kw": [
+   "backpack",
+   "baggage",
+   "heavy",
+   "carrying",
+   "past",
+   "let go",
+   "letting go",
+   "labels",
+   "holding on"
+  ],
+  "line": "It’s a long time to carry such a heavy backpack. Take one thing out.",
+  "watch": [
+   "w5i1",
+   "w3l6"
+  ],
+  "res": [
+   "fwp",
+   "blueprint"
+  ],
+  "tip": "Name one thing in your backpack. Who would you be without it?",
+  "jp": "w5i1:1"
  }
 ]

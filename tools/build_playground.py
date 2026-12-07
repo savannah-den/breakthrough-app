@@ -95,8 +95,17 @@ wr(OUT + '/apply.html', ap)
 # Private coaching packages page (public, no login), built from the Design canvas by tools/build_coaching.py
 cp = rd('public/coaching.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/').replace('href="/" aria-label="Back to the app"', 'href="index.html" aria-label="Back to the app"')
 wr(OUT + '/coaching.html', cp)
+# the simplified sales version of the same packages
+cs = rd('public/coaching-simple.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/').replace('src="/js/ccy.js"', 'src="js/ccy.js"').replace('<a href="/">← Back to the app</a>', '<a href="index.html">← Back to the playground</a>')
+wr(OUT + '/coaching-simple.html', cs)
+# To-Do to Ta-Da challenge sign-up page (Dec 2026)
+wr(OUT + '/ta-da.html', rd('public/ta-da.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/'))
+# Breakthrough landing page (the audit's shorter version, Dec 2026)
+v2 = rd('public/breakthrough.html').replace('"/img/', '"img/').replace('"/icons/', '"icons/').replace('href="/apply.html', 'href="apply.html')
+v2 = must(v2, '<script>\n(function () {', '<script>\nwindow.BT_V2_DEMO = true;\n(function () {', 'v2 demo')
+wr(OUT + '/breakthrough.html', v2)
 # Breakthrough landing page, with prices and with prices as TBD (public pages, no login)
-for lp in ('breakthrough.html', 'breakthrough-tbd.html'):
+for lp in ('breakthrough-classic.html', 'breakthrough-tbd.html'):
     t = rd('public/' + lp).replace('"/img/', '"img/').replace('"/icons/', '"icons/').replace("'/apply.html'", "'apply.html'")
     wr(OUT + '/' + lp, t)
 # Launcher: the tools, in the order they come up in the program, with their logos (like the course cards)

@@ -41,6 +41,11 @@ button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid v
 .bar button{min-height:36px;padding:4px 14px;background:var(--pink);font-size:13px}
 .bar span{font-size:12.5px;color:#F6D6CF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.journey1{margin:0 0 18px;padding:18px 20px;border-radius:24px;background:var(--surface,#fff);border:2px solid var(--ink)}
+.journey1 h2{margin:0 0 4px}.journey1 p{margin:0 0 12px}
+.j1-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.j1-steps .tour-btn{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.j1-steps li{display:flex;flex-direction:column;gap:6px}.j1-steps .j1-over{height:auto;padding:6px 12px;opacity:.85}.j1-steps .j1-over b{font-size:13px}
 .tourbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-radius:24px;background:var(--lime);border:1.5px solid var(--ink)}
 .tourbar>span{flex:1 1 200px;font-family:var(--display);font-size:20px;font-weight:700;color:var(--maroon)}
 .todo{margin:0 0 14px;padding:18px;border-radius:22px;background:#FFFFFF;border:2px solid var(--line)}
@@ -116,6 +121,7 @@ button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid v
 </style>
 
 <div class="wrap">
+  <a class="tour-btn top-unlock top-admin" href="https://app.colourmeneurospicy.com.au/admin" target="_blank" rel="noopener" style="background:#4E0C08;color:#F1F9A6"><b>🗝️ Coach back of house (live)</b><span>Opens your real admin on the web in a new tab · log in with your email</span></a>
   <a class="tour-btn top-unlock" href="app.html?door=private&amp;peek=1&amp;unlock=1"><b>🔓 Everything unlocked</b><span>Open the app with every week open and lots of example data</span></a>
   <a class="top-brain" href="https://claude.ai/artifact/LB5jA1EzQPeiLbcN7r8UeQ" target="_blank" rel="noopener"><b>🧠 Sav’s Brain</b><span>Everything you teach, searchable. The base for AI Sav.</span></a>
   <header class="hero">
@@ -143,16 +149,19 @@ button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid v
   </section>
   <div class="livebar" aria-label="Client journey">
     <span>The client journey <i>(opens in a new tab)</i></span>
-    <a class="live-btn" href="email-journey.html" target="_blank" rel="noopener"><b>✉️ Email sequence</b><span>All 17 emails in order, with previews</span></a>
+    <a class="live-btn" href="email-journey.html" target="_blank" rel="noopener"><b>✉️ Email sequence</b><span>Every email in order, plus the Breakthrough launch emails (Dec, Jan, Feb)</span></a>
     <a class="live-btn" href="push-journey.html" target="_blank" rel="noopener"><b>🔔 Phone notifications</b><span>Every notification in order, on a lock screen</span></a>
   </div>
   <div class="livebar" aria-label="The real app">
     <span>The real thing <i>(opens in a new tab)</i></span>
     <a class="live-btn" href="https://claude.ai/artifact/WA6wA6JZykpKyJ6gjs6NfF" target="_blank" rel="noopener"><b>🌐 Breakthrough landing page</b><span>Draft · on the app at /breakthrough once it’s pushed</span></a>
     <a class="live-btn" href="https://preview--breakthrough-with-sav.netlify.app/breakthrough" target="_blank" rel="noopener"><b>🌐 Landing page on Preview</b><span>Real sign-ups + videos, stand-alone (no app access)</span></a>
-    <a class="live-btn" href="breakthrough.html" target="_blank" rel="noopener"><b>🌐 Landing page · with prices</b><span>Playground copy of /breakthrough</span></a>
+    <a class="live-btn" href="ta-da.html" target="_blank" rel="noopener"><b>✅ To-Do to Ta-Da challenge page</b><span>7-day ADHD challenge early bird sign-up · goes to /ta-da</span></a>
+    <a class="live-btn" href="breakthrough.html" target="_blank" rel="noopener"><b>✨ Breakthrough landing page (new)</b><span>Apply now, doors opening soon · goes to /breakthrough</span></a>
+    <a class="live-btn" href="breakthrough-classic.html" target="_blank" rel="noopener"><b>🌐 Old landing page (long version)</b><span>Kept at /breakthrough-classic for comparison</span></a>
     <a class="live-btn" href="breakthrough-tbd.html" target="_blank" rel="noopener"><b>🌐 Landing page · prices TBD</b><span>Playground copy · /breakthrough-tbd once it’s live</span></a>
-    <a class="live-btn" href="coaching.html" target="_blank" rel="noopener"><b>🔥 Coaching packages page</b><span>Playground copy · on the app at /coaching once it’s pushed</span></a>
+    <a class="live-btn" href="coaching-simple.html" target="_blank" rel="noopener"><b>🔥 Coaching packages page</b><span>The sales page with checkout · on the app at /coaching once it’s pushed</span></a>
+    <a class="live-btn" href="coaching.html" target="_blank" rel="noopener"><b>Old detailed coaching page</b><span>Kept for reference · /coaching-detailed</span></a>
     <a class="live-btn" href="tools/emotional-blueprint-full.html"><b>📘 Emotional Blueprint: full version (draft)</b><span>The in-depth version, saved before it was simplified. Clients don’t see this.</span></a>
     <a class="live-btn" href="https://claude.ai/artifact/Dxc5SZAumWYeKnzm6SyBeV" target="_blank" rel="noopener"><b>🎨 Coaching page design</b><span>The canvas you edit by hand</span></a>
     <a class="live-btn" href="https://app.colourmeneurospicy.com.au/" target="_blank" rel="noopener"><b>📱 Live app</b><span>What your clients use</span></a>
@@ -180,10 +189,25 @@ button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid v
       <div class="nf-pv" id="nf-pv" aria-live="polite"></div>
     </div>
   </section>
+  <section class="journey1" aria-labelledby="j1-h">
+    <h2 id="j1-h">🎬 A new 1:1 client, start to finish</h2>
+    <p>Walk it in order, exactly as someone who just bought Momentum meets it.</p>
+    <ol class="j1-steps">
+      <li><a class="tour-btn" href="email-preview.html?k=pkg&amp;n=Karen"><b>1 · The “You did it!” email</b><span>The moment their Stripe payment goes through</span></a></li>
+      <li><a class="tour-btn" href="app.html?door=private&amp;fresh=1&amp;skip=aftertests"><b>2 · The app, straight after the tests</b><span>Set-up, agreement, WhatsApp and all 3 tests done: you start at your goals</span></a><a class="j1-over tour-btn" href="app.html?door=private&amp;resume=1"><b>↻ Carry on where I left off</b><span>Keeps your test progress</span></a><a class="j1-over tour-btn" href="app.html?door=private&amp;fresh=1"><b>↺ Start the app over from scratch</b><span>Wipes your test progress</span></a></li>
+      <li><a class="tour-btn" href="email-preview.html?k=r24&amp;n=Karen"><b>3 · The day before the first call</b><span>Reminder email + phone notification (and at 2 hours and 15 minutes)</span></a></li>
+      <li><a class="tour-btn" href="email-preview.html?k=recap&amp;n=Karen"><b>4 · After the call: their recap</b><span>Sent by itself from the Zoom summary, tasking lands on their Home</span></a></li>
+      <li><a class="tour-btn" href="app.html?door=private&amp;fresh=1&amp;skip=momentum"><b>5 · A week in: their Home</b><span>Up next with where to be by the next call, tasking to tick, booking nudge</span></a></li>
+      <li><a class="tour-btn" href="email-preview.html?k=prep&amp;n=Karen"><b>6 · Three sleeps before the next call</b><span>Where you are vs where we’re heading (draft, needs your OK)</span></a></li>
+    </ol>
+  </section>
   <div class="tourbar">
     <span>See what new clients see first</span>
     <a class="tour-btn" href="app.html?door=course&amp;tour=1"><b>▶ App tour</b><span>Self-paced</span></a>
-    <a class="tour-btn" href="app.html?door=private&amp;fresh=1"><b>▶ New 1:1 client</b><span>The full first-time journey</span></a>
+    <a class="tour-btn" href="app.html?door=private&amp;fresh=1"><b>▶ New 1:1 client, start to finish</b><span>Just bought Momentum: first open, the 1:1 steps, then Home</span></a>
+    <a class="tour-btn" href="app.html?door=course&amp;fresh=1&amp;skip=mmbuyer"><b>🛍️ Tester: bought Money Magic only</b><span>Only Money Magic is theirs. Unlock Breakthrough from “Explore more”</span></a>
+    <a class="tour-btn" href="app.html?door=private&amp;fresh=1&amp;skip=momentum"><b>🔥 Just bought Momentum (8 hours)</b><span>1:1 client: hours 1–8, book with Calendly, tell me your goals</span></a><a class="tour-btn" href="app.html?door=course&amp;fresh=1&amp;skip=planned"><b>🗓️ Just started: my Breakthrough week</b><span>Self-paced, times picked: see the calendar on Home</span></a>
+    <a class="tour-btn" href="app.html?door=course&amp;fresh=1&amp;skip=plan"><b>🗓️ Just started: Plan my weeks for me</b><span>Do the activity yourself, from the first question</span></a>
     <a class="tour-btn" href="app.html?door=course&amp;fresh=1"><b>▶ New self-paced client</b><span>Save the app, welcome module, a week at a time</span></a>
     <a class="tour-btn" href="app.html?door=private&amp;fresh=1&amp;skip=welcome"><b>▶ The welcome module</b><span>Start at step 5, with steps 1–4 done</span></a>
     <a class="tour-btn" href="app.html?door=private&amp;fresh=1&amp;skip=box"><b>▶ Breaking Out of Your Box</b><span>From the moment it unlocks: tap “Mark as done” on Lesson 4</span></a>
@@ -260,7 +284,7 @@ button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid v
     if (label) where.textContent = label;
     stage.hidden = false;
     fetch(new URL(file, ROOT).href, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
-      var inject = '<base href="' + base + '"><script>window.BT_DEMO=' + JSON.stringify({ door: door, file: file, peek: (new URLSearchParams(query)).get('peek') === '1', viewAs: (new URLSearchParams(query)).get('viewas') || '', tour: (new URLSearchParams(query)).get('tour') === '1', fresh: (new URLSearchParams(query)).get('fresh') === '1', skip: (new URLSearchParams(query)).get('skip') || '', unlock: (new URLSearchParams(query)).get('unlock') === '1' }) + ';' +
+      var inject = '<base href="' + base + '"><script>window.BT_DEMO=' + JSON.stringify({ door: door, file: file, peek: (new URLSearchParams(query)).get('peek') === '1', viewAs: (new URLSearchParams(query)).get('viewas') || '', tour: (new URLSearchParams(query)).get('tour') === '1', fresh: (new URLSearchParams(query)).get('fresh') === '1', skip: (new URLSearchParams(query)).get('skip') || '', unlock: (new URLSearchParams(query)).get('unlock') === '1', q: query }) + ';' +
         (hash ? 'try{location.hash=' + JSON.stringify('#' + hash) + '}catch(e){}' : '') + '<\/script>';
       html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + inject; }) : inject + html;
       view.srcdoc = html;

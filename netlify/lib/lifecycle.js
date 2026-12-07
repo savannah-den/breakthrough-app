@@ -95,7 +95,7 @@ async function run(opts) {
   if (!people.length) { if (baseline && !dry) await sysSet('mailBaseline', now); return { baseline, sent }; }
   const ids = people.map(p => p.id);
   const [rows, contracts] = await Promise.all([
-    push.svc('client_data?select=user_id,key,value&user_id=in.(' + ids.join(',') + ')&key=in.(bt-mail-log,bt-course,program-decoder-v1,bt-vwork,cmn-companion,cmn-1to1-dashboard,cmn-rep-results,bt-profile,bt-tz)').then(j),
+    push.svc('client_data?select=user_id,key,value&user_id=in.(' + ids.join(',') + ')&key=in.(bt-mail-log,bt-course,program-decoder-v1,bt-vwork,cmn-companion,cmn-1to1-dashboard,cmn-rep-results,bt-profile,bt-tz,bt-energy-v1)').then(j),
     push.svc('contracts?select=user_id,status,terms,signed&user_id=in.(' + ids.join(',') + ')').then(j)
   ]);
   const data = {}; (rows || []).forEach(r => { (data[r.user_id] = data[r.user_id] || {})[r.key] = parse(r.value); });
@@ -150,6 +150,12 @@ async function run(opts) {
     const quiet = Math.floor((now - lastAt) / DAY);
     if (quiet >= 7 && quiet < 14 && !log.miss1) due.push(['miss1', () => E.missYouEmail(Object.assign({ why: clip(comp.intention || '', 160) }, base))]);
     else if (quiet >= 14 && log.miss1 && !log.miss2) due.push(['miss2', () => E.missYouEmail(Object.assign({ why: clip(comp.intention || '', 160), second: true }, base))]);
+    // 18: Sunday 3pm their time, for anyone using the Energy Audit: their week at a glance (its own email, alongside the 6pm weekly one)
+    const ea = d['bt-energy-v1'] || {};
+    if (dowIn(tz, now) === 'Sun' && hour === 15 && log.eaweek !== today && (ea.setup || Object.keys(ea.days || {}).length)) {
+      const keys = []; for (let i = 6; i >= 0; i--) keys.push(dayIn(tz, now - i * DAY));
+      due.push(['eaweek', () => E.energyWeekEmail(Object.assign({ data: E.energyWeekData(ea, keys) }, base)), true, 'today']);
+    }
     // 13: Sunday 6pm their time, if they were in the app this week
     if (dowIn(tz, now) === 'Sun' && hour === 18 && log.weekly !== today && now - lastAt < 7 * DAY) {
       const from = now - 7 * DAY, nx = L.find(x => !doneAt(prog, x.l.id));

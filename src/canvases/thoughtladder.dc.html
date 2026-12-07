@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Thought Ladder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Poppins:wght@400;500;600&amp;family=Patrick+Hand+SC&amp;display=swap">
+<style>
+
+body{margin:0;background:#FAF7F5}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-0.01em}
+a{color:#A8231F}a:hover{color:#74140E}
+button{font:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #74140E;outline-offset:2px}
+.wf-root{position:relative;font-family:Poppins,system-ui,sans-serif;color:#1F1412;background:#FAF7F5;min-height:100vh;overflow-x:clip}
+.hand{font-family:'Patrick Hand SC',cursive;letter-spacing:0.06em}
+.orb{position:absolute;top:-80px;right:-60px;width:360px;height:360px;border-radius:999px;background:radial-gradient(circle at 35% 40%,#F4C2F7 0%,rgba(244,194,247,0) 60%),radial-gradient(circle at 65% 60%,#F1F9A6 0%,rgba(241,249,166,0) 55%),radial-gradient(circle at 50% 50%,#F28C3B 0%,rgba(242,140,59,0) 45%);filter:blur(36px);opacity:.75;pointer-events:none}
+.card{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.dark{background:#4E0C08;color:#FFF4EE;border-radius:24px}
+.segwrap{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#F6EFEC;align-self:flex-start}
+.seg{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:transparent;color:#6A5A57;font-size:14px;font-weight:500;cursor:pointer}
+.seg.on{background:#FFFFFF;color:#1F1412;box-shadow:0 1px 3px rgba(31,20,18,.15)}
+.step{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:26px;padding:26px 24px;display:flex;flex-direction:column;gap:18px}
+.stephead{display:flex;align-items:center;gap:14px}
+.stepnum{flex:none;width:48px;height:48px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;transition:background .3s,color .3s}
+.stepnum.done{background:#F1F9A6;color:#1F1412;box-shadow:inset 0 0 0 1.5px #1F1412}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:18px;background:#FAF7F5}
+.qtext{font-size:16px;font-weight:600;line-height:1.4}
+.pick{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.pick:hover{border-color:#1F1412}
+.pick.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:#1F1412}
+.chip.on{background:#F1F9A6;border-color:#1F1412}
+.box{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:6px;border:2px solid #6A5A57;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.box svg{opacity:0}
+.chip.on .box{background:#4E0C08;border-color:#4E0C08}
+.chip.on .box svg{opacity:1}
+.field{width:100%;box-sizing:border-box;min-height:120px;padding:14px 16px;border-radius:18px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.field::placeholder,.line::placeholder,.whatif::placeholder{color:#8C7C79}
+.line{width:100%;box-sizing:border-box;min-height:96px;padding:14px 16px;border-radius:18px;border:1.5px solid #F4C2F7;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.whatwrap{display:flex;flex-direction:column;border-radius:20px;border:2px solid #4E0C08;background:#FBE6FC;overflow:hidden}
+.whatlead{padding:14px 18px 0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:24px;color:#4E0C08}
+.whatif{width:100%;box-sizing:border-box;min-height:130px;padding:6px 18px 16px;border:0;background:transparent;color:#1F1412;font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.whatif:focus-visible{outline:none}
+.whatwrap:focus-within{box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px #74140E}
+.pill-note{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FBE6FC;font-size:15px;line-height:1.55}
+.callout.lime{background:#F8FCD6}
+.callout.care{background:#4E0C08;color:#FFF4EE}
+.story{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:96px;padding:16px 18px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+.story:hover{border-color:#1F1412}
+.story:active{transform:scale(.99)}
+.story .st-title{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:21px;line-height:1.15}
+.story .st-sub{font-size:13px;line-height:1.45;color:#6A5A57}
+.story.fear.on{background:#F6EFEC;border-color:#6A5A57}
+.story.good.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.radio{flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:999px;border:2px solid #6A5A57;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.radio span{width:10px;height:10px;border-radius:999px;background:transparent}
+.story.on .radio{border-color:#1F1412}
+.story.on .radio span{background:#1F1412}
+.meter{display:grid;gap:4px;max-width:420px}
+.mseg{height:8px;border-radius:999px;background:#EDE3DF;transition:background .3s}
+.mseg.on{background:#D3302B}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:999px;border:0;background:#D3302B;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer}
+.primary:hover{background:#A8231F}
+.primary.lime{background:#F1F9A6;color:#1F1412}
+.primary.lime:hover{background:#FFFFFF}
+.primary.lime.edge{border:1.5px solid #1F1412}
+.ghost{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #EDE3DF;background:transparent;color:#1F1412;font-size:14px;cursor:pointer}
+.ghost:hover{border-color:#1F1412}
+.ghost.warn{border-color:#A8231F;color:#A8231F}
+.ghost.light{border-color:rgba(255,244,238,.4);color:#FFF4EE}
+.ghost.light:hover{border-color:#FFF4EE}
+.x{flex:none;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#6A5A57;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x:hover{background:#F6EFEC;color:#1F1412}
+.sum-row{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #F6EFEC}
+.sum-row:first-child{border-top:0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.cf{position:absolute;left:50%;top:58%;border-radius:3px;opacity:0;animation:wf-burst 1.9s cubic-bezier(.15,.7,.3,1) forwards}
+.cf:nth-child(1){--x:-109px;--y:-246px;--r:-276deg;background:#F4C2F7;width:10px;height:6px;animation-delay:7ms}
+.cf:nth-child(2){--x:232px;--y:-150px;--r:608deg;background:#F1F9A6;width:8px;height:10px;animation-delay:11ms}
+.cf:nth-child(3){--x:30px;--y:-180px;--r:-408deg;background:#D3302B;width:12px;height:6px;animation-delay:74ms}
+.cf:nth-child(4){--x:323px;--y:-126px;--r:-406deg;background:#F28C3B;width:8px;height:6px;animation-delay:109ms}
+.cf:nth-child(5){--x:-254px;--y:-146px;--r:-495deg;background:#4E0C08;width:12px;height:6px;animation-delay:23ms}
+.cf:nth-child(6){--x:-299px;--y:-191px;--r:279deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(7){--x:59px;--y:-321px;--r:501deg;background:#F4C2F7;width:10px;height:6px;animation-delay:118ms}
+.cf:nth-child(8){--x:-34px;--y:-287px;--r:-263deg;background:#F1F9A6;width:12px;height:14px;animation-delay:67ms}
+.cf:nth-child(9){--x:-4px;--y:-265px;--r:254deg;background:#D3302B;width:8px;height:6px;animation-delay:53ms}
+.cf:nth-child(10){--x:-224px;--y:-160px;--r:220deg;background:#F28C3B;width:12px;height:10px;animation-delay:97ms}
+.cf:nth-child(11){--x:59px;--y:-385px;--r:538deg;background:#4E0C08;width:12px;height:14px;animation-delay:74ms}
+.cf:nth-child(12){--x:160px;--y:-183px;--r:665deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(13){--x:-346px;--y:-124px;--r:471deg;background:#F4C2F7;width:12px;height:14px;animation-delay:113ms}
+.cf:nth-child(14){--x:92px;--y:-167px;--r:352deg;background:#F1F9A6;width:12px;height:10px;animation-delay:63ms}
+.cf:nth-child(15){--x:-361px;--y:-186px;--r:-587deg;background:#D3302B;width:10px;height:14px;animation-delay:10ms}
+.cf:nth-child(16){--x:-234px;--y:-198px;--r:-620deg;background:#F28C3B;width:12px;height:14px;animation-delay:90ms}
+.cf:nth-child(17){--x:-64px;--y:-271px;--r:-334deg;background:#4E0C08;width:8px;height:10px;animation-delay:19ms}
+.cf:nth-child(18){--x:-171px;--y:-174px;--r:-449deg;background:#E890EC;width:10px;height:10px;animation-delay:18ms}
+.cf:nth-child(19){--x:-62px;--y:-250px;--r:308deg;background:#F4C2F7;width:12px;height:6px;animation-delay:79ms}
+.cf:nth-child(20){--x:150px;--y:-330px;--r:587deg;background:#F1F9A6;width:10px;height:14px;animation-delay:13ms}
+.cf:nth-child(21){--x:-15px;--y:-312px;--r:-393deg;background:#D3302B;width:10px;height:10px;animation-delay:14ms}
+.cf:nth-child(22){--x:-91px;--y:-234px;--r:-283deg;background:#F28C3B;width:10px;height:6px;animation-delay:3ms}
+.cf:nth-child(23){--x:-237px;--y:-101px;--r:-438deg;background:#4E0C08;width:10px;height:6px;animation-delay:46ms}
+.cf:nth-child(24){--x:-16px;--y:-205px;--r:671deg;background:#E890EC;width:10px;height:14px;animation-delay:10ms}
+@keyframes wf-burst{0%{opacity:1;transform:translate(-50%,0) rotate(0deg) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r)) scale(1)}}
+.cel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(360px,calc(100% - 32px));box-sizing:border-box;background:#FFFFFF;border:2px solid #4E0C08;border-radius:28px;padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 24px 60px rgba(78,12,8,.25);animation:wf-pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wf-pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.cf{display:none}.cel,.modal{animation:none}}
+.modal-bg{position:fixed;inset:0;z-index:30;border:0;padding:0;margin:0;background:rgba(31,20,18,.45);cursor:pointer}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(540px,calc(100% - 24px));max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 70px rgba(31,20,18,.3);animation:wf-pop .3s cubic-bezier(.2,1.2,.4,1)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wi-intro{display:flex;flex-direction:column;gap:0;border-radius:24px;background:#FFFFFF;border:2px solid #4E0C08;box-shadow:5px 5px 0 #F4C2F7;overflow:hidden}
+.wi-intro-h{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border:0;background:transparent;color:#1F1412;font:inherit;text-align:left;cursor:pointer}
+.wi-intro-h b{flex:1;font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2}
+.wi-tg{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700;font-size:18px}
+.wi-intro-b{display:flex;flex-direction:column;gap:14px;padding:0 18px 20px}
+.wi-intro-b p{margin:0;font-size:15px;line-height:1.6;color:#463A38}
+.wi-when{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wi-when li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:16px;background:#FAF7F5;font-size:15px;line-height:1.45}
+.wi-when li::before{content:'✦';color:#A8231F;flex:none}
+.wi-when li b{color:#1F1412}
+.wi-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wi-ladder{display:flex;flex-direction:column;gap:0;padding:14px 16px;border-radius:20px;background:#FBE6FC}
+.wi-ladder.au{background:#E8F4EE}
+.wi-ladder .wi-lk{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F;margin-bottom:6px}
+.wi-rung{position:relative;padding:8px 10px 8px 30px;font-size:14px;line-height:1.45}
+.wi-rung::before{content:'';position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:999px;background:#4E0C08}
+.wi-rung:not(:last-child)::after{content:'';position:absolute;left:14px;top:23px;bottom:-8px;width:2px;background:#4E0C08;opacity:.35}
+.wi-rung.big{font-weight:600;font-size:15px}
+.wi-rung.step{font-weight:600;background:#F1F9A6;border-radius:12px;margin-top:4px}
+.wi-rung.step::before{background:#A8231F}
+.wi-keep{padding:14px 16px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5;font-weight:600}
+.wi-bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid #1F1412}
+.wi-bookbtn:hover{background:#A8231F;color:#FFFFFF}
+
+.w6-fig{margin:0;display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.w6-fig figcaption{font-size:15px;line-height:1.5;color:#1F1412;text-align:center}
+.w6-fn{flex:none;width:36px;height:36px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px}
+.w6-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:760px}
+.w6-sub{margin:0;font-size:15px;line-height:1.6;color:#6A5A57}
+.w6-row{display:flex;flex-wrap:wrap;gap:8px}
+.w6-k{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F}
+.w6-ex{border-radius:20px;background:#FBE6FC;padding:4px 0}
+.w6-ex summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600}
+.w6-ex summary::-webkit-details-marker{display:none}
+.w6-ex summary::before{content:'+';flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700}
+.w6-ex[open] summary::before{content:'−'}
+.w6-ex .w6-exb{display:flex;flex-direction:column;gap:8px;padding:0 18px 16px;font-size:14.5px;line-height:1.55;color:#1F1412}
+.w6-ex .w6-exb b{color:#A8231F;font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-weight:400;font-size:15px}
+.eb-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:#F4C2F7;border:1.5px solid #1F1412;color:#1F1412!important;text-decoration:none!important;box-shadow:0 4px 0 #1F1412}
+.eb-card:hover{transform:translateY(-1px)}
+.eb-t{display:flex;flex-direction:column;gap:2px}
+.eb-t b{font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.15}
+.eb-t span:last-child{font-size:13.5px;line-height:1.45;color:#463A38}
+.w6-plan{display:flex;flex-direction:column;gap:12px;padding:22px 22px 24px;border-radius:24px;background:#4E0C08;color:#FFF4EE}
+.w6-plan .w6-pl{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;color:#F1F9A6;font-size:17px}
+.w6-plan .w6-pt{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3.6vw,25px);line-height:1.4}
+.w6-plan .w6-pt .hl{background:rgba(241,249,166,.2);color:#F1F9A6;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-style:italic}
+.w6-plan .w6-auto{font-size:13px;color:#F6D6CF}
+.w6-plan .w6-pt em{font-style:normal;background:rgba(241,249,166,.16);color:#F1F9A6;border-radius:8px;padding:0 6px}
+.w6-fill{align-self:flex-start}
+.w6-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.w6-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;font:inherit}
+.w6-card:hover{border-color:#1F1412}
+.w6-card.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.w6-card .w6-ct{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px;line-height:1.15}
+.w6-card .w6-cs{font-size:13.5px;line-height:1.45;color:#6A5A57}
+.w6-card .w6-ce{font-size:26px;line-height:1}
+.w6-way{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;text-align:left;font:inherit;color:#1F1412;cursor:pointer}
+.w6-way img{width:100%;height:90px;object-fit:contain;border-radius:14px;background:#FAF7F5}
+.w6-way b{font-size:15px;line-height:1.3}
+.w6-way span{font-size:12.5px;color:#6A5A57;text-transform:capitalize}
+.w6-way.on{background:#F1F9A6;border-color:#1F1412}
+.w6-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.w6-lang{display:flex;flex-direction:column;gap:8px}
+.w6-lang .w6-li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#F8FCD6;font-size:14.5px;line-height:1.5}
+.w6-lang .w6-li b{flex:none;padding:2px 10px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-size:13px;font-weight:600}
+.w6-meter{display:flex;flex-wrap:wrap;gap:4px}
+.w6-m{min-width:34px;min-height:34px;padding:0 6px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;font:inherit;font-size:13px;cursor:pointer;color:#1F1412}
+.w6-m.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.w6-links{display:flex;flex-wrap:wrap;gap:10px}
+.w6-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #1F1412;background:#FFFFFF;color:#1F1412;font-size:14px;font-weight:600;text-decoration:none}
+.w6-link:hover{background:#F1F9A6;color:#1F1412}
+.w6-quote{margin:0;padding:16px 18px;border-left:4px solid #D3302B;border-radius:0 18px 18px 0;background:#FFF4EE;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:19px;line-height:1.4;color:#4E0C08}
+@keyframes w6-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes w6-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.w6-bob{animation:w6-bob 3.2s ease-in-out infinite;transform-box:fill-box}
+.w6-tw{animation:w6-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.w6-bob,.w6-tw{animation:none}}
+
+.tl-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media (min-width:720px){.tl-wrap{grid-template-columns:minmax(0,1fr) 230px}}
+.tl-lad{position:relative;align-self:start;display:flex;flex-direction:column-reverse;gap:10px;padding:18px 26px;border-radius:24px;background:#FFF4EE;border:1.5px solid #EDE3DF}
+.tl-lad::before,.tl-lad::after{content:'';position:absolute;top:10px;bottom:10px;width:4px;border-radius:4px;background:#4E0C08}
+.tl-lad::before{left:14px}.tl-lad::after{right:14px}
+.tl-r{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#FFFFFF;border:2px solid #D3302B;font-size:13.5px;line-height:1.35}
+.tl-r .tl-rk{font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-size:13px;color:#A8231F}
+.tl-r.base{border-color:#8C7C79;background:#F6EFEC}
+.tl-r.top{border-color:#1F1412;background:#F1F9A6}
+.tl-r.empty{border-style:dashed;border-color:#E6C3E8;color:#8C7C79}
+.tl-r.climbed{background:#F8FCD6}
+.tl-rung{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:20px;background:#FAF7F5;border:1.5px solid #EDE3DF}
+.tl-rung.climbed{background:#F8FCD6;border-color:#B8C95A}
+.tl-rh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+</style>
+</helmet>
+<div class="wf-root">
+<div class="orb" aria-hidden="true"></div>
+<sc-if value="{{celebrating}}" hint-placeholder-val="{{ false }}">
+<div class="confetti" aria-hidden="true"><sc-for list="{{confetti}}" as="cf" hint-placeholder-count="24"><span class="cf"></span></sc-for></div>
+<div class="cel" role="status">
+<span style="width: 64px; height: 64px; border-radius: 999px; background: #F1F9A6; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="#E890EC" stroke="#4E0C08" stroke-width="1.2" aria-hidden="true"><path d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z"></path></svg></span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 28px; line-height: 1.1">{{celTitle}}</span>
+<span style="font-size: 15px; line-height: 1.55; color: #463A38">{{celSub}}</span>
+<button class="ghost" onClick="{{closeCelebrate}}">Keep going</button>
+</div>
+</sc-if>
+<div style="position: relative; max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 14px; padding-top: 16px">
+<div style="display: flex; align-items: center; gap: 14px"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Thought Ladder icon" style="flex: none"><defs><filter id="tl0" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="41"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><rect x="1" y="1" width="118" height="118" rx="29" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></rect><g filter="url(#tl0)"><path d="M38 100 L50 18 M74 100 L86 18" stroke="#4E0C08" stroke-width="3" stroke-linecap="round"></path><path d="M41 82 h36 M44 62 h36 M47 42 h36 M49 26 h34" stroke="#D3302B" stroke-width="3" stroke-linecap="round"></path></g><path transform="translate(84 76) scale(0.9)" class="w6-tw" d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2" stroke-linejoin="round"></path></svg><div class="hand" style="font-size: 18px; color: #A8231F">Breakthrough Program · resource</div></div>
+<h1 style="margin: 0; font-weight: 700; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; text-wrap: balance">The Thought Ladder</h1>
+<p style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.2; color: #4E0C08">Don’t leap the canyon. Climb.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #463A38">Turn a limiting thought into one you can actually believe, one rung at a time, until one day you look around and realise you’re on the other side.</p>
+<div class="w6-figs"><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">1</span><span class="hand" style="font-size: 18px; color: #4E0C08">The thought</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A stick person on one side of a canyon with a stuck thought" style="width: 100%; height: auto; display: block"><defs><filter id="tl1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#tl1)"><path d="M20 150 h60 v30 h-60z" fill="#EDE3DF" stroke="#4E0C08" stroke-width="2"></path><circle cx="50" cy="104" r="11" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></circle><path d="M50 115 L50 138 M50 138 L42 150 M50 138 L58 150 M50 122 L40 132 M50 122 L60 132" fill="none" stroke="#4E0C08" stroke-width="2.6" stroke-linecap="round"></path><rect x="70" y="40" width="112" height="40" rx="18" fill="#FBE6FC" stroke="#4E0C08" stroke-width="2"></rect><text x="126" y="65" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="16" fill="#4E0C08">I can’t do this</text></g></svg><figcaption>Start with the thought that’s keeping you stuck,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">2</span><span class="hand" style="font-size: 18px; color: #4E0C08">The canyon</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A canyon too wide to jump" style="width: 100%; height: auto; display: block"><defs><filter id="tl2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="23"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#tl2)"><path d="M10 120 h60 l10 60 M190 70 h-60 l-8 110" fill="none" stroke="#4E0C08" stroke-width="2.6"></path><path class="w6-tw" d="M160 40 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.8"></path><text x="100" y="40" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="15" fill="#A8231F">too far to leap</text><path d="M60 108 q40 -60 80 -50" fill="none" stroke="#B9ADAA" stroke-width="2.4" stroke-dasharray="4 6"></path></g></svg><figcaption>see the gap to who you’re becoming,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">3</span><span class="hand" style="font-size: 18px; color: #4E0C08">Climb</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A ladder with rungs" style="width: 100%; height: auto; display: block"><defs><filter id="tl3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="37"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#tl3)"><path d="M70 180 L92 20 M118 180 L140 20" stroke="#4E0C08" stroke-width="3" stroke-linecap="round"></path><path d="M74 150 h44 M78 120 h44 M82 90 h44 M86 60 h44 M90 32 h44" stroke="#D3302B" stroke-width="3" stroke-linecap="round"></path><circle class="w6-bob" cx="104" cy="98" r="9" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></circle></g></svg><figcaption>build it one believable rung at a time,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">4</span><span class="hand" style="font-size: 18px; color: #4E0C08">Act as if</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A stick person celebrating on the other side" style="width: 100%; height: auto; display: block"><defs><filter id="tl4" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="51"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#tl4)"><path d="M10 150 h70 M120 150 h70" stroke="#4E0C08" stroke-width="2.6"></path><circle cx="160" cy="110" r="11" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2"></circle><path d="M160 121 L160 140 M160 140 L152 150 M160 140 L168 150 M160 126 L146 114 M160 126 L174 114" fill="none" stroke="#4E0C08" stroke-width="2.6" stroke-linecap="round"></path><path class="w6-tw" d="M150 70 l3 7 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1z M176 82 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1z" fill="#F4C2F7" stroke="#4E0C08" stroke-width="1.4"></path></g></svg><figcaption>and give your brain proof it’s true.</figcaption></figure></div>
+</header>
+<section class="wi-intro" data-tour="intro">
+<button class="wi-intro-h" aria-expanded="{{introExp}}" onClick="{{toggleIntro}}"><span class="wi-tg" aria-hidden="true">{{introSign}}</span><b>When to use this</b></button>
+<sc-if value="{{introOpen}}" hint-placeholder-val="{{ true }}"><div class="wi-intro-b"><p>When you catch a limiting thought, your first instinct might be to jump straight to “I’m amazing, I love supermarkets!” Your brain goes: absolute b******t. The gap between what you believe now and what you want to believe is too big, and your unconscious mind likes things that feel true.</p><p>So instead of leaping, we build a ladder. Each rung is a thought that’s just a little more expansive than the last, and still believable. Then you act as if it’s true, give your brain proof, and climb the next one. Not delulu. Not toxic positivity. Progress.</p><ul class="wi-when"><li><span><b>You catch an “I can’t”, “I always” or “I’m not”</b> thought.</span></li><li><span><b>A positive affirmation feels like a lie</b> and your brain rejects it.</span></li><li><span><b>You want to rewire a belief</b> about yourself, slowly and for real.</span></li></ul></div></sc-if>
+</section>
+
+<section class="step" data-tour="step1">
+<div class="stephead"><span class="{{done.thought}}">{{n.thought}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.thought}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">The bottom rung: the thought</h2></div></div>
+<p class="w6-sub">What’s the thought that’s keeping you on this side of the canyon?</p>
+<label class="whatwrap"><span class="whatlead">Right now the story I’m telling myself is…</span><textarea class="whatif" value="{{thought}}" onChange="{{on.thought}}" placeholder="…I can’t do supermarkets, I get overwhelmed."></textarea></label>
+<sc-if value="{{hasLang}}" hint-placeholder-val="{{ false }}"><div class="w6-lang"><span class="hand" style="font-size: 16px; color: #A8231F">Notice your language</span><sc-for list="{{lang}}" as="l" hint-placeholder-count="2"><div class="w6-li"><b>{{l.word}}</b><span>{{l.tip}}</span></div></sc-for></div></sc-if>
+<div class="q"><span class="qtext">Is this thought toward or away from the person you want to become? The thing you want to have? The thing you want to do?</span><div class="w6-row"><sc-for list="{{dirChips}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<sc-if value="{{isToward}}" hint-placeholder-val="{{ false }}"><div class="callout lime"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.4" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z"></path></svg><span>Then keep it! No ladder needed. Give your brain proof of it today.</span></div></sc-if>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.top}}">{{n.top}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.top}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">The top: the other side of the canyon</h2></div></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="qtext">What would the person you want to become believe?</span><span class="w6-sub">The person on the other side of the canyon, who already has what you want. It might feel miles away right now. That’s okay. It’s where the ladder goes, not where you have to start.</span><textarea class="line" value="{{top}}" onChange="{{on.top}}" placeholder="e.g. I’m a confident person who actually enjoys the supermarket."></textarea></label>
+<span class="qtext" style="font-size: 14px">How believable does this feel right now?</span>
+<div class="w6-meter" role="group" aria-label="Believability out of 10"><sc-for list="{{topMeter}}" as="m" hint-placeholder-count="10"><button class="{{m.cls}}" aria-pressed="{{m.pressed}}" aria-label="{{m.aria}}" onClick="{{m.pick}}">{{m.n}}</button></sc-for></div>
+<sc-if value="{{topNote}}" hint-placeholder-val="{{ false }}"><span class="w6-sub" style="color: #4E0C08">{{topNote}}</span></sc-if>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.rungs}}">{{n.rungs}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.rungs}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">Build your rungs</h2></div></div>
+<p class="w6-sub">Two steps across the canyon. Your first step is a thought that feels <i>slightly</i> more expansive than where you are now. Your second step gets you most of the way there. Tap a starter, then finish it in your own words.</p>
+<div class="w6-row"><sc-for list="{{starters}}" as="o" hint-placeholder-count="8"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+<div class="tl-wrap">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{rungs}}" as="r" hint-placeholder-count="3">
+<div class="{{r.cls}}">
+<div class="tl-rh"><span class="hand" style="font-size: 16px; color: #A8231F">{{r.name}}</span><sc-if value="{{r.canRemove}}" hint-placeholder-val="{{ false }}"><button class="ghost" style="min-height: 34px; padding: 4px 12px; font-size: 13px" onClick="{{r.remove}}">Remove</button></sc-if></div>
+<textarea class="line" style="min-height: 70px" value="{{r.text}}" onChange="{{r.onText}}" onClick="{{r.focus}}" placeholder="{{r.ph}}"></textarea>
+<span class="qtext" style="font-size: 14px">How believable does this feel right now?</span>
+<div class="w6-meter" role="group" aria-label="Believability out of 10"><sc-for list="{{r.meter}}" as="m" hint-placeholder-count="10"><button class="{{m.cls}}" aria-pressed="{{m.pressed}}" aria-label="{{m.aria}}" onClick="{{m.pick}}">{{m.n}}</button></sc-for></div>
+<sc-if value="{{r.note}}" hint-placeholder-val="{{ false }}"><span class="w6-sub" style="color: #4E0C08">{{r.note}}</span></sc-if>
+<sc-if value="{{r.good}}" hint-placeholder-val="{{ false }}"><button class="{{r.climbCls}}" style="align-self: flex-start" onClick="{{r.climb}}">{{r.climbLabel}}</button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}"><button class="ghost" style="align-self: flex-start" onClick="{{addRung}}">+ Add your second step</button></sc-if>
+</div>
+<div class="tl-lad" aria-label="Your ladder">
+<div class="tl-r base"><span class="tl-rk">Where I am</span><span>{{ladBase}}</span></div>
+<sc-for list="{{ladRungs}}" as="x" hint-placeholder-count="3"><div class="{{x.cls}}"><span class="tl-rk">{{x.k}}</span><span>{{x.t}}</span></div></sc-for>
+<div class="tl-r top"><span class="tl-rk">Who I’m becoming</span><span>{{ladTop}}</span></div>
+</div>
+</div>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.act}}">{{n.act}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.act}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">Act as if</h2></div></div>
+<p class="w6-sub">Just thinking it isn’t enough. You have to act like it too. Every action is proof, and proof is what makes the next rung believable.</p>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="qtext">What will I do today as if my next rung were true?</span><textarea class="line" value="{{action}}" onChange="{{on.action}}" placeholder="e.g. Go to the supermarket at night with my headphones and a list."></textarea></label>
+<div class="w6-links"><button class="primary" onClick="{{didIt}}">I did it!</button><a class="w6-link" href="/#Proof">Add it to my proof portfolio →</a></div>
+<p class="w6-quote">You don’t leap, you climb. One thought, one action, one repetition at a time. That’s neuroplasticity.</p>
+</section>
+
+<section data-tour="save" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="hand" style="font-size: 17px; color: #A8231F">Keep it</div>
+<h2 style="margin: 0; font-weight: 700; font-size: 32px; line-height: 1.1">Save your ladder</h2>
+<div class="wi-keep">Come back to it every time you climb a rung, and add the next one.</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6A5A57">Save it to your Becoming Book with today’s date, so next time this comes up you can look back and see what you worked out.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a class="wi-bookbtn" href="#bt-book-save" data-tool="thought-ladder">♥ Save to my Becoming Book</a>
+<button class="ghost" onClick="{{copy}}">{{copyLabel}}</button>
+</div>
+<button class="{{clearCls}}" style="align-self: flex-start" onClick="{{clearAll}}">{{clearLabel}}</button>
+</div>
+<div style="width: 100%; max-width: 420px; justify-self: center; background: #FFFFFF; border-radius: 28px; overflow: hidden; border: 1.5px solid #EDE3DF; box-shadow: 0 16px 40px rgba(78,12,8,.10)">
+<div style="background: #4E0C08; color: #FFF4EE; padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 4px">
+<span class="hand" style="font-size: 14px; color: #F1F9A6">The Thought Ladder</span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1">My ladder</span>
+<span style="font-size: 13px; color: #F6D6CF">{{today}}</span>
+</div>
+<div style="padding: 8px 24px 20px; display: flex; flex-direction: column">
+<sc-for list="{{summary}}" as="r" hint-placeholder-count="5">
+<div class="sum-row"><span class="hand" style="font-size: 14px; color: #A8231F">{{r.label}}</span><span style="font-size: 15px; line-height: 1.5; white-space: pre-line">{{r.text}}</span></div>
+</sc-for>
+<sc-if value="{{noSummary}}" hint-placeholder-val="{{ false }}"><span style="padding: 16px 0; font-size: 14px; color: #6A5A57">Your answers will show up here as you go.</span></sc-if>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4200}}'>
+
+function w6t(v) { return String(v || '').trim(); }
+function w6date() { return new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function w6pick(self, field, opts) {
+  var s = self.state;
+  return opts.map(function (o) { var on = s[field] === o[0]; return { label: o[1], cls: on ? 'pick on' : 'pick', pressed: on ? 'true' : 'false', pick: function () { var p = {}; p[field] = on ? null : o[0]; self.setState(p); } }; });
+}
+function w6multi(self, field, opts) {
+  var m = self.state[field] || {};
+  return opts.map(function (o) { var k = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o, on = !!m[k]; return { label: l, cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { var n = Object.assign({}, self.state[field] || {}); if (n[k]) delete n[k]; else n[k] = true; var p = {}; p[field] = n; self.setState(p); } }; });
+}
+function w6on(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = function (e) { var p = {}; p[f] = e.target.value; self.setState(p); }; }); return o; }
+function w6vals(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = self.state[f] || ''; }); return o; }
+function w6load(self, key) { try { var raw = window.localStorage.getItem(key); if (raw) { var s = JSON.parse(raw); if (s && s.savedAt) { window.localStorage.removeItem(key); return; } if (s && typeof s === 'object') self.setState(s); } } catch (e) {} }  // once it's in the Becoming Book, next visit starts fresh
+function w6store(self, key, fields) { var s = self.state, out = {}; fields.forEach(function (k) { out[k] = s[k]; }); try { var str = JSON.stringify(out); if (str !== self._last) { self._last = str; window.localStorage.setItem(key, str); } } catch (e) {} }
+function w6intro(self, key) { try { if (window.localStorage.getItem(key)) return false; window.localStorage.setItem(key, String(Date.now())); } catch (e) {} return true; }
+function w6numbers(order, filled) {
+  var n = {}, done = {}; order.forEach(function (k, i) { n[k] = i + 1; done[k] = filled[k] ? 'stepnum done' : 'stepnum'; }); return { n: n, done: done };
+}
+function w6common(self, o) {
+  var s = self.state;
+  var celebrate = function (t, sub) { self.setState({ celebrate: { title: t, sub: sub } }); setTimeout(function () { if (self.state.celebrate && self.state.celebrate.title === t) self.setState({ celebrate: null }); }, 4200); };
+  var text = function () { return o.title + ' · ' + w6date() + '\n\n' + o.summary.map(function (r) { return r.label + '\n' + r.text; }).join('\n\n'); };
+  return {
+    celebrateFn: celebrate,
+    celebrating: !!s.celebrate, celTitle: (s.celebrate && s.celebrate.title) || '', celSub: (s.celebrate && s.celebrate.sub) || '',
+    closeCelebrate: function () { self.setState({ celebrate: null }); },
+    confetti: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(function (i) { return { i: i }; }),
+    today: w6date(), summary: o.summary, noSummary: !o.summary.length,
+    introOpen: !!s.introOpen, introExp: s.introOpen ? 'true' : 'false', introSign: s.introOpen ? '−' : '+',
+    toggleIntro: function () { self.setState({ introOpen: !self.state.introOpen }); },
+    copy: function () {
+      var t = text(), done = function (ok) { self.setState({ copied: ok ? 'ok' : 'fail' }); setTimeout(function () { self.setState({ copied: '' }); }, 2500); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); return; } } catch (e) {}
+      done(false);
+    },
+    copyLabel: s.copied === 'ok' ? 'Copied!' : (s.copied === 'fail' ? 'Couldn’t copy, try a screenshot' : 'Copy to my notes'),
+    clearCls: s.confirmClear ? 'ghost warn' : 'ghost',
+    clearLabel: s.confirmClear ? 'Tap again to clear everything' : o.freshLabel,
+    clearAll: function () {
+      if (!self.state.confirmClear) { self.setState({ confirmClear: true }); setTimeout(function () { self.setState({ confirmClear: false }); }, 4000); return; }
+      try { if (o.slug && self.state.run && window.BT_SAVES && window.BT_SAVES.voidRun) window.BT_SAVES.voidRun(o.slug, self.state.run); } catch (e) {}
+      var blank = JSON.parse(JSON.stringify(o.blank)); blank.confirmClear = false; self.setState(blank);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+  };
+}
+// grammar helpers: turn their words around to "you", and verbs into -ing ("make heaps of money" -> "making heaps of money")
+function w6you(t) {
+  return String(t || '').replace(/\bI am\b/gi, 'you are').replace(/\bI(?:'|’)m\b/gi, 'you’re').replace(/\bI(?:'|’)ve\b/gi, 'you’ve').replace(/\bI(?:'|’)ll\b/gi, 'you’ll').replace(/\bI(?:'|’)d\b/gi, 'you’d')
+    .replace(/\bI was\b/gi, 'you were').replace(/\bI\b/g, 'you').replace(/\bmyself\b/gi, 'yourself').replace(/\bmine\b/gi, 'yours').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you')
+    .replace(/\bwe(?:'|’)re\b/gi, 'you’re').replace(/\bour\b/gi, 'your');
+}
+var W6_IRREG = { be: 'being', see: 'seeing', flee: 'fleeing', lie: 'lying', die: 'dying', tie: 'tying', get: 'getting', put: 'putting', run: 'running', sit: 'sitting', stop: 'stopping', shop: 'shopping', plan: 'planning', swim: 'swimming', begin: 'beginning', set: 'setting', cut: 'cutting', let: 'letting', win: 'winning', chat: 'chatting', drop: 'dropping', skip: 'skipping', hit: 'hitting', jog: 'jogging', travel: 'travelling', dig: 'digging', grab: 'grabbing', nap: 'napping', rot: 'rotting', spin: 'spinning', step: 'stepping' };
+function w6ing(phrase) {
+  var t = String(phrase || '').trim(), m = t.match(/^(\S+)(.*)$/); if (!m) return t;
+  var w = m[1], lw = w.toLowerCase(), rest = m[2];
+  if (/ing$/.test(lw) && lw.length > 4) return t;
+  var g = W6_IRREG[lw] || (/[^aeiouy]e$/.test(lw) && lw !== 'be' ? lw.slice(0, -1) + 'ing' : (/ie$/.test(lw) ? lw.slice(0, -2) + 'ying' : lw + 'ing'));
+  return g + rest;
+}
+// the plan line: their own words are wrapped in \u0001…\u0002 so they can be highlighted
+function w6m(x) { x = String(x || ''); return x ? '\u0001' + x + '\u0002' : ''; }
+function w6plain(x) { return String(x || '').replace(/[\u0001\u0002]/g, ''); }
+function w6segs(x) {
+  var out = [], re = /\u0001([^\u0002]*)\u0002/g, last = 0, m; x = String(x || '');
+  while ((m = re.exec(x))) { if (m.index > last) out.push({ t: x.slice(last, m.index), cls: '' }); out.push({ t: m[1], cls: 'hl' }); last = re.lastIndex; }
+  if (last < x.length) out.push({ t: x.slice(last), cls: '' });
+  return out;
+}
+// once they've committed to their plan, it saves itself into their Becoming Book (and keeps updating that one entry)
+function w6autosave(self, slug, title, plan, done, full) {
+  try {
+    if (!window.BT_SAVES || !window.BT_SAVES.autoSave) return;
+    var run = self.state.run; if (!run) { run = Date.now().toString(36); self.setState({ run: run }); }
+    clearTimeout(self._asT);
+    self._asT = setTimeout(function () {
+      window.BT_SAVES.autoSave(slug, { run: run, title: title, plan: plan, done: !!done, full: full || [] });
+      if (done && !self.state.savedAt) self.setState({ autoSaved: true, savedAt: Date.now() });
+    }, 700);
+  } catch (e) {}
+}
+// called from componentDidUpdate: saves (quietly) whenever what's stored changes and there's something in it
+function w6autotick(self, slug, has, done) {
+  if (!has || !self._last || self._last === self._lastAuto) return;
+  self._lastAuto = self._last; w6autosave(self, slug, self._title, self._plan, done, self._full);
+}
+function w6cap(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+// little language check: the words Sav teaches you to notice (Week 6 · Language)
+var W6_LANG = [
+  [/\bcan(?:'|’)?t\b|\bcannot\b/i, 'can’t', 'Swap “I can’t” for “How can I?” It turns a wall into a puzzle.'],
+  [/\btry(?:ing)?\b/i, 'try', '“Try” leaves a back door open. What would it look like if you just committed?'],
+  [/\bshould(?:n(?:'|’)?t)?\b/i, 'should', 'Says who? Whose rule is that, and does it actually serve you?'],
+  [/\b(always|never|everyone|everybody|no ?one|nobody|every time|nothing)\b/i, 'always / never', 'Always? Really? Find one time it wasn’t true. One counter-example cracks it open.'],
+  [/\bdon(?:'|’)?t want\b/i, 'don’t want', 'That’s what you don’t want. Your brain can’t look for a “don’t”. What do you want instead?'],
+  [/\bwon(?:'|’)?t\b|\bnot able\b|\bunable\b/i, 'won’t', 'How do you know? Are you putting an obstacle in your path before you’ve even started?']
+];
+function w6lang(text) { var t = String(text || ''); return W6_LANG.filter(function (x) { return x[0].test(t); }).map(function (x) { return { word: x[1], tip: x[2] }; }); }
+
+var TL_KEY = 'thought-ladder-v1';
+var TL_TEXT = ['thought', 'top', 'action'];
+var TL_SAVED = TL_TEXT.concat(['dir', 'rungs', 'focus', 'did', 'topB']);
+var TL_STARTERS = ['I’m learning how to…', 'It’s possible that…', 'I’m open to the idea that…', 'Some days I…', 'I’ve done hard things before, like…', 'I’m allowed to…', 'I’m becoming someone who…', 'I can find a way to…'];
+var TL_BLANK = { topB: 0, thought: '', top: '', action: '', dir: null, rungs: [{ t: '', b: 0, c: false }], focus: 0, did: false };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, JSON.parse(JSON.stringify(TL_BLANK)), { introOpen: w6intro(this, 'bt-intro-ladder'), celebrate: null, copied: '', confirmClear: false });
+  }
+  componentDidMount() { w6load(this, TL_KEY); }
+  componentDidUpdate() { w6store(this, TL_KEY, TL_SAVED); }
+  setRung(i, patch) { var r = (this.state.rungs || []).map(function (x) { return Object.assign({}, x); }); r[i] = Object.assign({}, r[i] || { t: '', b: 0 }, patch); this.setState({ rungs: r }); }
+  renderVals() {
+    var self = this, s = this.state, t = w6t;
+    var rungs = (s.rungs && s.rungs.length) ? s.rungs : [{ t: '', b: 0 }];
+    var lang = w6lang(s.thought);
+    var filledR = rungs.filter(function (r) { return t(r.t); });
+    var nums = w6numbers(['thought', 'top', 'rungs', 'act'], { thought: !!t(s.thought), top: !!t(s.top), rungs: filledR.length > 0, act: !!t(s.action) });
+    var common;
+    var view = rungs.map(function (r, i) {
+      var good = t(r.t) && r.b > 0;
+      return {
+        num: i + 1, name: i === 0 ? 'Your first step' : 'Your second step', text: r.t || '', cls: r.c ? 'tl-rung climbed' : 'tl-rung',
+        ph: i === 0 ? 'e.g. I’m learning how to do supermarkets in a way that works for me.' : 'One rung higher…',
+        onText: function (e) { self.setRung(i, { t: e.target.value }); }, focus: function () { if (self.state.focus !== i) self.setState({ focus: i }); },
+        canRemove: rungs.length > 1, remove: function () { var a = rungs.slice(); a.splice(i, 1); self.setState({ rungs: a, focus: 0 }); },
+        meter: [1,2,3,4,5,6,7,8,9,10].map(function (n) { var on = r.b === n; return { n: n, aria: n + ' out of 10', cls: on ? 'w6-m on' : 'w6-m', pressed: on ? 'true' : 'false', pick: function () { self.setRung(i, { b: on ? 0 : n }); } }; }),
+        note: !t(r.t) || !r.b ? '' : r.b < 5 ? 'That’s a great first step. Keep acting as if, and it’ll feel more believable every time.' : 'That’s a great second step. You’re nearly on the other side.', good: !!good,
+        climbCls: r.c ? 'ghost' : 'primary lime edge', climbLabel: r.c ? '✓ Climbed (tap to undo)' : 'I’ve climbed this rung',
+        climb: function () { self.setRung(i, { c: !r.c }); if (!r.c) common.celebrateFn('Rung climbed!', 'Your brain believes it now. Add the next rung, a little higher.'); }
+      };
+    });
+    var summary = [], add = function (l, v) { if (t(v)) summary.push({ label: l, text: t(v) }); };
+    add('Where I started', s.thought);
+    filledR.forEach(function (r, i) { summary.push({ label: (i === 0 ? 'First step' : 'Second step') + (r.b ? ' · ' + r.b + '/10 believable' : '') + (r.c ? ' · climbed ✓' : ''), text: t(r.t) }); });
+    add('Who I’m becoming', s.top); add('Acting as if', s.action);
+    common = w6common(self, { title: 'The Thought Ladder', summary: summary, blank: TL_BLANK, freshLabel: 'Start a new ladder' });
+    return Object.assign(w6vals(self, TL_TEXT), common, {
+      on: w6on(self, TL_TEXT), n: nums.n, done: nums.done,
+      lang: lang, hasLang: lang.length > 0,
+      dirChips: w6pick(self, 'dir', [['toward', 'Toward'], ['away', 'Away']]), isToward: s.dir === 'toward',
+      starters: TL_STARTERS.map(function (st) { return { label: st, cls: 'chip', pressed: 'false', pick: function () {
+        var a = rungs.map(function (x) { return Object.assign({}, x); }), f = Math.min(self.state.focus || 0, a.length - 1);
+        if (t(a[f].t)) { var e = a.findIndex(function (x) { return !t(x.t); }); if (e < 0 && a.length < 2) { a.push({ t: '', b: 0 }); e = a.length - 1; } if (e >= 0) f = e; }
+        a[f].t = st.replace('…', ' '); self.setState({ rungs: a, focus: f });
+      } }; }),
+      rungs: view, canAdd: rungs.length < 2,
+      topMeter: [1,2,3,4,5,6,7,8,9,10].map(function (n) { var on = s.topB === n; return { n: n, aria: n + ' out of 10', cls: on ? 'w6-m on' : 'w6-m', pressed: on ? 'true' : 'false', pick: function () { self.setState({ topB: on ? 0 : n }); } }; }),
+      topNote: !s.topB ? '' : s.topB >= 5 ? 'You’re closer than you think. One step will get you there.' : 'That’s okay, it’s a long way from here right now. Two steps will get you across.', addRung: function () { var a = rungs.slice(); a.push({ t: '', b: 0 }); self.setState({ rungs: a, focus: a.length - 1 }); },
+      ladBase: t(s.thought) || 'The thought', ladTop: t(s.top) || 'The other side',
+      ladRungs: rungs.map(function (r, i) { return { k: (i === 0 ? 'First step' : 'Second step') + (r.c ? ' ✓' : ''), t: t(r.t) || '…', cls: !t(r.t) ? 'tl-r empty' : (r.c ? 'tl-r climbed' : 'tl-r') }; }),
+      didIt: function () { self.setState({ did: true }); common.celebrateFn('That’s proof!', 'Every action makes the new thought a little more true. Pop it in your proof portfolio.'); }
+    });
+  }
+}
+
+</script>
+</body>
+</html>

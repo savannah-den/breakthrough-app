@@ -9,6 +9,7 @@
   var want = P.get('want'); if (want === 'group' && A.interests.indexOf('group') < 0) A.interests.push('group');
   if (want === 'community' && A.interests.indexOf('community') < 0) A.interests.push('community');
   if (want === '1:1' && A.interests.indexOf('1:1') < 0) A.interests.push('1:1');
+  function tx(v) { return String(v == null ? '' : v).trim(); }
   function keep() { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} }
 
   var WORTH = ['$1,000 - $2,000 AUD', '$2,000 - $3,000 AUD', '$3,000 - $4,000 AUD', 'Priceless: I\'m ready to invest whatever it takes to become them'];
@@ -27,33 +28,41 @@
     var a = [1000, 2000, 3000][i], b = a + 1000;
     return CUR === 'AUD' ? '$' + a.toLocaleString('en-AU') + ' – $' + b.toLocaleString('en-AU') + ' AUD' : money(a) + ' – ' + money(b) + ' ' + CUR + '  (A$' + (a / 1000) + '–' + (b / 1000) + 'K)'; }
   // field: [key, label, type, required, hint, placeholder]
+  // The same answers as before, in 7 lighter screens: most questions are a tap, with an optional "tell me more" box.
+  // field: [key, label, type, required, hint, placeholder, autocomplete, options]
+  //   'pick'  one tap (stored as the text of the choice)   'chips'  tap as many as fit (stored as "A, B, C")
+  //   the next field after a chips/pick can be an optional 'more' box: [key, label, 'more', false, '', placeholder]
   var STEPS = [
     { intro: true },
-    { kick: 'First up', h: 'What are you keen on?', p: 'Tick as many as you like. Not sure yet? Tick them all and we’ll work it out together.',
+    { kick: 'Step 1 · Your way in', h: 'Which ways in are you keen on?', p: 'Tick as many as you like. Not sure yet? Tick them all and we’ll work it out together.',
       fields: [['interests', '', 'interests', true]] },
-    { kick: 'The boring stuff 🥴', h: 'Let’s get the boring stuff out of the way first.', fields: [
-      ['first_name', 'What’s your first name?', 'text', true, '', 'First name', 'given-name'], ['last_name', 'Last name?', 'text', true, '', 'Last name', 'family-name'],
-      ['email', 'Email?', 'email', true, '', 'you@example.com', 'email'], ['phone', 'Phone number?', 'tel', true, 'With your country code, e.g. +61', '+61 4…', 'tel'],
-      ['instagram', 'Instagram handle', 'text', false, 'Optional', '@yourhandle']] },
-    { kick: 'Getting to know you', h: 'The questions in this form are very intentional.', p: 'They might seem a bit intrusive, but we’re divergent, we like to know each other in depth right? Surface level, not for us! 🤣 The more I get to know you, the easier it is to work out if the program is right for you. The last thing I want is your time being wasted. ❤️',
-      fields: [['age', 'How many years of life have you lived?', 'text', true, 'aka your age lol 😂', ''], ['location', 'Where are you located?', 'text', true, 'City and country please', 'e.g. Brisbane, Australia', 'address-level2'],
-        ['work', 'What do you do for a living?', 'textarea', true, 'Career, study, job, business etc', '']] },
-    { kick: 'Your brain', h: 'A little about your beautiful brain', fields: [
-      ['diagnosis', 'What is your specific diagnosis?', 'radio', true, '', '', '', ['ADHD', 'Autism', 'AuDHD', 'Going through diagnosis / self-identified']],
-      ['otherDiagnosis', 'Any other additional diagnosis?', 'text', false, 'Optional', ''],
-      ['pronouns', 'What are your pronouns?', 'radio', true, '', '', '', ['She/Her', 'They/Them', 'He/Him']]] },
-    { kick: 'Your people ❤️', h: 'Who are the important people in your life?', fields: [
-      ['kids', 'Do you have kids? If so, how many, their ages and names', 'text', false, 'ps. dogs definitely count… 🐶', ''],
-      ['partner', 'Do you have a partner/spouse? Are they also neurodivergent?', 'text', true, '', ''],
-      ['partnerWork', 'What do they do for a living?', 'text', false, 'Skip if no partner', '']] },
-    { kick: 'Real talk', h: 'What are your biggest challenges right now?', fields: [['challenges', 'What’s impacting you the most in life?', 'textarea', true, '', 'Brain dump away. No wrong answers.']] },
-    { kick: 'Real talk', h: 'What have you tried so far?', fields: [['tried', 'What have you tried to overcome your challenges?', 'textarea', false, 'Therapy, psychology, other programs, Instagram hacks, medication, etc.', '']] },
-    { kick: '🪄 Magic wand time', h: 'If you could master one thing in this program, what would it be?', fields: [['wand', '', 'textarea', true, '', 'The one thing…']] },
-    { kick: 'Future you', h: 'When you picture your ideal future self, how do they feel?', fields: [['future', '', 'textarea', true, '', 'Calm? Confident? Free?']] },
-    { kick: 'Worth it?', h: 'What is becoming that person worth to you?', p: function () { return 'Currency in ' + curName(curNow()); }, fields: [['worth', '', 'radio', true, '', '', '', WORTH]] },
-    { kick: 'Last one!', h: 'What does it mean to you to be given a chance to change?', p: 'Sav gets a lot of applications, so if you want to be seriously considered, here is where you tell her how badly you want this.',
-      small: 'She reads all the applications and hand picks the people she knows she can create the biggest transformations for. That requires a level of commitment to changing from your end that she can’t create for you. You need to want it for her to be able to support you getting it.',
-      fields: [['commitment', '', 'textarea', true, '', 'Tell her how badly you want this…']] },
+    { kick: 'Step 2 · The boring stuff 🥴', h: 'Where can I reach you?', fields: [
+      ['first_name', 'First name', 'text', true, '', 'First name', 'given-name'], ['last_name', 'Last name', 'text', true, '', 'Last name', 'family-name'],
+      ['email', 'Email', 'email', true, '', 'you@example.com', 'email'], ['phone', 'Phone', 'tel', true, 'With your country code, e.g. +61', '+61 4…', 'tel'],
+      ['instagram', 'Instagram (optional)', 'text', false, '', '@yourhandle']] },
+    { kick: 'Step 3 · A bit about you', h: 'Tell me a little about you', p: 'Tap what fits. Surface level? Not for us! 🤣',
+      fields: [['age', 'How many years of life have you lived?', 'pick', true, '', '', '', ['Under 25', '25–34', '35–44', '45–54', '55+']],
+        ['location', 'Where are you?', 'text', true, '', 'City and country, e.g. Brisbane, Australia', 'address-level2'],
+        ['work', 'What do you do for a living?', 'text', true, '', 'Career, study, business, stay-at-home parent…'],
+        ['diagnosis', 'Your beautiful brain', 'pick', true, '', '', '', ['ADHD', 'Autism', 'AuDHD', 'Going through diagnosis / self-identified']],
+        ['otherDiagnosis', 'Anything else? (optional)', 'more', false, '', 'Any other diagnosis'],
+        ['pronouns', 'Your pronouns', 'pick', true, '', '', '', ['She/Her', 'They/Them', 'He/Him']]] },
+    { kick: 'Step 4 · Your people ❤️', h: 'Who’s in your world?',
+      fields: [['partner', 'Do you have a partner?', 'pick', true, '', '', '', ['Single', 'Yes, and they’re neurodivergent too', 'Yes, they’re not neurodivergent', 'Yes, not sure if they are']],
+        ['partnerWork', 'What do they do for a living? (optional)', 'more', false, '', 'Skip if no partner'],
+        ['kids', 'Kids? Names and ages (optional)', 'more', false, 'ps. dogs definitely count… 🐶', 'e.g. Ruby 6, Max 3, and Bear the dog']] },
+    { kick: 'Step 5 · Real talk', h: 'What’s weighing on you most right now?', p: 'Tap everything that fits. No wrong answers.',
+      fields: [['challenges', '', 'chips', true, '', '', '', ['Overwhelm', 'Anxiety', 'Overthinking', 'Burnout', 'Procrastination', 'Rejection sensitivity', 'People pleasing', 'Not feeling good enough', 'Meltdowns or shutdowns', 'Big emotions', 'Relationships', 'Work or career', 'Money', 'Lost who I am']],
+        ['challengesMore', 'Tell me more (optional)', 'more', false, '', 'Brain dump away…'],
+        ['tried', 'What have you tried so far?', 'chips', false, '', '', '', ['Therapy or psychology', 'Medication', 'Coaching', 'Courses or books', 'Instagram hacks', 'Nothing yet']],
+        ['triedMore', 'How did it go? (optional)', 'more', false, '', 'What helped, what didn’t…']] },
+    { kick: 'Step 6 · 🪄 Future you', h: 'Picture the future you', fields: [
+      ['future', 'When you picture your ideal future self, how do they feel?', 'chips', true, '', '', '', ['Calm', 'Confident', 'Free', 'Energised', 'Proud', 'At peace', 'Seen', 'In control', 'Joyful', 'Like myself again']],
+      ['futureMore', 'Anything else about them? (optional)', 'more', false, '', 'What they do, how they live…'],
+      ['wand', 'If you could master one thing in this program, what would it be?', 'text', true, '', 'The one thing…']] },
+    { kick: 'Step 7 · Last one! 🎉', h: 'What is becoming them worth to you?', p: function () { return 'Currency in ' + curName(curNow()); },
+      fields: [['worth', '', 'radio', true, '', '', '', WORTH],
+        ['commitment', 'And why now? What would it mean to be given a chance to change?', 'textarea', true, 'A few honest sentences is perfect. I read every one.', 'Tell me why now…']] },
     { done: true }
   ];
   var BALL = '<svg class="ball" viewBox="-24 -28 48 52" aria-hidden="true"><g class="bob"><path d="M-17 20 C-19 -2 -11 -15 0 -15 C11 -15 19 -2 17 20 Z" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.6"/><circle cx="-5.5" cy="0" r="2" fill="#1F1412"/><circle cx="5.5" cy="0" r="2" fill="#1F1412"/><path d="M-5 6 q5 4.5 10 0" fill="none" stroke="#1F1412" stroke-width="1.8" stroke-linecap="round"/><circle cx="-10" cy="5" r="2.6" fill="#E8338A" opacity=".5"/><circle cx="10" cy="5" r="2.6" fill="#E8338A" opacity=".5"/></g></svg>';
@@ -74,16 +83,16 @@
     /* worth */ '<svg viewBox="0 0 200 120"><g class="bob"><path d="M100 18 l34 30 l-34 56 l-34 -56 z" fill="#BFD7F2" class="f"/><path class="s" d="M66 48 h68 M100 18 l-12 30 l12 56 l12 -56 z"/></g>' + SP(48, 36, 9) + SP(156, 30, 8, '#F4C2F7', 'b') + SP(150, 92, 6, '#F1F9A6', 'c') + '</svg>',
     /* rocket */ '<svg viewBox="0 0 200 120"><g class="bob"><path d="M100 10 C124 30 128 66 116 92 H84 C72 66 76 30 100 10Z" fill="#FFF" class="f"/><circle cx="100" cy="48" r="10" fill="#BFD7F2" class="f"/><path d="M84 76 l-16 18 l18 -2 z M116 76 l16 18 l-18 -2 z" fill="#E8338A" class="f"/><path d="M90 94 l10 20 l10 -20" fill="#F28C3B" class="f"/></g>' + SP(48, 40, 8) + SP(154, 28, 7, '#F4C2F7', 'b') + '</svg>',
     /* done */ '<svg viewBox="0 0 220 120"><g class="bob">' + BLOB(110, 70, '#F4C2F7', 2.1, '<path class="wave" d="M15 2 l12 -14" stroke="#1F1412" stroke-width="2.6" stroke-linecap="round"/><path d="M-15 2 l-12 -14" stroke="#1F1412" stroke-width="2.6" stroke-linecap="round"/>') + '</g>' + SP(46, 30, 10) + SP(176, 26, 9, '#F4C2F7', 'b') + SP(184, 86, 7, '#E8338A', 'c') + SP(36, 86, 6, '#BFD7F2', 'b') + '</svg>'];
-  var SAY = ['Hey! I’m Sav. Grab a cuppa, this takes about 5 minutes.', 'Not sure yet? Tick them all and we’ll work it out together.', 'Boring bit first, I promise it gets juicier.', 'We’re divergent. Surface level? Not for us! 🤣',
-    'However your brain is wired, it’s welcome here.', 'Dogs definitely count. 🐶', 'Brain dump away. No wrong answers.', 'No judgement. Every attempt taught you something.', 'Dream big. This is your wish.',
-    'Close your eyes for a sec and picture them.', 'Be honest. There’s no wrong answer here either.', 'Last one! You’re nearly there. 🎉', ''];
-  function artEl(n) { var d = el('div', { class: 'art', 'aria-hidden': 'true' }); d.innerHTML = ART[n] || ''; return d; }
+  var SAY = ['Hey! I’m Sav. Grab a cuppa, this takes about 5 minutes.', 'Not sure yet? Tick them all and we’ll work it out together.', 'Boring bit first, I promise it gets juicier.', 'However your brain is wired, it’s welcome here.',
+    'Dogs definitely count. 🐶', 'No judgement. Every attempt taught you something.', 'Close your eyes for a sec and picture them.', 'Last one! You’re nearly there. 🎉', ''];
+  var ARTN = [0, 1, 2, 4, 5, 6, 9, 10, 12]; // which picture goes with each step
+  function artEl(n) { var d = el('div', { class: 'art', 'aria-hidden': 'true' }); d.innerHTML = ART[ARTN[n] != null ? ARTN[n] : n] || ''; return d; }
   function sayEl(n) { if (!SAY[n]) return null; var d = el('div', { class: 'say' }); d.innerHTML = BALL; d.appendChild(el('span', { class: 'bub', text: SAY[n] })); return d; }
   function confetti() { var c = el('div', { class: 'confetti', 'aria-hidden': 'true' }); var cols = ['#F1F9A6', '#F4C2F7', '#E8338A', '#BFD7F2', '#F28C3B']; for (var k = 0; k < 60; k++) { var x = el('i'); x.style.left = Math.random() * 100 + '%'; x.style.background = cols[k % cols.length]; x.style.animationDelay = (Math.random() * 1.2) + 's'; c.appendChild(x); } document.body.appendChild(c); setTimeout(function () { c.remove(); }, 4500); }
   var ICO = { community: '💬', group: '👯', '1:1': '💗', ADHD: '⚡', Autism: '🧩', AuDHD: '🌈' };
-  var INT = [['community', 'The community program', 'Self-paced lessons in the Breakthrough app + the online community. Early access when doors open.'],
-    ['group', 'The intimate group program', 'Small group, live weekly coaching calls with me for 8 weeks, plus the app and community.'],
-    ['1:1', '1:1 with Sav', 'Private coaching, built completely around you. Limited spots.']];
+  var INT = [['community', 'Self-paced', 'Every lesson and tool in the Breakthrough app, for life, plus the community board. Start the day doors open.'],
+    ['group', 'The group', '8 weeks of live weekly calls with me, my voice notes and WhatsApp support. Only 15 spots.'],
+    ['1:1', '1:1 with Sav', 'A private hour with me every week, built completely around you. Limited spots.']];
 
   var i = Math.min(+A._step || 0, STEPS.length - 2), card = document.getElementById('card');
   function el(tag, attrs, kids) {
@@ -98,6 +107,12 @@
     var k = f[0], label = f[1], t = f[2], req = f[3], hint = f[4], ph = f[5], ac = f[6], id = 'f-' + k;
     var lab = label ? el('label', { class: 'q', for: t === 'radio' || t === 'interests' ? null : id }, [label + (req ? '' : ''), hint ? el('small', { text: hint }) : null]) : (hint ? el('p', { class: 'note', text: hint }) : null);
     if (t === 'interests') return el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { class: 'q', text: 'I’m interested in…', style: 'padding:0' }), el('div', { class: 'opts' }, INT.map(function (x) { return opt('checkbox', 'interests', x[0], x[1], x[2], A.interests.indexOf(x[0]) >= 0); }))]);
+    if (t === 'pick' || t === 'chips') {
+      var cur = t === 'chips' ? String(A[k] || '').split(', ').filter(Boolean) : [A[k]];
+      return el('fieldset', { class: 'pickset' }, [label ? el('legend', { class: 'q' }, [label, hint ? el('small', { text: hint }) : null]) : null,
+        el('div', { class: 'pills' + (t === 'chips' ? ' multi' : '') }, f[7].map(function (x) { var inp = el('input', { type: t === 'chips' ? 'checkbox' : 'radio', name: k, value: x }); inp.checked = cur.indexOf(x) >= 0; return el('label', { class: 'pill' }, [inp, el('span', { text: x })]); }))]);
+    }
+    if (t === 'more') { var mi = el('textarea', { id: id, name: k, rows: '2', class: 'more', placeholder: ph || null }); mi.value = A[k] || ''; return el('div', { class: 'morebox' }, [el('label', { class: 'q sm', for: id }, [label, hint ? el('small', { text: hint }) : null]), mi]); }
     if (t === 'radio') return el('fieldset', { style: 'border:0;padding:0;margin:0' }, [label ? el('legend', { class: 'q', text: label, style: 'padding:0' }) : null, el('div', { class: 'opts' }, f[7].map(function (x, n) { return opt('radio', k, x, k === 'worth' ? worthLabel(n) : x, '', A[k] === x); }))]);
     var inp = t === 'textarea' ? el('textarea', { id: id, name: k, placeholder: ph || null, 'aria-label': label ? null : 'Your answer' }) : el('input', { id: id, name: k, type: t, placeholder: ph || null, autocomplete: ac || null });
     inp.value = A[k] || ''; return el('div', null, [lab, inp]);
@@ -106,7 +121,8 @@
     (s.fields || []).forEach(function (f) {
       var k = f[0];
       if (f[2] === 'interests') A.interests = [].slice.call(card.querySelectorAll('input[name=interests]:checked')).map(function (x) { return x.value; });
-      else if (f[2] === 'radio') { var c = card.querySelector('input[name="' + k + '"]:checked'); A[k] = c ? c.value : ''; }
+      else if (f[2] === 'radio' || f[2] === 'pick') { var c = card.querySelector('input[name="' + k + '"]:checked'); A[k] = c ? c.value : ''; }
+      else if (f[2] === 'chips') A[k] = [].slice.call(card.querySelectorAll('input[name="' + k + '"]:checked')).map(function (x) { return x.value; }).join(', ');
       else { var n = card.querySelector('[name="' + k + '"]'); if (n) A[k] = n.value.trim(); }
     }); keep();
   }
@@ -119,17 +135,15 @@
   function draw() {
     var s = STEPS[i], qs = STEPS.length - 2; card.innerHTML = '';
     var pc = Math.round((s.done ? 1 : i / (qs + 1)) * 100); document.getElementById('bar').style.width = pc + '%'; var rn = document.getElementById('runner'); if (rn) rn.style.left = 'calc(' + pc + '% + ' + (pc < 4 ? 14 : pc > 96 ? -14 : 0) + 'px)';
-    document.getElementById('stepn').textContent = s.intro || s.done ? '' : 'Question ' + i + ' of ' + qs + ' · saves as you go';
+    document.getElementById('stepn').textContent = s.intro || s.done ? '' : 'Step ' + i + ' of ' + qs + ' · about ' + Math.max(1, qs - i + 1) + ' min left · saves as you go';
     if (s.intro) {
       var spots = el('div', { class: 'spots', 'aria-hidden': 'true' }); for (var k = 0; k < 15; k++) spots.appendChild(el('i'));
       card.appendChild(el('div', { class: 'sheet' }, [artEl(0), sayEl(0), el('p', { class: 'kick', text: 'Rewiring your neurospicy brain 🧠' }), el('h1', null, ['The 8 week ', el('em', { text: 'neurodivergent breakthrough' }), ' application']),
-        el('p', { text: 'The program runs for 8 weeks, with a maximum of 15 people in each group. You have nothing to lose and a whole new life to gain.' }),
+        el('p', { text: 'Doors open 1 February. Applying secures your seat: first pick of the 15 group spots, and a call with me in January. It doesn’t lock you in.' }),
         el('p', { class: 'kick', text: '➔ Only 15 spaces, and one of them could be YOURS' }), spots,
         el('div', { class: 'perks' }, [el('div', null, [el('b', { text: '🔑 Early access. ' }), 'Doors open for you before everyone else.']), el('div', null, [el('b', { text: '🎟️ First pick of the spaces. ' }), 'Applicants are offered spots first.']),
           el('div', null, [el('b', { text: '💌 A personal reply from me. ' }), 'I read every single one.']), el('div', null, [el('b', { text: '🧠 Built around you. ' }), 'Your answers shape what we cover.'])]),
-        el('p', { text: 'If nothing changes, nothing changes. If you commit to wanting change, I’ll teach you how.' }),
-        el('p', { class: 'note', text: 'Also, you’re ADHD… you could procrastinate this easy 5-minute form for weeks, or you could do it now and get an instant dopamine hit. 😉 It saves as you go, so you can come back to it.' }),
-        el('p', { class: 'kick', text: 'How bad do you want to change? 👇' }),
+        el('p', { class: 'note', text: '7 quick steps, mostly taps, about 5 minutes. It saves as you go, so you can come back to it. (Or do it now and get the dopamine hit 😉)' }),
         el('div', { class: 'nav' }, [el('span'), el('button', { type: 'submit', class: 'btn', text: 'I need change →' })])]));
     } else if (s.done) {
       try { localStorage.removeItem(KEY); } catch (e) {}
@@ -150,10 +164,8 @@
         el('div', { class: 'next' }, [el('h3', { text: '3. 🔑 Early access' }), el('p', { text: 'When doors open, you’ll hear before anyone else.' })]),
         el('p', { text: 'I cannot wait to talk to you further. ❤️ Sav xx', style: 'margin-top:18px' }),
         el('h2', { text: 'In the meantime… 🦋', style: 'margin-top:26px' }),
-        el('div', { class: 'next' }, [el('h3', { text: '📱 Get a head start with Self-paced' }), el('p', { text: 'You could wait for the program, or you could get a head start with the self-paced version of the program. If you decide to come on board for the community, group or 1:1 version, Sav will make sure the price of the self-paced course is discounted for you.' }),
-          el('p', { class: 'soon', text: '⏳ Coming soon: you’re on the waitlist, so you’ll get notified when it’s live.' })]),
-        el('div', { class: 'next' }, [el('h3', { text: '🦋 Or try the mini courses' }), el('p', { text: 'Set yourself up for success and Money mindset: both are included inside the program.' }),
-          el('p', { class: 'soon', text: '⏳ Coming soon: you’re on the waitlist, so you’ll get notified when they’re live.' })]),
+        el('div', { class: 'next' }, [el('h3', { text: '📞 Want to chat sooner?' }), el('p', { text: 'Book your call with me now and we’ll talk about which way in is right for you.' }),
+          el('div', { class: 'links' }, [el('a', { href: 'https://calendly.com/savannah-colourmeneurospicy/6weekbreakthrough', target: '_blank', rel: 'noopener', text: 'Book my call →' })])]),
         el('div', { class: 'next' }, [el('h3', { text: '💛 Or start with Love your ADHD' }), el('p', { text: 'My course for learning to understand, accept and actually love the way your brain works. You can start it today.' }),
           el('div', { class: 'links' }, [el('a', { href: 'https://colourmeneurospicy.com.au/products/love-your-adhd', target: '_blank', rel: 'noopener', text: 'Love your ADHD →' })])]),
         el('div', { class: 'next' }, [el('h3', { text: '🎧 Or listen to the FREE podcast' }), el('p', { text: 'Where I talk about some of what you’ll learn inside the program.' }), pod])]));
@@ -179,6 +191,8 @@
     var btn = card.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     var hp = card.querySelector('.hp');
     var answers = {}; ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram'].forEach(function (k) { answers[k] = A[k] || ''; });
+    var join = function (a, b) { return [a, b].filter(function (x) { return tx(x); }).join('. '); };
+    answers.challenges = join(A.challenges, A.challengesMore); answers.tried = join(A.tried, A.triedMore); answers.future = join(A.future, A.futureMore);
     var country = String(A.location || '').split(',').pop().trim();
     if (window.BT_APPLY_PREVIEW) { setTimeout(function () { i = STEPS.length - 1; draw(); }, 500); return; }
     fetch('/.netlify/functions/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'apply', id: LID || A._id || null, first_name: A.first_name, last_name: A.last_name, email: A.email, phone: A.phone, country: A.country || country, interests: A.interests, answers: answers, website: hp ? hp.value : '' }) })

@@ -224,6 +224,58 @@
     }
   },
   {
+    "id": "fwp",
+    "cover": "#FBE6FC",
+    "week": 5,
+    "title": "For What Purpose?",
+    "desc": "Find the hidden need behind a pattern or an excuse, and a better way to meet it.",
+    "href": "/tools/for-what-purpose.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 6 · Lessons 1 + 2: Secondary Gain and Excuses",
+      "text": "Something you keep doing, avoiding or feeling? Turn it over four ways until the real reason shows up, then choose what you’ll do instead and make a plan you’ll actually follow."
+    }
+  },
+  {
+    "id": "exitthink",
+    "cover": "#DCEFF7",
+    "week": 5,
+    "title": "The Exit Plan",
+    "desc": "Six exits for the loops your brain gets stuck in: overthinking, the inner critic, replaying the past, assumptions, indecision and what ifs.",
+    "href": "/tools/exit-overthinking.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 6 · Lesson 4: Thoughts vs Thinking",
+      "text": "The thought is neutral. The thinking is the story you add. You can’t solve a problem in the same box you created it in, so get it out of your head, change your state, then choose thinking that moves you forward."
+    }
+  },
+  {
+    "id": "ladder",
+    "cover": "#F1F9A6",
+    "week": 5,
+    "title": "The Thought Ladder",
+    "desc": "Climb from a limiting thought to one you can believe, one rung at a time.",
+    "href": "/tools/thought-ladder.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 6 · Lesson 5: The Thought Ladder",
+      "text": "Don’t leap the canyon, climb. Each rung is a thought just a little more expansive than the last, and still believable. Act as if it’s true, give your brain proof, then climb the next one."
+    }
+  },
+  {
+    "id": "reframe",
+    "cover": "#FFD9A8",
+    "week": 5,
+    "title": "The Reframe Generator",
+    "desc": "Stuck on a belief you can’t shift? Get a handful of new angles made for it.",
+    "href": "/tools/reframe-generator.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 6 · Lessons 6 to 8: Language, Reframes and Duality",
+      "text": "Change the frame and you change the meaning. Pop in the belief that’s got you stuck and you’ll get a few angles picked for it, until one glitches your brain in the best way. Feel the feeling first. Both things get to be true."
+    }
+  },
+  {
     "id": "star",
     "cover": "#F1F9A6",
     "week": 7,

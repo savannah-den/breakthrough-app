@@ -59,6 +59,8 @@
     var T = [['plan', 'My plan', '#Vagal', 'vagal'], ['dose', 'DOSE', '#Dose', 'dose'], ['breathe', 'Breathe', '#Breathe', 'breathe'], ['pause', 'Pause', '#Pause', 'pause'], ['move', 'Move', '#Move', 'move']];
     return h('nav', { class: 'vg-tabs', 'aria-label': 'Vagal Tone Workout' }, T.map(function (t) { var on = t[0] === active, lk = t[0] !== 'plan' && !partOpen(t[0]); return h('a', { class: 'vg-tab' + (on ? ' on' : '') + (lk ? ' lock' : ''), href: t[2], 'aria-current': on ? 'page' : null, 'aria-label': lk ? t[1] + ' (locked until you reach it in the course)' : null }, [kit.emblem(t[3]), h('span', { text: (lk ? '🔒 ' : '') + t[1] })]); }));
   }
+  // the first time they open a part it's a page on its own; the series menu shows once they've done it
+  function seriesOn(r) { try { if (tried(r)) return true; if (r === 'dose') return doseData().plan.length > 0; var d = rd(K[r]) || {}; return !!((d.menu || []).length || (d.when || []).length || (d.plan || []).length); } catch (e) { return true; } }
   function chipRow(opts, cur, onPick, label) {
     return h('div', { class: 'vg-chips', role: 'radiogroup', 'aria-label': label }, opts.map(function (o) {
       var on = cur === o[0];
@@ -204,7 +206,6 @@
     boot();
     var wrap = shell(root, 'Vagal Tone Workout · Breathe', 'Breathe', 'Your breath is the remote control for your nervous system.');
     wrap.insertBefore(hero('breathe'), wrap.firstChild);
-    wrap.appendChild(seriesTabs('breathe'));
     var res = kit.resource('breathe') || {}, toolSec;
     function useIt(p, mins, state) { bs.p = p; bs.mins = mins; bs.state = state || ''; drawTool(); setTimeout(function () { toolSec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); }
     // 1. the two go-to breaths, each with its why and when
@@ -471,13 +472,12 @@
   var DOSE_ANCHOR = { D: ['#5BAEB7', 'the reward chemical'], O: ['#D9719F', 'the love hormone'], S: ['#F2A05A', 'the mood stabiliser'], E: ['#F0604D', 'the pain killer'] };
   function doseAnchor(cur) { return h('div', { class: 'ds-anchor', 'aria-label': 'D for dopamine, the reward chemical. O for oxytocin, the love hormone. S for serotonin, the mood stabiliser. E for endorphins, the pain killer.' }, ['D', 'O', 'S', 'E'].map(function (L) { return h('span', { class: 'ds-an' + (cur === L ? ' on' : ''), style: '--a:' + DOSE_ANCHOR[L][0] }, [h('b', { text: L }), h('span', { class: 'ds-an-n', text: DOSE[L].name }), h('span', { class: 'ds-an-q', text: '“' + DOSE_ANCHOR[L][1] + '”' })]); })); }
   function tagIcons(t) { var o = []; if (t.indexOf('q') >= 0) o.push(['⏱', 'quick']); if (t.indexOf('n') >= 0) o.push(['✨', 'something new']); if (t.indexOf('f') >= 0) o.push(['👯', 'with a friend']); if (t.indexOf('p') >= 0) o.push(['💞', 'with my partner']); if (t.indexOf('b') >= 0) o.push(['🌈', 'from your Breakthrough program']); return o; }
-  function itemLabel(it) { return h('span', { class: 'ds-it-l' }, [h('span', { class: 'ds-it-t', text: it.text }), h('span', { class: 'ds-it-m' }, [it.mins ? it.mins + ' min' : 'all day'].concat(tagIcons(it.tags || '').map(function (x) { return h('span', { title: x[1], 'aria-label': x[1], text: ' ' + x[0] }); })))]); }
+  function itemLabel(it) { return h('span', { class: 'ds-it-l' }, [h('span', { class: 'ds-it-t', text: it.text }), h('span', { class: 'ds-it-m' }, [it.mins ? it.mins + ' min' : 'all day'].concat([].map(function (x) { return h('span', { title: x[1], 'aria-label': x[1], text: ' ' + x[0] }); })))]); }
   function letterArt(L) { var s = h('span', { class: 'ds-art', style: '--c:' + DOSE[L].col }); s.innerHTML = window.BT_HAND ? window.BT_HAND.wrap(LETTER_ART[L], 'bt-hand') : LETTER_ART[L]; return s; }
   function Dose(root) {
     boot();
     var wrap = shell(root, 'Vagal Tone Workout · DOSE', 'Your daily DOSE', 'Dopamine, oxytocin, serotonin, endorphins. Feed your brain the good stuff on purpose.');
     wrap.insertBefore(hero('dose'), wrap.firstChild);
-    wrap.appendChild(seriesTabs('dose'));
     try { var sv = JSON.parse(localStorage.getItem('__bt_ds') || 'null'); if (sv && !ds.tab) { ds.tab = sv.tab; ds.card = sv.card || 0; } } catch (e) {}
     var d0 = doseData(), setUp = function () { var x = doseData(); return x.loves.length && x.plan.length; }; if (!ds.tab) ds.tab = !d0.loves.length ? 'learn' : !d0.plan.length ? 'routine' : 'home';
     var tabs = h('div', { class: 'ds-tabs', role: 'tablist' }), body = h('div', { class: 'ds-body' });
@@ -488,8 +488,11 @@
       setTimeout(function () { var went = false; try { went = window.BT_COURSE.activityDone('dose'); } catch (x) {} if (!went) { try { var f = kit.lessonForRes('dose'); if (f) kit.markDone(f.l.id); } catch (x) {} toast('DOSE saved. It’s on your Home page in Today’s reps.'); location.hash = '#Vagal'; } }, 350);
     } }), h('span', { class: 'ds-end-s', text: 'Everything you’ve picked is saved here. Come back any time from My plan, Home or Resources.' })]));
     var TABS0 = [['learn', 'Step 1 · Build my menu'], ['routine', 'Step 2 · Choose my daily DOSE'], ['home', 'Step 3 · Where it lives']], TABS = TABS0;
-    function go(t) { ds.tab = t; draw(); try { tabs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
-    function draw() {
+    function go(t) { ds.tab = t; loud = true; draw(); try { tabs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+    // ticks and picks redraw quietly in place (no fade-in, same scroll spot); only moving between steps animates
+    var loud = true;
+    function draw() { var y0 = window.scrollY, q = !loud; loud = false; wrap.classList.toggle('ds-quiet', q); draw0(); if (q) try { window.scrollTo(0, y0); } catch (e) {} }
+    function draw0() {
       try { localStorage.setItem('__bt_ds', JSON.stringify({ tab: ds.tab, card: ds.card })); } catch (e) {}
       tabs.innerHTML = '';
       if (setUp()) {
@@ -518,7 +521,7 @@
       body.appendChild(stepHead('1', 'Build your full DOSE menu', 'Go through each letter and pick everything you’d love. At least 3 from each time group, so you’ve got options on busy days and slow ones.'));
       var LS = ['intro', 'D', 'O', 'S', 'E'], i = Math.min(ds.card, 4), L = LS[i];
       if (L !== 'intro') body.appendChild(doseAnchor(L));
-      body.appendChild(h('div', { class: 'ds-dots', 'aria-label': 'Card ' + (i + 1) + ' of 5' }, LS.map(function (x, j) { return h('button', { class: 'ds-dot' + (j === i ? ' on' : '') + (x !== 'intro' && letterDone(x) ? ' done' : ''), type: 'button', 'aria-label': x === 'intro' ? 'Start' : DOSE[x].name + (x !== 'intro' && letterDone(x) ? ', done' : ''), text: x === 'intro' ? '★' : (letterDone(x) && j !== i ? '✓' : x), onclick: function () { ds.card = j; draw(); } }); })));
+      body.appendChild(h('div', { class: 'ds-dots', 'aria-label': 'Card ' + (i + 1) + ' of 5' }, LS.map(function (x, j) { return h('button', { class: 'ds-dot' + (j === i ? ' on' : '') + (x !== 'intro' && letterDone(x) ? ' done' : ''), type: 'button', 'aria-label': x === 'intro' ? 'Start' : DOSE[x].name + (x !== 'intro' && letterDone(x) ? ', done' : ''), text: x === 'intro' ? '★' : (letterDone(x) && j !== i ? '✓' : x), onclick: function () { ds.card = j; loud = true; draw(); } }); })));
       var card = h('section', { class: 'ds-card' + (L !== 'intro' ? ' l' + L : ''), style: L !== 'intro' ? '--c:' + DOSE[L].col : '' });
       if (L === 'intro') {
         card.appendChild(h('img', { class: 'ds-chart', src: IMG + 'dose-chart.jpg', alt: 'DOSE: Dopamine, the reward chemical. Oxytocin, the love hormone. Serotonin, the mood stabiliser. Endorphins, the pain killer.' }));
@@ -527,7 +530,7 @@
         card.appendChild(h('p', { text: 'Your daily DOSE is the proper meal. Here’s how it works:' }));
         card.appendChild(h('ol', { class: 'ds-steps' }, [h('li', null, [h('b', { text: 'Build your full menu. ' }), 'Everything you’d love, across all four letters.']), h('li', null, [h('b', { text: 'Choose your daily DOSE. ' }), 'Pick one ready-made plan, or build your own. Tiny, so you can do it every day.']), h('li', null, [h('b', { text: 'See where it lives. ' }), 'On your DOSE page and your Home page, ready to tick off each day. Want more? Ask Sav for a wildcard plan.'])]));
         card.appendChild(h('details', { class: 'ds-learn', open: 'open' }, [h('summary', { text: 'The big takeaway' }), h('div', { class: 'ds-learn-b' }, [h('p', { text: 'Next time you catch yourself doom scrolling, searching the cupboards, online shopping, chasing stimulation or craving attention, pause and ask:' }), h('p', { class: 'ds-q', text: '“What need am I actually trying to meet?”' }), h('p', { text: 'Maybe you’re not lazy. Maybe you’re not broken. Maybe your brain is just looking for dopamine, oxytocin, serotonin or endorphins. And now you’re building a menu of healthier ways to meet those needs.' })])]));
-        card.appendChild(h('button', { class: 'bt-btn lime', type: 'button', text: 'Let’s build my menu →', onclick: function () { ds.card = 1; draw(); } }));
+        card.appendChild(h('button', { class: 'bt-btn lime', type: 'button', text: 'Let’s build my menu →', onclick: function () { ds.card = 1; loud = true; draw(); } }));
         body.appendChild(card); return;
       }
       var G = DOSE[L], d = doseData(), counts = tierCounts(L);
@@ -538,7 +541,6 @@
       lrn.addEventListener('toggle', function () { ds.learnOpen = ds.learnOpen || {}; ds.learnOpen[L] = lrn.open; });
       card.appendChild(lrn);
       card.appendChild(h('div', { class: 'ds-pick-h' }, [h('b', { text: 'Pick everything you’d love' }), h('span', { class: 'ds-count', text: d.loves.filter(function (id) { return id.charAt(0) === L; }).length + ' picked' })]));
-      card.appendChild(h('p', { class: 'ds-key', text: '⏱ quick  ✨ something new  👯 with a friend  💞 with my partner  🌈 from your Breakthrough program' }));
       TIERS.forEach(function (t) {
         var list = G.items.map(function (it, j) { return [it, j]; }).filter(function (x) { return t[3](x[0][1]); });
         if (!list.length) return;
@@ -548,7 +550,7 @@
       });
       var ready = letterDone(L);
       if (!ready) card.appendChild(h('p', { class: 'ds-need', text: 'Pick at least 3 from each time group to keep going. Choose the ones you’d genuinely enjoy.' }));
-      card.appendChild(h('div', { class: 'ds-nav' }, [h('button', { class: 'bt-btn ghost', type: 'button', text: '← Back', onclick: function () { ds.card = i - 1; draw(); } }), h('button', { class: 'bt-btn ' + (ready ? 'lime' : 'dim'), type: 'button', 'aria-disabled': ready ? 'false' : 'true', text: i < 4 ? 'Next: ' + DOSE[LS[i + 1]].name + ' →' : 'Step 1 done: see my menu →', onclick: function () { if (!ready) { toast('Pick at least 3 from each time group first.'); return; } if (i < 4) { ds.card = i + 1; draw(); window.scrollTo(0, 0); } else { ds.card = 0; kit.party('Your DOSE menu is ready!', 'Everything you picked is on your menu. Step 2: build a tiny daily minimum from it.', 'Let’s go'); go('routine'); } } })]));
+      card.appendChild(h('div', { class: 'ds-nav' }, [h('button', { class: 'bt-btn ghost', type: 'button', text: '← Back', onclick: function () { ds.card = i - 1; loud = true; draw(); } }), h('button', { class: 'bt-btn ' + (ready ? 'lime' : 'dim'), type: 'button', 'aria-disabled': ready ? 'false' : 'true', text: i < 4 ? 'Next: ' + DOSE[LS[i + 1]].name + ' →' : 'Step 1 done: see my menu →', onclick: function () { if (!ready) { toast('Pick at least 3 from each time group first.'); return; } if (i < 4) { ds.card = i + 1; loud = true; draw(); window.scrollTo(0, 0); } else { ds.card = 0; kit.party('Your DOSE menu is ready!', 'Everything you picked is on your menu. Step 2: build a tiny daily minimum from it.', 'Let’s go'); go('routine'); } } })]));
       body.appendChild(card);
     }
     // ---- 2. the menu
@@ -758,7 +760,6 @@
     boot();
     var wrap = shell(root, 'Vagal Tone Workout · Pause', 'Pause', 'Little pockets of slow, so you can catch up to yourself.');
     wrap.insertBefore(hero('pause'), wrap.firstChild);
-    wrap.appendChild(seriesTabs('pause'));
     var page = h('div', { class: 'vg-page' }); wrap.appendChild(page);
     page.appendChild(guideCard('Why pause?', [h('p', { text: 'If you’re someone who moves fast, your body is often still running while you’re trying to rest. Pausing gives your nervous system a moment to catch up, so stress doesn’t keep stacking all day.' }), h('p', { text: 'Little and often beats one big rest. A few 2-minute pauses through the day do more than collapsing at night.' })]));
     page.appendChild(guideCard('What counts', [h('div', { class: 'vg-isnt' }, [h('div', null, [h('b', { text: 'Pause IS' }), h('span', { text: 'a cup of tea looking out the window. Lying down with your eyes closed, letting the world exist and your thoughts exist.' })]), h('div', null, [h('b', { text: 'Pause ISN’T' }), h('span', { text: 'scrolling. Your brain is still taking in a firehose of information. That’s stimulation, not rest.' })])])]));
@@ -796,13 +797,13 @@
   MOVE_IDEAS.mild = MOVE_IDEAS.mild.concat(['Bounce on a trampoline or exercise ball', 'Pace while you think or take a call', 'Swing on a swing']);
   MOVE_IDEAS.medium = MOVE_IDEAS.medium.concat(['Skipping rope to music', 'Heavy work: carry, push or lift things', 'Dance it out to a focus playlist']);
   MOVE_IDEAS.intense = MOVE_IDEAS.intense.concat(['Sprint intervals before a focus task', 'Boxing or a punching bag', 'Bouldering or climbing']);
+  var PAUSE_TYPES = ['A cuppa, no phone', 'Sit in the sun', 'Look out the window', '3 slow breaths', 'Lie on the floor', 'Close my eyes for 2 minutes', 'Pat the dog or cat', 'A slow walk', 'Feet on the grass', 'Sit in the car before going in'];
   var MOVE_TYPES = ['Walk', 'Stretch', 'Dance', 'Yoga', 'Run', 'Gym', 'Swim', 'Bike', 'Played', 'Cleaned', 'Shook it out', 'Sport'];
   function moveData() { var d = rd(K.move) || {}; d.days = d.days || {}; return d; }
   function Move(root) {
     boot();
     var wrap = shell(root, 'Vagal Tone Workout · Move', 'Move', 'Get your body moving. It’s how stress leaves the building.');
     wrap.insertBefore(hero('move'), wrap.firstChild);
-    wrap.appendChild(seriesTabs('move'));
     var page = h('div', { class: 'vg-page' }); wrap.appendChild(page);
     page.appendChild(guideCard('Why move?', [h('p', { text: 'Stress is energy your body made to fight or run. If it never gets used, it hangs around in your body. Moving completes the stress cycle and tells your brain the danger has passed.' }), h('p', { text: 'It also gives you endorphins and serotonin, helps you sleep and steadies your mood. You don’t need a gym. You need to move.' })]));
     var WHY = [
@@ -868,7 +869,6 @@
     var f = null; try { f = kit.lessonForRes(r); } catch (e) {}
     var ready = false; try { ready = !!(f && kit.lessonOpen(f.l.id)); } catch (e) {}
     var wrap = shell(root, 'Vagal Tone Workout', PNAMES[r] + ' is locked for now', ready ? 'You’re up to it! Open it from your course page and it unlocks here.' : 'It opens when you get to it in the course, so you’re never ahead of yourself.');
-    wrap.appendChild(seriesTabs(r));
     wrap.appendChild(h('section', { class: 'vg-gcard vg-partlock' }, [
       h('span', { class: 'vg-partlock-ic', 'aria-hidden': 'true', text: '🔒' }),
       h('b', { class: 'vg-partlock-t', text: ready ? 'Ready when you are' : 'Coming up in your course' }),
@@ -1077,32 +1077,70 @@
   }
   function Vagal(root) {
     boot();
-    var wrap = shell(root, 'Embodiment series', 'Vagal Tone Workout', 'Small daily practices that build a resilient nervous system. Like building a muscle, the reps add up.');
-    var ns = kit.findLesson('w1l3');
-    if (ns && (kit.tx(ns.l.video) || kit.tx(ns.l.vimeo))) wrap.appendChild(h('section', { class: 'vg-refresh' }, [h('span', { class: 'vg-k', text: 'Refresh your memory' }), h('h2', { class: 'vg-h', text: 'Why the vagal tone workout matters' }), kit.videoBlock(ns.l, ns.l.id), h('p', { class: 'vg-sub', text: 'From Lesson 3: Nervous System. A strong vagal tone is what helps you bounce back after stress, instead of staying stuck in it.' })]));
+    var wrap = shell(root, 'Embodiment series', 'Vagal Tone Workout', 'Your plan, all in one place. Small daily practices that build a resilient nervous system.');
     wrap.insertBefore(hero('vagal'), wrap.firstChild);
-    wrap.insertBefore(embodyIntro(), wrap.firstChild.nextSibling);
-    wrap.appendChild(seriesTabs('plan'));
-    var page = h('div', { class: 'vg-page' }); wrap.appendChild(page);
+    var page = h('div', { class: 'vg-page vg-plan' }); wrap.appendChild(page);
     function draw() {
       page.innerHTML = '';
-      if (vw().ack && !vs.showOne) page.appendChild(h('button', { class: 'vg-onepill', type: 'button', onclick: function () { vs.showOne = true; draw(); } }, [h('span', { class: 'vg-one-ic sm', 'aria-hidden': 'true', text: '1' }), h('b', { text: 'One thing is enough' }), h('span', { text: 'Tap to reread' })]));
-      else page.appendChild(onePercent(draw));
-      page.appendChild(minimumBox(draw));
-      var ws = streakOf(workoutDays());
-      if (ws.current) page.appendChild(h('p', { class: 'vg-streak', text: '✦ ' + ws.current + '-day workout streak' + (ws.best > ws.current ? ' · best ' + ws.best : '') + '. Any one thing keeps it going.' }));
-      var day = vs.day || dk(); vs.day = null;
-      page.appendChild(h('span', { class: 'vg-k vg-step', text: 'Step 3 · tick what you did' }));
-      page.appendChild(workoutCard(day));
-      var bp = blockPrompt(draw); if (bp) page.appendChild(bp);
-      page.appendChild(h('h2', { class: 'vg-h vg-series-h', text: 'Everything in the series' }));
-      page.appendChild(h('div', { class: 'vg-parts' }, PARTS.map(function (p) {
-        var r = kit.resource(p[0]) || { week: 1 }, op = r.week <= 1 || kit.isOpen(r.week) || !!(window.BT_COURSE && window.BT_COURSE.allOpen && window.BT_COURSE.allOpen()), href = r.href || '#' + p[1];
-        var inner = [h('span', { class: 'vg-part-art' }, [kit.emblem(p[0])]), h('span', { class: 'vg-part-b' }, [h('b', { text: p[1] }), h('span', { text: op ? p[2] : 'Opens in Week ' + (window.BT_WK ? window.BT_WK(r.week) : r.week + 1) })]), op ? h('span', { class: 'vg-part-go', 'aria-hidden': 'true', text: '→' }) : null];
-        return op ? h('a', { class: 'vg-part', href: href, style: '--cv:' + (r.cover || '#FFF4EE') }, inner) : h('div', { class: 'vg-part lock', style: '--cv:' + (r.cover || '#FFF4EE') }, inner.concat([kit.icon('lock', 'vg-lock')]));
-      })));
+      page.appendChild(whyCard(draw));
+      page.appendChild(planCard());
+      page.appendChild(repsInfoCard());
     }
     draw();
+  }
+  // 1. why it matters: read it once, tap "I get it", and it folds away (tap to open it again)
+  function whyCard(redraw) {
+    var d = vw(), ack = !!d.whyAck;
+    var box = h('details', { class: 'vg-why' + (ack ? ' ok' : ''), open: ack ? null : 'open' });
+    box.appendChild(h('summary', { class: 'vg-why-sum' }, [h('span', { class: 'vg-why-tk', 'aria-hidden': 'true', text: ack ? '✓' : '1' }), h('span', { class: 'vg-why-st' }, [h('b', { text: 'Why your vagal tone matters' }), h('span', { text: ack ? 'Got it. Tap to read it again.' : 'Start here. A couple of minutes.' })]), h('span', { class: 'emb-tg', 'aria-hidden': 'true' })]));
+    var b = h('div', { class: 'vg-why-b' }); box.appendChild(b);
+    b.appendChild(h('p', { text: 'Your vagus nerve is the brake pedal for your nervous system. The stronger your vagal tone, the faster you come back to calm after stress, the better you sleep, focus and connect, and the less you get stuck in fight, flight or freeze.' }));
+    b.appendChild(h('p', { text: 'Like a muscle, it gets stronger with reps. Your DOSE, Breathe, Pause and Move are those reps. Remember the cogs? Each one oils a different part of you.' }));
+    var cg = h('div', { class: 'emb-cogs' });
+    var stuck = h('figure', { class: 'emb-cog stuck' }); stuck.innerHTML = COGS.stuck + '<figcaption><b>Stuck</b><span>Rusty, grinding, not going anywhere.</span></figcaption>';
+    var go = h('figure', { class: 'emb-cog go' }); go.innerHTML = COGS.go + '<figcaption><b>Oiled</b><span>Every cog turning the next one.</span></figcaption>';
+    cg.appendChild(stuck); cg.appendChild(go); b.appendChild(cg);
+    b.appendChild(h('p', { class: 'emb-tot', text: 'All together, no more than 30 minutes a day to start. Be gentle, go slow. It’s a new groove, and it gets wider with every rep.' }));
+    var ns = kit.findLesson('w1l3');
+    if (ns && (kit.tx(ns.l.video) || kit.tx(ns.l.vimeo))) b.appendChild(h('div', { class: 'vg-why-vid' }, [h('span', { class: 'vg-k', text: 'Refresh your memory' }), kit.videoBlock(ns.l, ns.l.id)]));
+    if (!ack) b.appendChild(h('button', { class: 'bt-btn lime vg-why-ok', type: 'button', text: '✓ I get it', onclick: function (e) { kit.sparkleBurst(e.currentTarget); var x = vw(); x.whyAck = Date.now(); wr(VK, x); setTimeout(function () { redraw(); try { page0().querySelector('.vg-planc').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) {} }, 350); } }));
+    return box;
+  }
+  function page0() { return document.querySelector('.vg-plan') || document.body; }
+  // 2. their plan: what they picked in each part, with an Edit button that opens that part
+  function planCard() {
+    var dd = doseData(), pd = pauseData(), md = moveData();
+    var ROWS = [
+      ['dose', 'DOSE', '#Dose', 'Your daily DOSE', dd.plan.map(function (id) { var it = doseItem(id); return it && it.text; }).filter(Boolean)],
+      ['breathe', 'Breathe', '#Breathe', 'Your breaths', tried('breathe') || ((rd(K.breath) || {}).plan || []).length ? breathPlan() : []],
+      ['pause', 'Pause', '#Pause', 'Your pauses', (pd.when || []).map(function (t) { return '⏱ ' + t; }).concat(pd.menu || [])],
+      ['move', 'Move', '#Move', 'Your moves', md.menu || []]
+    ];
+    var box = h('section', { class: 'vg-planc' }, [h('span', { class: 'vg-why-tk', 'aria-hidden': 'true', text: '2' }), h('h2', { class: 'vg-h', text: 'Your Vagal Tone Workout plan' }), h('p', { class: 'vg-sub', text: 'Everything you picked, in one place. Tap Edit to change any of it.' })]);
+    ROWS.forEach(function (r) {
+      var open = partOpen(r[0]), picks = r[4], more = picks.length > 4 ? picks.length - 4 : 0;
+      box.appendChild(h('div', { class: 'vg-pl-row' + (open ? '' : ' lock') }, [
+        h('span', { class: 'vg-pl-ic' }, [kit.emblem(r[0])]),
+        h('div', { class: 'vg-pl-b' }, [h('b', { text: r[3] }),
+          !open ? h('span', { class: 'vg-pl-none', text: '🔒 Opens when you get to it in the course' })
+          : picks.length ? h('ul', { class: 'vg-pl-l' }, picks.slice(0, 4).map(function (t) { return h('li', { text: t }); }).concat(more ? [h('li', { class: 'more', text: '+ ' + more + ' more' })] : []))
+          : h('span', { class: 'vg-pl-none', text: 'Not picked yet' })]),
+        open ? h('a', { class: 'bt-btn sm vg-pl-ed', href: r[2], text: picks.length ? 'Edit' : 'Set up' }) : null]));
+    });
+    return box;
+  }
+  // 3. the daily reps: why tracking matters and where to do it
+  function repsInfoCard() {
+    var ws = streakOf(workoutDays());
+    return h('section', { class: 'vg-repsc' }, [h('span', { class: 'vg-why-tk', 'aria-hidden': 'true', text: '3' }),
+      h('h2', { class: 'vg-h', text: 'Your daily reps' }),
+      h('p', { text: 'This is where the change happens. Each day you do any part of your plan, that’s a rep. Tracking it matters because your brain needs proof: every tick is evidence you’re becoming someone who looks after their nervous system. And on the days it feels like nothing’s changing, you can look back and see that it is.' }),
+      h('ul', { class: 'vg-reps-how' }, [
+        h('li', null, [h('b', { text: 'Where: ' }), 'on your Home page, in Today’s reps.']),
+        h('li', null, [h('b', { text: 'How: ' }), 'tap each thing you did today. One tick counts. Short or detailed, it all counts.']),
+        h('li', null, [h('b', { text: 'Then: ' }), 'every day of reps shows up in your calendar and as an achievement in your Becoming Book.'])]),
+      ws.current ? h('p', { class: 'vg-streak', text: '✦ ' + ws.current + '-day streak' + (ws.best > ws.current ? ' · best ' + ws.best : '') + '. Any one thing keeps it going.' }) : null,
+      h('div', { class: 'bt-row' }, [h('button', { class: 'bt-btn lime', type: 'button', text: 'Show me how →', onclick: function () { repsBookTour(); } }), h('a', { class: 'bt-btn ghost', href: '#Dashboard', text: 'Go to Today’s reps' })])]);
   }
 
   /* ====================================================================== Today's reps: the daily check-in on Home */
@@ -1131,7 +1169,7 @@
   function lockedPart(part, ic, label) { return h('div', { class: 'rp-row rp-lockrow', 'data-rp': part }, [h('div', { class: 'rp-q' }, [h('span', { class: 'rp-ic', 'aria-hidden': 'true' }, [typeof ic === 'string' ? document.createTextNode(ic) : ic]), h('b', { text: label }), h('span', { class: 'rp-lk', 'aria-hidden': 'true', text: '🔒' })]), h('span', { class: 'rp-lk-t', text: PART_LOCK[part] })]); }
   // other parts of the app can add to Today's reps for a while (e.g. the Energy Audit week)
   // o.compact: the home "Your day" version, just the ticks (detail is one tap away)
-  function repsCard(o) { o = o || {}; var b = repsCard0(o); b.__o = o; if (o.compact) b.classList.add('rp-compact'); try { if (window.BT_REPS_EXTRA) window.BT_REPS_EXTRA(b); } catch (e) {} return b; }
+  function repsCard(o) { o = o || {}; var b = repsCard0(o); b.__o = o; if (o.compact) b.classList.add('rp-compact'); if (o.compact) { try { var op = b.getAttribute('data-open'), row = op && b.querySelector('.rp-row[data-rp="' + op + '"]'), tile = op && b.querySelector('.rp-cq .rp-qi[data-rp="' + op + '"]'); if (row && tile) { row.classList.add('rp-inline'); tile.parentNode.insertBefore(row, tile.nextSibling); } } catch (e) {} } try { if (window.BT_REPS_EXTRA) window.BT_REPS_EXTRA(b); } catch (e) {} return b; }
   function repsCard0(o) {
     boot();
     var box = h('section', { class: 'rp', 'aria-labelledby': 'rp-h' });
@@ -1195,6 +1233,7 @@
         return h('button', { class: 'rp-qi' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on ? 'true' : 'false', 'data-rp': q[0], onclick: function (e) {
           if (q[0] === 'water') { setV(k, 'water', on ? { level: '', n: 0, ml: null } : { level: 'good', n: 0, ml: null }); }
           else if (q[0] === 'win') { if (window.BT_COURSE && window.BT_COURSE.goAddProof && document.getElementById('bt-home-proof')) { window.BT_COURSE.goAddProof(); return; } vs.winOpen = true; redraw(); setTimeout(function () { var wi = document.getElementById('rp-win-in'); if (wi) wi.focus(); }, 60); return; }
+          else if (q[0] === 'dose' && !on && doseData().plan.length) { var d2 = doseData(), x = d2.days[k] = d2.days[k] || {}, pp = { done: true }; d2.plan.forEach(function (id) { x[id] = x[id] || Date.now(); var it = doseItem(id); if (it) it.letters.split('').forEach(function (L) { pp[L] = true; }); }); wr(K.dose, d2); setV(k, 'dose', pp); tickLesson('dose'); }
           else { setV(k, q[0], { done: !on }); if (!on) tickLesson(q[0]); }
           if (!on) kit.sparkleBurst(e.currentTarget);
           var c = !on ? (cheerLine(q[0]) || CHEERS[q[0]]) : '';
@@ -1290,12 +1329,12 @@
       h('a', { class: 'rp-link', href: '#Breathe', text: done.breathe ? 'Do another one →' : 'Haven’t yet? Do one now →' })
     ]));
     // pause
-    var pm = pauseData().menu || [], vp = v.pause || {}, its = vp.items || [];
-    var pIn = h('input', { class: 'bt-in sm', placeholder: 'Something else…', 'aria-label': 'Another pause you took' });
-    var saveP = function () { var t = kit.tx(pIn.value); if (!t) return; set('pause', { done: true, items: its.concat([t]) }, CHEERS.pause); };
+    var pmenu = pauseData().menu || [], vp = v.pause || {}, its = vp.items || [], pm = (pmenu.length ? pmenu : PAUSE_TYPES).slice(); its.forEach(function (t) { if (pm.indexOf(t) < 0) pm.push(t); });
+    var pIn = h('input', { class: 'bt-in sm', placeholder: 'Something new… e.g. tea on the deck', 'aria-label': 'Another pause you took' });
+    var saveP = function () { var t = kit.tx(pIn.value); if (!t) return; var pd = pauseData(); pd.menu = (pd.menu || []).concat(pd.menu && pd.menu.indexOf(t) >= 0 ? [] : [t]); wr(K.pause, pd); set('pause', { done: true, items: its.filter(function (x) { return x !== t; }).concat([t]) }, 'Added to your pause menu. Quiet moments count.'); };
     pIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') saveP(); });
     var pwhen = pauseData().when || [];
-    box.appendChild(row('pause', kit.emblem('pause'), 'Take a pause today?', done.pause, [pwhen.length ? h('span', { class: 'rp-sub', text: 'Your pause moments: ' + pwhen.join(' · ') }) : null, pm.length ? h('span', { class: 'rp-sub', text: 'Do any of these today?' }) : null, pm.length ? h('div', { class: 'vg-chips' }, pm.map(function (t) { var on = its.indexOf(t) >= 0; return h('button', { class: 'vg-wc-i' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: function () { var nx = its.filter(function (x) { return x !== t; }); if (!on) nx.push(t); set('pause', { done: nx.length > 0 || !!vp.n, items: nx }, on ? '' : CHEERS.pause); } }, [h('span', { 'aria-hidden': 'true', text: on ? '✓' : '+' }), t]); })) : null, h('div', { class: 'rp-inrow' }, [pIn, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Add', onclick: saveP })])]));
+    box.appendChild(row('pause', kit.emblem('pause'), 'Take a pause today?', done.pause, [pwhen.length ? h('span', { class: 'rp-sub', text: 'Your pause moments: ' + pwhen.join(' · ') }) : null, pm.length ? h('span', { class: 'rp-sub', text: 'What did you do? Tap it.' }) : null, pm.length ? h('div', { class: 'vg-chips' }, pm.map(function (t) { var on = its.indexOf(t) >= 0; return h('button', { class: 'vg-wc-i' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: function () { var nx = its.filter(function (x) { return x !== t; }); if (!on) nx.push(t); set('pause', { done: nx.length > 0 || !!vp.n, items: nx }, on ? '' : CHEERS.pause); } }, [h('span', { 'aria-hidden': 'true', text: on ? '✓' : '+' }), t]); })) : null, h('div', { class: 'rp-inrow' }, [pIn, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Add', onclick: saveP })])]));
     // move: tap what you did, or add something new (it joins your move menu)
     var vm = v.move || {}, mtypes = vm.types || [], mmenu = moveData().menu || [];
     var mopts = (mmenu.length ? mmenu : MOVE_TYPES).slice(); mtypes.forEach(function (t) { if (mopts.indexOf(t) < 0) mopts.push(t); });

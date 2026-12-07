@@ -2,7 +2,7 @@
   "weeks": [
     {
       "week": 0,
-      "title": "Introduction",
+      "title": "Setting yourself up for success",
       "res": [
         "setup",
         "intent"
@@ -761,7 +761,7 @@
           "id": "w3a3",
           "title": "Embodiment: Energy Audit, part 2: Plan your week",
           "video": "",
-          "vimeo": "",
+          "vimeo": "https://vimeo.com/1251478242",
           "desc": "",
           "prompts": [
             [
@@ -996,92 +996,333 @@
     },
     {
       "week": 5,
-      "title": "Coming soon",
-      "res": [],
+      "title": "Change Work: Rewiring Your Thinking",
+      "res": [
+        "fwp",
+        "exitthink",
+        "ladder",
+        "reframe"
+      ],
       "lessons": [
         {
-          "id": "w5p1",
-          "title": "Lesson 1: Coming soon",
+          "id": "w5i1",
+          "title": "Intro: The Backpack",
           "video": "",
-          "vimeo": "",
-          "desc": "",
-          "prompts": [],
+          "vimeo": "https://vimeo.com/1250916195",
+          "desc": "What are you still carrying from the past? Your anxiety journal, the bottle of tears you never cried, the trauma tin, the label jar. It’s time to see what’s in there, and start taking it off.",
+          "prompts": [
+            [
+              "What’s in your backpack? What have you been carrying from the past that’s weighing you down?",
+              "Name each thing. What does it hold, and how long have you carried it?"
+            ],
+            [
+              "Which one thing could you take out of your backpack this week?",
+              "Who would you be without it? Don’t you want to find out?"
+            ]
+          ],
           "res": [],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": ""
         },
         {
-          "id": "w5p2",
-          "title": "Lesson 2: Coming soon",
+          "id": "w5i2",
+          "title": "Intro: Change Work",
           "video": "",
-          "vimeo": "",
-          "desc": "",
-          "prompts": [],
+          "vimeo": "https://vimeo.com/1250915748",
+          "desc": "We’ve caught up to ourselves. Now it’s time to charge forward and create the future you actually want. These are the change weeks: no more “I can’t”, no more “maybe one day”, no more excuses. Pressure makes diamonds.",
+          "prompts": [
+            [
+              "Are you all in? What are you committing to for the rest of this program?",
+              "The easy thing now for a hard life, or the hard thing now for an easy life. What are you choosing?"
+            ]
+          ],
           "res": [],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": ""
         },
         {
-          "id": "w5p3",
-          "title": "Lesson 3: Coming soon",
+          "id": "w5l1",
+          "title": "Lesson 1: Secondary Gain",
           "video": "",
-          "vimeo": "",
-          "desc": "",
-          "prompts": [],
+          "vimeo": "https://vimeo.com/1250914973",
+          "desc": "Every pattern you want to stop is meeting a need, usually without you knowing. The need isn’t the problem. The route your unconscious mind learned to meet it is. “For what purpose?” is the fastest way to find it.\n\nThe big question: for what purpose do you keep doing it? What do you get from it, and what would you lose if it disappeared tomorrow? Don’t answer it here. Open the For What Purpose? activity, straight after this lesson, and it’ll walk you through it.",
+          "prompts": [
+            [
+              "What’s one pattern that keeps happening in your life that you’d love to stop?",
+              "People pleasing, overwhelm, procrastination, picking fights, the chocolate in the fridge…"
+            ]
+          ],
           "res": [],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": ""
         },
         {
-          "id": "w5p4",
-          "title": "Lesson 4: Coming soon",
+          "id": "w5a1",
+          "title": "Activity: For What Purpose?",
           "video": "",
           "vimeo": "",
-          "desc": "",
+          "desc": "Run one pattern (or one excuse) through For What Purpose? to find the hidden need behind it, the signs to look out for, and a better route to meet it.",
           "prompts": [],
-          "res": [],
+          "res": [
+            "fwp"
+          ],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": "Run one pattern through it this week. Then run your whole life through it."
         },
         {
-          "id": "w5p5",
-          "title": "Lesson 5: Coming soon",
+          "id": "w5l2",
+          "title": "Lesson 2: Excuses",
           "video": "",
-          "vimeo": "",
-          "desc": "",
-          "prompts": [],
+          "vimeo": "https://vimeo.com/1250914749",
+          "desc": "Every excuse is a beacon shining a bright light on a limiting belief. If you think you can or you think you can’t, you’re right. Swap “I can’t” for “How can I?”",
+          "prompts": [
+            [
+              "What excuses do you use that are stopping you from having the life you want?",
+              "“I can’t go because I’ll get overwhelmed.” “I’m too tired.” “I’m no good at…”"
+            ],
+            [
+              "Pick one “I can’t”. What’s the secondary gain? And how can you?",
+              "Over it, under it, around it, or blow it up."
+            ]
+          ],
           "res": [],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": ""
         },
         {
-          "id": "w5p6",
-          "title": "Lesson 6: Coming soon",
+          "id": "w5l3",
+          "title": "Lesson 3: Hierarchy of Competence",
           "video": "",
-          "vimeo": "",
-          "desc": "",
-          "prompts": [],
+          "vimeo": "https://vimeo.com/1250914138",
+          "desc": "The four stages you go through every time you rewire a pattern: unconsciously incompetent, consciously incompetent, consciously competent, then unconsciously competent. Knowing doesn’t change your life. Doing does.",
+          "prompts": [
+            [
+              "Pick a pattern you’re rewiring. Which of the four stages are you at right now?",
+              "Blind to it, aware of it, practising it, or it’s automatic."
+            ],
+            [
+              "Where are you collecting knowledge but not implementing it?",
+              "Courses, books, podcasts… what have you learned that you haven’t done yet?"
+            ],
+            [
+              "What’s one action you’ll repeat this week to move the ball into the new groove?",
+              "Your version of the sticky note on the fridge."
+            ]
+          ],
           "res": [],
           "notes": false,
           "optional": false,
           "transcript": "",
-          "tip": "",
-          "placeholder": true
+          "tip": ""
+        },
+        {
+          "id": "w5l4",
+          "title": "Lesson 4: Thoughts vs Thinking",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250913604",
+          "desc": "A thought is a noun: it pops in, and it’s neutral. Thinking is the verb: the story, the meaning, the judgement you add. You can’t think your way out of overthinking. Get it out of your head, change your state, and flip it.",
+          "prompts": [
+            [
+              "Catch one thought today. What was the neutral thought, and what thinking did you add to it?",
+              "“I forgot the washing” vs “I’m hopeless, why can’t I keep up like everyone else?”"
+            ],
+            [
+              "Would you talk to seven-year-old you like that? What’s the helpful thinking instead?",
+              "F**k it off and flip it."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5a2",
+          "title": "Activity: The Exit Plan",
+          "video": "",
+          "vimeo": "",
+          "desc": "Your exit plan for when your brain is looping: brain dump, thought or thinking, change your state, flip it, and one tiny action.",
+          "prompts": [],
+          "res": [
+            "exitthink"
+          ],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": "Use it the next time you catch yourself in the loop."
+        },
+        {
+          "id": "w5l5",
+          "title": "Lesson 5: The Thought Ladder",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250913381",
+          "desc": "Jumping from a limiting thought straight to “I love myself!” doesn’t work, because your brain won’t believe it. Don’t leap the canyon. Build a ladder, one believable rung at a time, and give your brain proof.",
+          "prompts": [
+            [
+              "What’s a thought that’s keeping you on the wrong side of the canyon?",
+              ""
+            ],
+            [
+              "What’s one thought, one rung higher, that you can actually believe right now?",
+              "Not delulu, not toxic positivity. Just a little more expansive than where you are."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5a3",
+          "title": "Activity: The Thought Ladder",
+          "video": "",
+          "vimeo": "",
+          "desc": "Pick one limiting thought and build your ladder. Rate how believable each rung feels, then act as if the next one is true.",
+          "prompts": [],
+          "res": [
+            "ladder"
+          ],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": "Aim for rungs you’d rate a 6 or more."
+        },
+        {
+          "id": "w5l6",
+          "title": "Lesson 6: Language",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250913008",
+          "desc": "Notice your words. “Try” leaves a back door open. “Can’t”, “shouldn’t”, “always” and “never” put a ceiling over you. And your brain can’t look for a “don’t”, so focus on what you do want.",
+          "prompts": [
+            [
+              "How often do you say “try”, “can’t”, “should”, “always” or “never”? What are they hiding?",
+              "A limiting belief, a fear, an excuse?"
+            ],
+            [
+              "Pick one thing you don’t want. What do you want instead?",
+              "Don’t think of a purple elephant. Where focus goes, energy flows."
+            ],
+            [
+              "What meaning could you give something annoying today that actually serves you?",
+              "If we’re making meanings up anyway, make up one that helps."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5l7",
+          "title": "Lesson 7: Reframes",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250911479",
+          "desc": "Failure is feedback. There are no wrong choices, only lessons, and the only real failure is refusing to play the game. The more you f**k around, the more you find out.",
+          "prompts": [
+            [
+              "Where in your life are you avoiding taking the shot because you’re scared of missing?",
+              "Or avoiding a decision because you’re scared it’s the wrong one?"
+            ],
+            [
+              "What “failure” from your past turned out to be exactly the lesson you needed?",
+              ""
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5l8",
+          "title": "Lesson 8: Duality",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250911480",
+          "desc": "It’s not black and white. Two things get to exist at once: you can feel devastated and relieved, angry and grateful. Reframing isn’t skipping the feeling. It’s feeling it, then choosing a meaning that moves you forward.",
+          "prompts": [
+            [
+              "Where are you stuck in black and white thinking? What else could also be true?",
+              "Two things get to exist at once."
+            ],
+            [
+              "What are you holding onto that keeps you at effect? Is it serving you?",
+              "You can feel it and still choose to put it down."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5a4",
+          "title": "Activity: The Reframe Generator",
+          "video": "",
+          "vimeo": "",
+          "desc": "Got a belief you can’t shift? Pop it into the Reframe Generator and spin through 14 different angles until one lands.",
+          "prompts": [],
+          "res": [
+            "reframe"
+          ],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": "You don’t need all 14. You need the one that shifts something."
+        },
+        {
+          "id": "w5l9",
+          "title": "Lesson 9: Perception is Projection (recap)",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250911478",
+          "desc": "Your life is a mirror. You can’t rub the mole off your face by scrubbing the mirror. Change what’s going on inside, and what you see outside changes too (there might just be a delay).",
+          "prompts": [
+            [
+              "What are you seeing in your reality right now that you wish you weren’t? What’s going on in you that could be creating it?",
+              "Change the tape in the projector."
+            ],
+            [
+              "What offended or triggered you lately? What might it be reflecting back at you?",
+              "If it didn’t mean something to you, it wouldn’t have landed."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
+        },
+        {
+          "id": "w5q",
+          "title": "Bonus: Live Q+A replay",
+          "video": "",
+          "vimeo": "https://vimeo.com/1250911477",
+          "desc": "Making goals smaller (good, better, best), swapping “try” for “how can I make this smaller?”, and time management without the pressure.",
+          "prompts": [
+            [
+              "Where could you make a goal smaller this week? What would “good” look like, before “better” and “best”?",
+              "Make it small, then make it bigger."
+            ]
+          ],
+          "res": [],
+          "notes": false,
+          "optional": false,
+          "transcript": "",
+          "tip": ""
         }
       ]
     },

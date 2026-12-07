@@ -18,7 +18,8 @@ async function run(opts) {
   const isFounder = p => Array.isArray(p.tags) && p.tags.some(t => /founding/i.test(String((t && t.t) || t || '')));
   let all = await push.svc('profiles?select=id,email,full_name,tier,status,program_start,created_at,is_admin,tags').then(j);
   if (!Array.isArray(all)) all = (await push.svc('profiles?select=id,email,full_name,tier,status,program_start,created_at,is_admin&tier=eq.self_paced').then(j)) || [];
-  const profs = all.filter(p => !p.is_admin && p.email && (isFounder(p) || (p.tier === 'self_paced' && p.status !== 'past')));
+  // self-paced clients have everything open now (Dec 2026), so only Founding Members still get week-opening messages
+  const profs = all.filter(p => !p.is_admin && p.email && isFounder(p));
   if (!profs.length) return { cap, checked: 0, told: [] };
   const ids = profs.map(p => p.id);
   const [rows, subs] = await Promise.all([

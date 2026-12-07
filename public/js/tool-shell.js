@@ -114,9 +114,20 @@
     if (html) avs.innerHTML = html; else { var i = document.createElement('span'); i.className = 'bt-av-i'; i.textContent = '★'; avs.appendChild(i); }
     av.appendChild(avs); inner.appendChild(av);
     document.body.insertBefore(nav, document.body.firstChild);
+    // sent here from another activity (For What Purpose → Emotional Blueprint)? a way straight back to it
+    try {
+      var fromSlug = new URLSearchParams(window.location.search).get('from'), FROM_NAME = { 'for-what-purpose': 'For What Purpose', 'exit-overthinking': 'The Exit Plan' };
+      if (fromSlug && FROM_NAME[fromSlug]) {
+        var fs = document.createElement('div'); fs.className = 'bt-ret'; fs.setAttribute('role', 'navigation'); fs.setAttribute('aria-label', 'Back to where you were');
+        var fb = document.createElement('a'); fb.className = 'bt-ret-b'; fb.href = fromSlug + '.html'; fb.textContent = '← Back to ' + FROM_NAME[fromSlug];
+        var fn = document.createElement('span'); fn.style.cssText = 'font-size:13px;color:#6A5A57'; fn.textContent = 'Your answers there are saved.';
+        fs.appendChild(fb); fs.appendChild(fn); document.body.insertBefore(fs, nav.nextSibling);
+      }
+    } catch (e) {}
     // came from the course or Resources? offer the way back (and on to the next lesson)
     try {
-      var RES_OF = { 'what-if-workout': 'whatif', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'understanding-bridge': 'ub' };
+      if (new URLSearchParams(window.location.search).get('from')) throw 0;
+      var RES_OF = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'what-if-workout': 'whatif', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'understanding-bridge': 'ub' };
       var rid = RES_OF[TOOL.slug], ret = JSON.parse(localStorage.getItem('bt-return') || 'null');
       if (rid && ret && ret.at && Date.now() - ret.at < 6 * 3600000 && (!ret.res || ret.res === rid) && /^#(Course|Lesson-|Resources)/.test(ret.from)) {
         var fromCourse = /^#(Course|Lesson-)/.test(ret.from);
@@ -130,7 +141,7 @@
     } catch (e) {}
     document.body.classList.add('bt-has-top');
     // why we're doing this: links the tool back to its lesson (the What If Workout has its own, inside the page)
-    try { var RID = { 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'emotional-blueprint-full': 'blueprint', 'understanding-bridge': 'ub' }[TOOL.slug]; var why = RID && window.BT_COURSE && window.BT_COURSE.resIntro(RID); if (why) { why.classList.add('bt-why-tool'); host.parentNode.insertBefore(why, host); } } catch (e) {}
+    try { var RID = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'emotional-blueprint-full': 'blueprint', 'understanding-bridge': 'ub' }[TOOL.slug]; var why = RID && window.BT_COURSE && window.BT_COURSE.resIntro(RID); if (why) { why.classList.add('bt-why-tool'); host.parentNode.insertBefore(why, host); } } catch (e) {}
     if (window.BT_SAVES && ['coming-home', 'emotional-blueprint', 'emotional-blueprint-full'].indexOf(TOOL.slug) < 0) window.BT_SAVES.mount(TOOL.slug); // Coming Home + Emotional Blueprint: no book bar (it covered the page)
     try { scrollTour(TOOL.slug); } catch (e) {}
   }
