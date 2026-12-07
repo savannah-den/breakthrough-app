@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Make public/breakthrough-tbd.html (served at /breakthrough-tbd): the Breakthrough landing page with every price shown as TBD.
-Built from public/breakthrough.html, so the two stay identical apart from the prices. Re-run after changing the main page.
+Built from public/breakthrough-classic.html (the long version), so the two stay identical apart from the prices. Re-run after changing the main page.
 What changes: every price on the page (option cards, comparison table, quiz result) says TBD, the currency picker is hidden,
 and the quiz skips the "how much do you want to invest" question (its answers would show price levels)."""
 import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-s = open(os.path.join(ROOT, 'public/breakthrough.html'), encoding='utf-8').read()
+s = open(os.path.join(ROOT, 'public/breakthrough-classic.html'), encoding='utf-8').read()
 
 def must(old, new, n=1):
     global s

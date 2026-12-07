@@ -371,6 +371,74 @@ function waitlistEmail(o) {
     + signoff(x.img, 'If nothing changes, nothing changes. So proud of you for raising your hand.');
   return { subject: 'You’re on the Breakthrough waitlist 🎉 (+ how to get in first)', html: shell({ title: 'You’re on the waitlist', pre: 'Doors are closed, but here’s how to get early access and first pick of the spaces.', pill: 'Waitlist', img: x.img, body: body }) };
 }
+/* To-Do to Ta-Da: the instant emails. One for the free early bird list, one for people who've already paid.
+   Both mirror their answers back, give them a tiny win today, ask for a reply (good for them, and keeps us out of spam),
+   and set up 11 January. */
+function tadaParts(o) {
+  o = o || {}; const x = J(o), page = x.site + '/ta-da';
+  const proc = esc(String(o.proc || '').trim().replace(/[.!]+$/, '').slice(0, 140)), feel = esc(String(o.feel || '').trim().replace(/[.!]+$/, '').slice(0, 140));
+  const low = function (s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; };
+  const tile = function (emo, bg, t, sub) {
+    return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF;border:2px solid ' + C.ink + ';border-radius:18px;margin-bottom:12px"><tr>'
+      + '<td width="76" valign="middle" style="padding:14px 0 14px 14px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="58" height="58" align="center" valign="middle" style="width:58px;height:58px;border-radius:16px;background:' + bg + ';border:1.5px solid ' + C.ink + ';font-size:30px;line-height:58px">' + emo + '</td></tr></table></td>'
+      + '<td valign="middle" style="padding:14px 16px 14px 6px"><div style="font-family:' + SERIF + ';font-weight:800;font-size:19px;line-height:1.25;color:' + C.ink + '">' + t + '</div>'
+      + '<div style="font-size:14px;line-height:1.5;color:#5A4A48;margin-top:3px">' + sub + '</div></td></tr></table>';
+  };
+  const heroImg = '<tr><td style="padding:0;line-height:0"><img src="' + x.img('tada-hero') + '" width="600" alt="Sav with her head in her hands under a big “to-do”, then smiling with her laptop under “ta-da!”" style="display:block;width:100%;max-width:600px;height:auto"></td></tr>';
+  const mirror = creamOpen('', 'First, the thing you’re putting off')
+    + (proc
+      ? para('You told me you procrastinate most on <strong>' + low(proc) + '</strong>' + (feel ? ', and that it makes you feel <strong>' + low(feel) + '</strong>.' : '.'))
+        + para('I want you to hear this: that’s not you being lazy, and it’s not a character flaw. Your ADHD brain runs on interest, urgency and dopamine, not importance. So “just do it” was never going to work. Working <em>with</em> your brain will.')
+      : para('Whatever’s sitting on your to-do list right now: that’s not you being lazy. Your ADHD brain runs on interest, urgency and dopamine, not importance. So “just do it” was never going to work. Working <em>with</em> your brain will.'))
+    + creamClose;
+  const tiny = creamOpen('Your first tiny ta-da', 'To get you started while you wait for doors to open')
+    + para('Set a 5-minute timer and do the very first, ugliest, smallest step of ' + (proc ? '<strong>' + low(proc) + '</strong>' : 'the thing you’re avoiding') + '. Not the whole thing. Just the first step. When the timer goes off, you’re allowed to stop.')
+    + para('Then <strong>hit reply and tell me “ta-da!”</strong> (or tell me what stopped you). I read every reply.')
+    + creamClose;
+  const inside = tile('🎬', C.pink, '7 days, 13 short videos', 'One small shift a day. Short enough to actually finish.')
+    + tile('💬', C.lime, 'Community chat', 'To support you through the whole challenge, with people whose brains work like yours.')
+    + tile('🎥', C.pink, 'Live Q+A with me', 'Bring every question you’ve got about procrastination and taking action.')
+    + tile('♾️', C.lime, 'Lifetime access', 'Come back every time the to-do list starts winning.');
+  const quick = function (friendLine) {
+    return creamOpen('Two quick things', '')
+      + para('📥 <strong>Make sure you get my emails.</strong> Move this one to your main inbox and add <a href="mailto:savannah@colourmeneurospicy.com.au" style="color:' + C.red + ';font-weight:600">savannah@colourmeneurospicy.com.au</a> to your contacts, so nothing ends up in spam or promotions.')
+      + para('👯 <strong>Invite a friend to join you.</strong> ' + friendLine + ' <a href="' + page + '" style="color:' + C.red + ';font-weight:600">' + page.replace('https://', '') + '</a>')
+      + creamClose;
+  };
+  const insta = '<tr><td align="center" style="padding:30px 36px 10px">' + button('https://www.instagram.com/colour_me_neurospicy/', 'Follow along on Instagram &rarr;') + '</td></tr>';
+  return { x: x, page: page, tile: tile, heroImg: heroImg, mirror: mirror, tiny: tiny, inside: inside, quick: quick, insta: insta };
+}
+// joined the free early bird list (hasn't paid)
+function challengeEmail(o) {
+  const P = tadaParts(o), x = P.x;
+  const body = P.heroImg
+    + hero('You’re on the waitlist, ' + x.first + ' 🎉', 'Doors open Monday 11 January 2027', 'We’ll email you the moment it opens. Want in early for less? The <strong>$27</strong> early bird ends <strong>30 December</strong> (it’s $67 from launch).')
+    + '<tr><td align="center" style="padding:6px 36px 30px">' + button(P.page + '#join', 'Grab the $27 early bird &rarr;') + '</td></tr>'
+    + P.mirror + P.tiny
+    + creamOpen('What happens next', 'Here’s the plan')
+    + P.tile('🗓️', C.lime, 'Doors open 11 January 2027', 'We’ll email you the moment they do. Or skip the wait: the $27 early bird is open until 30 December.')
+    + P.inside + creamClose
+    + P.quick('Doing it together is easier (hello, body doubling). Send them here to grab the early bird before 30 December:')
+    + P.insta
+    + signoff(x.img, 'From to-do to ta-da. See you in January.')
+    + '<tr><td class="pad" align="center" style="padding:0 40px 34px;font-size:14px;line-height:1.6;color:#D9B9B2">P.S. The $27 early bird ends 30 December. From 11 January 2027 it’s $67.</td></tr>';
+  return { subject: 'You’re on the To-Do to Ta-Da waitlist 🎉 (+ your first tiny ta-da)', html: shell({ title: 'You’re on the waitlist', pre: 'Doors open 11 January 2027. Here’s a 5-minute ta-da for today.', pill: 'To-Do to Ta-Da', img: x.img, body: body }) };
+}
+// already paid the $27 early bird
+function challengePaidEmail(o) {
+  const P = tadaParts(o), x = P.x;
+  const body = P.heroImg
+    + hero('You’re in, ' + x.first + '! 🎉', 'Your spot is locked in', 'Thank you for backing yourself. You’ve got the <strong>$27</strong> early bird, and the challenge starts on <strong>Monday 11 January 2027</strong>.')
+    + P.mirror + P.tiny
+    + creamOpen('What you’ve got', 'Everything that’s coming your way')
+    + P.tile('🗓️', C.lime, 'Day 1 lands on 11 January 2027', 'Keep an eye on your inbox that morning for how to get in and start.')
+    + P.inside + creamClose
+    + P.quick('Doing it together is easier (hello, body doubling). They can still grab the $27 early bird until 30 December here:')
+    + P.insta
+    + signoff(x.img, 'You’ve already taken the first action. That’s a ta-da.')
+    + '<tr><td class="pad" align="center" style="padding:0 40px 34px;font-size:14px;line-height:1.6;color:#D9B9B2">P.S. Questions before we start? Just hit reply. It comes straight to me.</td></tr>';
+  return { subject: 'You’re in! Your To-Do to Ta-Da spot is locked in 🎉', html: shell({ title: 'You’re in', pre: 'The challenge starts 11 January 2027. Here’s a 5-minute ta-da for today.', pill: 'To-Do to Ta-Da', img: x.img, body: body }) };
+}
 /* 3. Haven't opened the app yet (2 days after the welcome, only if they haven't logged in) */
 function notOpenedEmail(o) {
   const x = J(o);
@@ -674,6 +742,6 @@ function packageWelcomeEmail(o) {
   return { subject: (o.first ? o.first + ', you' : 'You') + ' did it 🎉 Welcome to ' + (o.pkg || 'your coaching') + ': here’s what to do next', html: shell({ title: 'Welcome to ' + (o.pkg || 'coaching'), pre: grp ? 'Celebrate! Then five quick steps in your app, and see you at your first group call.' : 'Celebrate! Then five quick steps in your app, and book your first session.', pill: grp ? 'Group' : '1:1 client', img, body }) };
 }
 const API = { whenText, placeOf, SITE, nameFirst, energyWeekData };
-[welcomeEmail, reminderEmail, loginCodeEmail, welcomeSelfEmail, launchEmail, notOpenedEmail, agreementEmail, firstCallPrepEmail, recapEmail, weekUnlockedEmail, weeklyEmail, milestoneEmail, missYouEmail, completeEmail, moduleCompleteEmail, waitlistEmail, energyWeekEmail, packageWelcomeEmail, callPrepEmail, agreementSignedEmail].forEach(function (f) { API[f.name] = withName(f); });
+[welcomeEmail, reminderEmail, loginCodeEmail, welcomeSelfEmail, launchEmail, notOpenedEmail, agreementEmail, firstCallPrepEmail, recapEmail, weekUnlockedEmail, weeklyEmail, milestoneEmail, missYouEmail, completeEmail, moduleCompleteEmail, waitlistEmail, challengeEmail, challengePaidEmail, energyWeekEmail, packageWelcomeEmail, callPrepEmail, agreementSignedEmail].forEach(function (f) { API[f.name] = withName(f); });
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else window.BT_EMAILS = API;
 })();

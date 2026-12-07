@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From To-Do to Ta-Da · The 7-Day ADHD Challenge</title>
+<meta name="description" content="Turn your to-do's into ta-da's. The 7-day ADHD challenge, from procrastination to taking action. Starts 11 January 2027. Early bird $27 until 30 December.">
+<meta property="og:title" content="From To-Do to Ta-Da · The 7-Day ADHD Challenge">
+<meta property="og:description" content="The 7-day ADHD challenge. Starts 11 January 2027. Early bird $27 until 30 December, then $67.">
+<meta property="og:image" content="https://app.colourmeneurospicy.com.au/img/landing/tada-tada.jpg">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Poppins:wght@400;500;600;700&family=Patrick+Hand+SC&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#4E0C08;--red:#D3302B;--pink:#F4C2F7;--pinkL:#FBE6FC;--lime:#F1F9A6;--cream:#FFF4EE;--ink:#1F1412;--mute:#6A5A57;--line:#EDE3DF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.6 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.hand{font-family:'Patrick Hand SC',cursive;letter-spacing:.04em}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;margin:0;line-height:1.08;color:var(--maroon)}
+h2{font-size:clamp(30px,5vw,46px);text-wrap:balance}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 26px;border-radius:999px;border:2px solid var(--ink);background:var(--lime);color:var(--ink);font:700 16px Poppins,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+/* the strip */
+.strip{background:var(--maroon);color:var(--cream);text-align:center;padding:10px 16px;font-size:14px}
+.strip b{color:var(--lime)}
+.strip s{opacity:.7}
+/* hero */
+.hero{padding:40px 0 56px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,var(--pink) 0%,rgba(244,194,247,0) 70%);top:-160px;right:-160px;opacity:.7}
+.kick{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font-size:clamp(40px,7.2vw,78px);font-weight:800;margin:18px 0 10px;text-wrap:balance}
+.hero h1 em{font-style:italic;color:var(--red)}
+.hero h1 s{text-decoration-color:var(--red);text-decoration-thickness:6px;color:#8C6A66}
+.tag .adhd{display:inline-block;background:var(--maroon);color:var(--lime);font-style:normal;font-weight:800;padding:0 10px;border-radius:10px;letter-spacing:.02em}
+.tag{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(22px,3.4vw,30px);color:var(--maroon)}
+.tag .tada{background:var(--lime);padding:0 8px;border-radius:8px;font-style:normal;font-weight:800}
+.tag s{text-decoration-color:var(--red);text-decoration-thickness:3px}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;margin-top:28px;position:relative}
+.flip{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.ph{position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--ink);background:#fff;aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.ph .lab{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--ink);font-family:'Patrick Hand SC',cursive;font-size:20px;letter-spacing:.04em}
+.ph.todo .lab{background:#fff}
+.ph.tada .lab{background:var(--lime)}
+.ph.todo{transform:rotate(-2deg)}
+.ph.tada{transform:rotate(2deg) translateY(18px);box-shadow:6px 6px 0 var(--pink)}
+.arrow{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--maroon);color:var(--lime);display:grid;place-items:center;font-size:26px;border:3px solid var(--cream);z-index:2}
+/* the form */
+.card{background:#fff;border:2px solid var(--ink);border-radius:28px;padding:24px;box-shadow:8px 8px 0 var(--lime),8px 8px 0 2px var(--ink)}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price b{font-family:'Playfair Display',Georgia,serif;font-size:48px;line-height:1;color:var(--maroon)}
+.price s{font-size:22px;color:var(--mute)}
+.price span{font-size:14px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;padding:6px;border-radius:20px;background:var(--cream);border:1.5px solid var(--line)}
+.opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:15px;border:2px solid transparent;background:transparent;font:inherit;color:var(--ink);cursor:pointer}
+.opt b{font-size:16px}
+.opt span{font-size:13px;color:var(--mute)}
+.opt.on{background:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.opt[data-opt=pay].on{background:var(--lime)}
+.form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.form input{font-weight:400!important;min-height:52px;padding:0 16px;border-radius:16px;border:1.5px solid #D8C7C2;background:var(--cream);font:inherit;font-size:16px;color:var(--ink)}
+.form input:focus{outline:3px solid var(--pink);border-color:var(--ink)}
+.form .btn{width:100%;margin-top:4px}
+.small{font-size:13px;color:var(--mute);text-align:center}
+.err{color:var(--red);font-size:14px;font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.done{display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center;padding:8px 0}
+.done .big{font-size:54px;line-height:1}
+.done h3{font-size:30px}
+.bullets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bullets span{padding:6px 12px;border-radius:999px;background:var(--pinkL);font-size:13px;font-weight:600}
+/* sections */
+section{padding:64px 0}
+.center{text-align:center}
+.sub{font-size:18px;color:#463A38;max-width:640px}
+.center .sub{margin:14px auto 0}
+/* to-do list */
+.list{max-width:720px;margin:32px auto 0;background:#fff;border:2px solid var(--ink);border-radius:24px;padding:6px 24px}
+.list li+li{border-top:1.5px solid #F3E4E0}
+.list li{text-align:left;list-style:none;display:flex;gap:14px;align-items:flex-start;padding:14px 0;font-size:17px}
+.box{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:6px;margin-top:2px;background:#fff}
+.list ul{margin:0;padding:0}
+.truth{max-width:780px;margin:40px auto 0;background:var(--maroon);color:var(--cream);border-radius:28px;padding:32px;text-align:center}
+.truth p{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,3.4vw,30px);line-height:1.3}
+.truth em{color:var(--lime);font-style:italic}
+.truth .hand{color:var(--pink);font-size:20px;display:block;margin-bottom:8px}
+/* what's inside */
+.inside{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:36px}
+.ib{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ib .n{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:44px;line-height:1;color:var(--red)}
+.ib .e{font-size:34px;line-height:1.1}
+.ib b{font-size:16px}
+.ib span{font-size:13.5px;color:var(--mute);line-height:1.45}
+.ib:nth-child(2n){background:var(--pinkL)}
+/* days */
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:36px}
+.day{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px;position:relative}
+.day .d{font-family:'Patrick Hand SC',cursive;font-size:18px;color:var(--red);letter-spacing:.05em}
+.day b{font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2;color:var(--maroon)}
+.day span{font-size:14.5px;color:#463A38}
+.day.last{background:var(--lime);border:2px solid var(--ink)}
+/* stack */
+.stack{max-width:620px;margin:32px auto 0;background:#fff;border:2px solid var(--ink);border-radius:28px;padding:28px}
+.stack li{list-style:none;display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #E3D3CF;font-size:16px}
+.stack li:last-child{border:0}
+.stack ul{margin:0;padding:0}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;font-weight:700}
+.stack .tot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:18px;border-top:2px solid var(--ink);flex-wrap:wrap}
+.stack .tot b{font-family:'Playfair Display',Georgia,serif;font-size:40px;color:var(--maroon)}
+/* sav */
+.sav{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;align-items:center}
+.sav .ph{aspect-ratio:4/5;transform:rotate(-1.5deg);box-shadow:8px 8px 0 var(--pink)}
+.sav p+p{margin-top:12px}
+/* fit */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px}
+.fit div{border-radius:24px;padding:24px;border:2px solid var(--ink)}
+.fit .yes{background:#fff}
+.fit .no{background:var(--pinkL)}
+.fit h3{font-size:24px;margin-bottom:10px}
+.fit li{margin:8px 0;list-style:none;padding-left:28px;position:relative}
+.fit li::before{position:absolute;left:0;top:0}
+.fit .yes li::before{content:"✓";font-weight:700;color:#3F8A3A}
+.fit .no li::before{content:"✕";font-weight:700;color:var(--red)}
+.fit ul{margin:0;padding:0}
+/* faq */
+.faq{max-width:760px;margin:28px auto 0;display:flex;flex-direction:column;gap:10px}
+.faq details{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:4px 20px}
+.faq summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{padding:0 0 16px;color:#463A38}
+/* final */
+.final{background:var(--maroon);color:var(--cream);border-radius:36px;padding:48px 28px;text-align:center;margin:0 20px}
+.final h2{color:var(--cream)}
+.final h2 em{color:var(--lime)}
+.final p{color:#F6D6CF;margin:14px auto 22px;max-width:560px}
+footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)}
+@media(max-width:900px){.hgrid,.sav{grid-template-columns:1fr}.inside{grid-template-columns:repeat(2,1fr)}.inside .ib:last-child{grid-column:1/-1}.fit{grid-template-columns:1fr}.sav .ph{max-width:380px}}
+@media(max-width:480px){section{padding:48px 0}.card{padding:20px}.price b{font-size:40px}.arrow{width:46px;height:46px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="strip">⏰ Early bird <b>$27</b> ends <b>30 December</b> · <s>$67</s> from launch · Starts <b>11 January 2027</b></div>
+
+<header class="hero">
+<div class="wrap">
+<span class="kick">🗓️ Starts Monday 11 January 2027</span>
+<div class="hgrid">
+<div>
+<h1>Turn your <s>to-do’s</s> into <em>ta-da’s.</em></h1>
+<p class="tag">The 7-Day <span class="adhd">ADHD</span> Challenge:<br>from procrastination to taking action.</p>
+<p class="sub" style="margin-top:16px">Seven days to stop fighting your brain and start working with it, so the things on your list actually get done. No more waiting for the perfect moment, the right mood or the last minute.</p>
+<div class="bullets"><span>7 days</span><span>13 short videos</span><span>Community chat</span><span>Live Q+A with Sav</span><span>Lifetime access</span></div>
+<a class="btn" href="#join" style="margin-top:22px">Get the $27 early bird ↓</a>
+</div>
+<div class="flip">
+<div class="ph todo"><img src="/img/landing/tada-todo.jpg" alt="Sav in a red blazer with her head in her hands, covered in pink sticky notes" width="900" height="1056"><span class="lab">to-do</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="ph tada"><img src="/img/landing/tada-tada.jpg" alt="Sav smiling and dancing with her laptop on her lap" width="900" height="941"><span class="lab">ta-da!</span></div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="wrap" id="join" style="max-width:560px;margin-top:-8px">
+<div class="card" data-form>
+<div class="opts" role="tablist" aria-label="How you’d like to join">
+<button type="button" class="opt on" role="tab" aria-selected="true" data-opt="pay"><b>Pay now</b><span>$27 early bird</span></button>
+<button type="button" class="opt" role="tab" aria-selected="false" data-opt="wait"><b>Join the waitlist</b><span>Free · $67 at launch</span></button>
+</div>
+<div class="price" data-pay><b>$27</b><s>$67</s><span>early bird ends 30 December</span></div>
+<p class="sub" data-wait hidden style="font-size:15px">Not ready to pay yet? Join the waitlist and we’ll email you when doors open on 11 January 2027. The price at launch is $67.</p>
+<form class="form" novalidate>
+<label>Full name<input name="name" autocomplete="name" required placeholder="Your first and last name"></label>
+<label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@email.com"></label>
+<label>What do you procrastinate on the most?<input name="proc" maxlength="300" placeholder="e.g. my emails, my tax, the gym, starting my business"></label>
+<label>How does putting it off make you feel?<input name="feel" maxlength="300" placeholder="e.g. guilty, stressed, behind, like a failure"></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<span class="err" role="alert" hidden></span>
+<button class="btn" type="submit">Pay $27 and lock in my spot →</button>
+<p class="small" data-pay>Secure checkout with Shopify. Starts 11 January 2027.</p>
+<p class="small" data-wait hidden>Changed your mind? You can still grab the $27 early bird until 30 December.</p>
+</form>
+</div>
+</div>
+
+<section>
+<div class="wrap center">
+<span class="hand" style="font-size:22px;color:var(--red)">Sound familiar?</span>
+<h2>Your to-do list, right now</h2>
+<div class="list"><ul>
+<li><span class="box"></span>Rewrite the same to-do list every Monday</li>
+<li><span class="box"></span>Know exactly what to do, and still not do it</li>
+<li><span class="box"></span>Open the laptop to start… 3 hours later, still on your phone</li>
+<li><span class="box"></span>Wait for the last minute, because that’s when your brain finally switches on</li>
+<li><span class="box"></span>Start five things. Finish none of them.</li>
+<li><span class="box"></span>Call yourself lazy (again)</li>
+</ul></div>
+<div class="truth"><span class="hand">Here’s the truth</span><p>You’re not lazy. Your ADHD brain runs on <em>interest, urgency and dopamine</em>, not importance. So we stop fighting it, and start working with it.</p></div>
+</div>
+</section>
+
+<section style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)">
+<div class="wrap center">
+<span class="hand" style="font-size:22px;color:var(--red)">What you get</span>
+<h2>Everything you need to go from stuck to started</h2>
+<div class="inside">
+<div class="ib"><span class="n">7</span><b>Days</b><span>One small shift a day. Short enough to actually finish.</span></div>
+<div class="ib"><span class="n">13</span><b>Videos</b><span>Bite-sized lessons you can watch between the other stuff.</span></div>
+<div class="ib"><span class="e">💬</span><b>Community chat</b><span>Do it alongside people whose brains work like yours.</span></div>
+<div class="ib"><span class="e">🎥</span><b>Live Q+A with Sav</b><span>Bring every question about procrastination and taking action.</span></div>
+<div class="ib"><span class="e">♾️</span><b>Lifetime access</b><span>Come back every time the to-do list starts winning.</span></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap center">
+<span class="hand" style="font-size:22px;color:var(--red)">The 7 days</span>
+<h2>From to-do to ta-da, one day at a time</h2>
+<div class="days" style="text-align:left">
+<div class="day"><span class="d">Day 1</span><b>It’s not laziness</b><span>Why your brain procrastinates, and what it actually needs to get going.</span></div>
+<div class="day"><span class="d">Day 2</span><b>Brain dump to brain map</b><span>Get it all out of your head and into a list your brain can work with.</span></div>
+<div class="day"><span class="d">Day 3</span><b>Make it tiny</b><span>Shrink the scary task until starting feels easy.</span></div>
+<div class="day"><span class="d">Day 4</span><b>Dopamine on demand</b><span>Make boring tasks interesting enough for your brain to say yes.</span></div>
+<div class="day"><span class="d">Day 5</span><b>Bust the overwhelm freeze</b><span>What to do when everything feels urgent and you can’t move.</span></div>
+<div class="day"><span class="d">Day 6</span><b>Body doubling and accountability</b><span>Borrow other people’s momentum (it works).</span></div>
+<div class="day last"><span class="d">Day 7</span><b>Your ta-da system</b><span>Put it together into a way of working you’ll actually keep using.</span></div>
+</div>
+</div>
+</section>
+
+<section style="padding-top:16px">
+<div class="wrap center">
+<h2>Early bird, until 30 December</h2>
+<div class="stack" style="text-align:left"><ul>
+<li><span class="tick">✓</span>7-day ADHD challenge, from procrastination to taking action</li>
+<li><span class="tick">✓</span>13 short, practical videos</li>
+<li><span class="tick">✓</span>Community chat to do it together</li>
+<li><span class="tick">✓</span>A live Q+A call with Sav</li>
+<li><span class="tick">✓</span>Lifetime access</li>
+</ul>
+<div class="tot"><span>From launch <s>$67</s></span><span>Early bird until 30 Dec <b>$27</b></span></div>
+<a class="btn" href="#join" style="width:100%;margin-top:18px">Pay $27 and lock in my spot →</a>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap sav">
+<div class="ph"><img src="/img/landing/tada-tada.jpg" alt="Sav, smiling" loading="lazy" width="900" height="941"></div>
+<div>
+<span class="hand" style="font-size:22px;color:var(--red)">Hey, I’m Sav</span>
+<h2 style="margin:6px 0 16px">I used to be the queen of “I’ll do it later”.</h2>
+<p class="sub">I’m a neurodivergent coach, and I built a six-figure business with a brain that would rather do literally anything than the thing on the list. I’ve tried every planner, app and “just do it” hack out there.</p>
+<p class="sub">What finally worked wasn’t more discipline. It was learning how my brain actually works, and building my days around it. That’s what I’ll show you in these 7 days.</p>
+</div>
+</div>
+</section>
+
+<section style="padding-top:0">
+<div class="wrap">
+<h2 class="center">Is this for you?</h2>
+<div class="fit">
+<div class="yes"><h3>It’s for you if…</h3><ul>
+<li>You have ADHD (or think you might) and your to-do list keeps winning</li>
+<li>You’re smart and capable, and tired of not doing the things you want to do</li>
+<li>You want simple tools you can use straight away</li>
+<li>You’re ready to stop calling yourself lazy</li>
+</ul></div>
+<div class="no"><h3>It’s not for you if…</h3><ul>
+<li>You’re after a magic fix with zero action</li>
+<li>You want another 2-hour webinar to watch “later”</li>
+<li>You’re happy with how things are going</li>
+</ul></div>
+</div>
+</div>
+</section>
+
+<section style="padding-top:0">
+<div class="wrap">
+<h2 class="center">Questions</h2>
+<div class="faq">
+<details><summary>When does it start?</summary><p>Monday 11 January 2027. You’ll get an email that morning with everything you need to start Day 1.</p></details>
+<details><summary>Do I need an ADHD diagnosis?</summary><p>Nope. If procrastination is running the show, this is for you, diagnosed or not.</p></details>
+<details><summary>How much time does it take?</summary><p>Seven days, 13 short videos. It’s built to be small enough to actually finish (because that’s kind of the point).</p></details>
+<details><summary>What if I fall behind?</summary><p>You have lifetime access, so you can go at your own pace and come back to it whenever you need it.</p></details>
+<details><summary>Pay now or join the waitlist: what’s the difference?</summary><p>Pay now and you get the $27 early bird price and your spot is locked in. The early bird ends 30 December. Join the waitlist (free) and we’ll email you when doors open on 11 January 2027, when the price is $67.</p></details>
+</div>
+</div>
+</section>
+
+<div class="final">
+<span class="hand" style="font-size:22px;color:var(--pink)">Your ta-da era starts here</span>
+<h2>Stop waiting to feel ready. <em>Start.</em></h2>
+<p>The $27 early bird ends 30 December. From launch on 11 January 2027 it’s $67.</p>
+<a class="btn" href="#join">Get the $27 early bird →</a>
+</div>
+
+<footer>© Colour Me Neurospicy · <a href="mailto:hello@colourmeneurospicy.com.au" style="color:inherit">hello@colourmeneurospicy.com.au</a></footer>
+
+<script>
+(function () {
+  // Your Shopify checkout link for the $27 early bird (the cart link for the product's variant), e.g. https://your-store.myshopify.com/cart/12345678901234:1
+  var PAY_URL = '';
+  var card = document.querySelector('[data-form]'), form = card.querySelector('form'), err = form.querySelector('.err'), btn = form.querySelector('button[type=submit]');
+  var LIVE = /colourmeneurospicy\.com\.au$|netlify\.app$/.test(location.hostname);
+  var API = (/app\.colourmeneurospicy\.com\.au$|netlify\.app$/.test(location.hostname) ? '' : 'https://app.colourmeneurospicy.com.au') + '/.netlify/functions/lead';
+  var mode = 'pay';
+  var label = function () { return mode === 'pay' ? 'Pay $27 and lock in my spot →' : 'Join the waitlist →'; };
+  function setMode(m) {
+    mode = m;
+    card.querySelectorAll('.opt').forEach(function (b) { var on = b.getAttribute('data-opt') === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    card.querySelectorAll('[data-pay]').forEach(function (x) { x.hidden = m !== 'pay'; });
+    card.querySelectorAll('[data-wait]').forEach(function (x) { x.hidden = m !== 'wait'; });
+    btn.textContent = label();
+  }
+  card.querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-opt')); }); });
+  // until the Shopify product is connected, the live page only offers the waitlist (the preview still shows both)
+  if (!PAY_URL && LIVE) { var po = card.querySelector('[data-opt=pay]'); if (po) po.hidden = true; card.querySelector('.opts').style.gridTemplateColumns = '1fr'; setMode('wait'); }
+  var esc = function (t) { return String(t || '').replace(/[<>&"]/g, ''); };
+  function doneWait(first) {
+    card.innerHTML = '<div class="done"><span class="big">🎉</span><h3>You’re on the waitlist' + (first ? ', ' + esc(first) : '') + '!</h3><p class="sub">Keep an eye on your emails. We’ll let you know the moment doors open on 11 January 2027.</p><p class="small">Want the $27 early bird instead? It ends 30 December. <a href="#join" onclick="location.reload()">Pay now</a></p></div>';
+  }
+  function goPay(first, email, last) {
+    if (!PAY_URL) { // not connected to Shopify yet (and in the preview)
+      card.innerHTML = '<div class="done"><span class="big">🛒</span><h3>Checkout goes here</h3><p class="sub">Once the Shopify product is connected, this button takes ' + esc(first || 'them') + ' straight to the $27 checkout with their email already filled in.</p></div>';
+      return;
+    }
+    var u = PAY_URL + (PAY_URL.indexOf('?') >= 0 ? '&' : '?') + 'checkout[email]=' + encodeURIComponent(email)
+      + '&checkout[shipping_address][first_name]=' + encodeURIComponent(first || '') + '&checkout[shipping_address][last_name]=' + encodeURIComponent(last || '');
+    location.href = u;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); err.hidden = true;
+    var name = form.name.value.trim(), email = form.email.value.trim();
+    if (!name) { err.textContent = 'Pop your name in first.'; err.hidden = false; form.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please check your email address.'; err.hidden = false; form.email.focus(); return; }
+    var parts = name.split(/\s+/), first = parts.shift(), last = parts.join(' ');
+    btn.disabled = true; btn.textContent = mode === 'pay' ? 'Taking you to checkout…' : 'Saving your spot…';
+    var then = function () { if (mode === 'pay') goPay(first, email, last); else doneWait(first); };
+    if (!LIVE) { setTimeout(then, 500); return; } // preview: nothing is sent
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'challenge', challenge: 'ta-da', intent: mode, first_name: first, last_name: last, email: email, procrastinate: form.proc.value.trim(), procFeel: form.feel.value.trim(), website: form.website.value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'save'); }); })
+      .then(then, function (x) {
+        if (mode === 'pay') { goPay(first, email, last); return; } // don't let a hiccup saving them stop them paying
+        btn.disabled = false; btn.textContent = label(); err.textContent = (x && x.message && x.message !== 'save') ? x.message : 'Couldn’t save that. Please try again.'; err.hidden = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>

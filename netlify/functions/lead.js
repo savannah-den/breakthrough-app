@@ -3,10 +3,12 @@
 //        → saves/updates the lead, tags them, and (first time only) sends the waitlist welcome email with the application link.
 //   POST { kind: 'apply', id?, first_name, last_name, email, phone, country, interests, answers: {...} }
 //        → saves their application, works out how warm they are (cold → on fire).
+//   POST { kind: 'challenge', first_name, last_name, email, challenge: 'ta-da' }
+//        → the To-Do to Ta-Da challenge early bird list: tagged, no Breakthrough welcome email.
 //   GET ?l=<lead id> → their name/email/country so the application form can fill those in for them.
 // Needs SUPABASE_SERVICE_ROLE_KEY (already set for reminders). Email needs RESEND_API_KEY + EMAIL_FROM.
 const { SB_URL } = require('../lib/admin');
-const { waitlistEmail, SITE } = require('../lib/emails');
+const { waitlistEmail, challengeEmail, SITE } = require('../lib/emails');
 const { score } = require('../../public/js/lead-score.js');
 
 const OK_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(colourmeneurospicy\.com\.au|netlify\.app|myshopify\.com)$/i;
@@ -44,7 +46,7 @@ exports.handler = async (event) => {
   if (b.website) return out(event, { ok: true }); // honeypot: bots fill in the hidden field
   const email = clip(b.email, 160).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(event, { ok: false, error: 'Please check your email address.' }, 400);
-  const kind = b.kind === 'apply' ? 'apply' : 'waitlist';
+  const kind = b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : 'waitlist';
   const interests = uniq([].concat(b.interests || []).filter(x => INTERESTS.indexOf(x) >= 0));
 
   // what we already know about them (by link id, or by email)
@@ -64,11 +66,11 @@ exports.handler = async (event) => {
     phone: clip(b.phone, 40) || cur.phone || null,
     country: clip(b.country, 80) || cur.country || null,
     interests: uniq((cur.interests || []).concat(interests)),
-    source: cur.source || (kind === 'apply' ? 'application' : clip(b.source, 60) || 'waitlist page'),
+    source: cur.source || (kind === 'apply' ? 'application' : kind === 'challenge' ? 'ta-da challenge page' : clip(b.source, 60) || 'waitlist page'),
     updated_at: new Date().toISOString()
   };
   const tags = (cur.tags || []).slice();
-  tags.push('breakthrough waitlist');
+  if (kind === 'challenge') tags.push(b.intent === 'pay' ? 'ta-da checkout started' : 'ta-da challenge waitlist'); else tags.push('breakthrough waitlist');
   if (kind === 'apply') tags.push('applied');
   row.interests.forEach(i => tags.push(TAG_FOR[i]));
   // the "find your fit" quiz on the waitlist page: what it suggested
@@ -82,6 +84,12 @@ exports.handler = async (event) => {
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }
+  if (kind === 'challenge') { // what they procrastinate on most, and how it makes them feel
+    const a = Object.assign({}, cur.application || {});
+    if (clip(b.procrastinate, 300)) a.procrastinate = clip(b.procrastinate, 300);
+    if (clip(b.procFeel, 300)) a.procFeel = clip(b.procFeel, 300);
+    row.application = Object.keys(a).length ? a : null;
+  }
   const sc = score(row); row.score = sc.score; row.heat = sc.heat;
 
   r = cur.id
@@ -100,6 +108,17 @@ exports.handler = async (event) => {
     });
     if (e.ok) await svc('leads?id=eq.' + saved.id, { method: 'PATCH', body: JSON.stringify({ welcomed_at: new Date().toISOString() }) });
     else console.error('waitlist email', e.status, (await e.text()).slice(0, 200));
+  }
+  // To-Do to Ta-Da: the instant welcome, once per person (marked with a tag so it never double-sends)
+  // (people heading to checkout get the paid email once Shopify confirms the payment, not this one)
+  if (kind === 'challenge' && b.intent !== 'pay' && (saved.tags || []).indexOf('ta-da welcome sent') < 0 && process.env.RESEND_API_KEY) {
+    const m = challengeEmail({ first: row.first_name || 'friend', proc: b.procrastinate, feel: b.procFeel });
+    const e = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html })
+    });
+    if (e.ok) await svc('leads?id=eq.' + saved.id, { method: 'PATCH', body: JSON.stringify({ tags: uniq((saved.tags || []).concat(['ta-da welcome sent'])) }) });
+    else console.error('ta-da email', e.status, (await e.text()).slice(0, 200));
   }
   return out(event, { ok: true, id: saved.id, apply: applyLink, isNew });
 };

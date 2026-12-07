@@ -57,6 +57,12 @@
     window.addEventListener('hashchange', function () { try { if (/^#[A-Za-z]/.test(location.hash) && !/^#(ActDone|Back)-/.test(location.hash)) raw.call(localStorage, '__bt_lasthash', location.hash); } catch (e) {} });
   } catch (e) {}
 
+  // "Carry on from where I am": the new 1:1 client test keeps going (nothing wiped). If there's nothing to carry on from yet, it starts fresh.
+  if (window.BT_DEMO && /(^|&)resume=1/.test(window.BT_DEMO.q || '') && !window.BT_DEMO.fresh) {
+    var mineR = (D.contracts || []).filter(function (r) { return r.user_id === ME; });
+    var profR = null; try { profR = JSON.parse(localStorage.getItem('bt-profile') || 'null'); } catch (e) {}
+    if (!mineR.length || !profR) window.BT_DEMO.fresh = true;
+  }
   // "New client experience": start Sav's playground login from scratch, as a brand-new 1:1 client would
   if (window.BT_DEMO && window.BT_DEMO.fresh) {
     D.client_data = D.client_data.filter(function (r) { return r.user_id !== ME; });
@@ -64,9 +70,65 @@
     var doorF = (window.BT_DEMO && window.BT_DEMO.door) || new URLSearchParams(location.search).get('door');
     D.profiles.forEach(function (p) { if (p.id === ME) p.program_start = iso(0).slice(0, 10); });
     if (doorF !== 'course') D.contracts.push({ user_id: ME, status: 'sent', terms: { package: '1:1', programs: ['Breakthrough'], weeks: 8, start: iso(-3).slice(0, 10), group: { n: 2, per: 'Month' }, one: { n: 1, per: 'Week' }, inclusions: { privateChat: true, groupChats: true, modules: true, library: false }, plan: 'in4', amount: 5100, coach: 'Savannah Barber', call: { zoom: 'https://zoom.us/j/0000000000', times: 'Tuesdays at 10am (your time)', upcoming: [iso(-3), iso(-10)], sessions: [{ start: iso(-3), zoom: 'https://zoom.us/j/0000000000' }, { start: iso(-10), zoom: 'https://zoom.us/j/0000000000' }] } } });
+    // "New 1:1 client, start to finish": they've just bought Momentum (8 hours over 4 months, pay in 4) and nothing is booked or done yet
+    if (doorF !== 'course' && !(window.BT_DEMO.skip)) { var cN = D.contracts[D.contracts.length - 1]; cN.terms = { preset: 'momentum', package: 'Momentum', programs: ['Breakthrough'], weeks: 17, months: 4, start: iso(0).slice(0, 10), group: { n: 2, per: 'Week' }, one: { n: 8, per: '4 months' }, inclusions: { privateChat: true, groupChats: true, modules: true, library: false }, plan: 'in4', amount: 6800, coach: 'Savannah Barber', call: { hours: 8, zoom: 'https://zoom.us/j/0000000000', upcoming: [], sessions: [] } }; }
     try { var ks = []; for (var i = 0; i < localStorage.length; i++) { var k0 = localStorage.key(i); if (k0 && !/^__bt_demo_db$/.test(k0)) ks.push(k0); } ks.forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {}
     // start part-way: after the profile set-up, or straight at the agreement
     var skip = window.BT_DEMO.skip || '';
+    // a brand-new client hasn't touched the Energy Audit (or anything else) yet, so no example data gets seeded in
+    if (!skip || skip === 'aftertests' || skip === 'welcome' || skip === 'contract') window.BT_DEMO.justStarted = true;
+    // TESTER: a client who just bought Momentum (8 hours over 4 months): agreement, hours 1–8 (one used, a 2-hour call booked), goals
+    if (skip === 'momentum') {
+      var cM = D.contracts[D.contracts.length - 1], hr = function (d, h) { return new Date(Date.parse(d) + h * 36e5).toISOString(); };
+      if (cM) cM.terms = { preset: 'momentum', package: 'Momentum', programs: ['Breakthrough'], weeks: 17, months: 4, start: iso(6).slice(0, 10), group: { n: 2, per: 'Week' }, one: { n: 8, per: '4 months' }, inclusions: { privateChat: true, groupChats: true, modules: true, library: false }, plan: 'in4', amount: 6800, coach: 'Savannah Barber',
+        call: { notes: { 'ev-demo-1': { start: iso(4), points: ['Your nervous system isn’t broken, it’s been protecting you. We’re teaching it that it’s safe now.', 'The “I’m too much” story started at school, and it isn’t yours to carry anymore.'], todo: ['Do the Vagal Tone Workout every morning this week', 'Write 3 pieces of proof in your proof portfolio', 'Book your next session for next week'], coach: ['Send you the voice note on boundaries'] } }, zoom: 'https://zoom.us/j/0000000000', hours: 8, done: [{ start: iso(4), end: hr(iso(4), 1) }], upcoming: [iso(-5)], sessions: [{ start: iso(-5), end: hr(iso(-5), 2), zoom: 'https://zoom.us/j/0000000000' }] } };
+      skip = 'ready'; window.BT_DEMO.skip = 'ready';
+      // brand new: no Energy Audit or daily reps yet, but they planned their weeks in their set-up, so their calendar is there
+      window.BT_DEMO.justStarted = true;
+      try { localStorage.setItem('bt-energy-v1', JSON.stringify({ days: {}, focus: { hours: 3, style: 'daily', grid: { '0|early': 1, '1|early': 1, '2|early': 1, '3|early': 1, '4|early': 1, '5|morning': 1 }, picks: ['dailyearly'], sessions: [0, 1, 2, 3, 4].map(function (wd) { return { wd: wd, s: 390, e: 430 }; }), hist: (function () { var o = [], t = new Date(); t.setHours(12, 0, 0, 0); for (var b = 3; b >= 1; b--) { var d = new Date(t); d.setDate(t.getDate() - b); var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); o.push({ id: 'su' + (4 - b), t: 'Set-up step', day: k, s: 390, en: 420 }); } return o; })(), asked: {}, setupAt: Date.now() - 6 * 864e5, start: Date.now() - 6 * 864e5 } })); } catch (eM) {}
+    }
+    // TESTER: new Momentum client, picking up straight after their three tests (set-up, photo, agreement, app saved, WhatsApp and tests all done; goals next)
+    if (skip === 'aftertests') { try {
+      var nowT = Date.now(), cT = D.contracts[D.contracts.length - 1];
+      cT.terms = { preset: 'momentum', package: 'Momentum', programs: ['Breakthrough'], weeks: 17, months: 4, start: iso(0).slice(0, 10), group: { n: 2, per: 'Week' }, one: { n: 8, per: '4 months' }, inclusions: { privateChat: true, groupChats: true, modules: true, library: false }, plan: 'in4', amount: 6800, coach: 'Savannah Barber', call: { hours: 8, zoom: 'https://zoom.us/j/0000000000', upcoming: [], sessions: [] } };
+      var clT = { name: 'Sav (playground)', email: 'you@playground', phone: '0400 000 000', address: '12 Example St, Noosa QLD', consent: 'anon', notesAgreed: true, termsAgreed: true, signedName: 'Sav (playground)', tz: 'Australia/Brisbane' };
+      cT.status = 'signed'; cT.signed_at = new Date(nowT - 20 * 60000).toISOString(); cT.signed = { client: clT, terms: cT.terms };
+      var face = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F4C2F7"/><circle cx="50" cy="40" r="18" fill="#4A1210"/><rect x="22" y="64" width="56" height="36" rx="18" fill="#4A1210"/></svg>');
+      localStorage.setItem('bt-profile', JSON.stringify({ onboarded: nowT - 30 * 60000, tz: 'Australia/Brisbane', country: 'AU', phone: '0400 000 000', termsAt: nowT - 30 * 60000, photo: face }));
+      var dT = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+      localStorage.setItem('cmn-1to1-dashboard', JSON.stringify({ homeSaved: true, wa: true, repDone: true, repSent: true, hd: { type: 'sent', sent: true, date: dT }, disc: { type: 'sent', sent: true, date: dT } }));
+      localStorage.setItem('cmn-rep-results', JSON.stringify({ ranks: { V: 8, A: 12, K: 10, Ad: 20 }, date: dT }));
+      window.BT_DEMO.skip = '';
+      try { history.replaceState(null, '', location.pathname + location.search + '#Start'); } catch (e6) {}
+    } catch (e) {} skip = ''; }
+    // TESTER: someone who has just bought Money Magic on its own. Only Money Magic is theirs; the rest is in "Explore more"
+    if (skip === 'mmbuyer') { try {
+      var nowM = Date.now();
+      localStorage.setItem('bt-profile', JSON.stringify({ onboarded: nowM, tz: 'Australia/Brisbane', country: 'AU', phone: '0400 000 000', termsAt: nowM, tourDone: nowM, nbTour: nowM }));
+      localStorage.setItem('bt-hunt-done', '1'); localStorage.setItem('bt-demo-products', JSON.stringify(['mm']));
+      localStorage.setItem('bt-course', JSON.stringify({ done: {}, pct: {} }));
+      window.BT_DEMO.products = true; window.BT_DEMO.justStarted = true; window.BT_DEMO.asClient = true; window.BT_DEMO.skip = '';
+      try { history.replaceState(null, '', location.pathname + location.search + '#Dashboard'); } catch (e4) {}
+    } catch (e) {} skip = ''; }
+    // "Just started the course": self-paced, Welcome + set-up steps 1-3 done. 'plan' lands on Plan my weeks; 'planned' has picked their times and lands on Home
+    if (skip === 'plan' || skip === 'planned') { try {
+      var nowP = Date.now();
+      localStorage.setItem('bt-profile', JSON.stringify({ onboarded: nowP, tz: 'Australia/Brisbane', country: 'AU', phone: '0400 000 000', startDone: nowP, termsAt: nowP, tourDone: nowP, nbTour: nowP }));
+      localStorage.setItem('bt-hunt-done', '1'); try { sessionStorage.setItem('bt-ns-ok', '1'); } catch (e5) {}
+      localStorage.setItem('bt-course', JSON.stringify({ done: { i1: nowP - 2 * 86400000 }, pct: {}, doneAt: { i1: nowP - 2 * 86400000 } }));
+      localStorage.setItem('cmn-companion', JSON.stringify({ su: { 0: nowP - 86400000, 1: nowP - 86400000, 2: nowP - 3600000, 3: nowP - 600000 }, done: { 1: true, 2: true, 3: true } }));
+      if (skip === 'planned') {
+        // Week 1 (Setting yourself up for success) finished, so Home is open and the course proper starts next
+        localStorage.setItem('bt-course', JSON.stringify({ done: { i1: nowP - 3 * 86400000, i3: nowP - 86400000, i2: nowP - 3600000 }, pct: {}, doneAt: { i1: nowP - 3 * 86400000, i3: nowP - 86400000, i2: nowP - 3600000 }, cheered: { 0: true } }));
+        var suAll = {}; for (var sn = 0; sn <= 8; sn++) suAll[sn] = nowP - (9 - sn) * 3600000;
+        localStorage.setItem('cmn-companion', JSON.stringify({ su: suAll, done: { 1: true, 2: true, 3: true, 4: true, 5: true } }));
+        var ses = [0, 1, 2, 3].map(function (wd) { return { wd: wd, s: 435, e: 480 }; }).concat([{ wd: 6, s: 600, e: 660 }]);
+        localStorage.setItem('bt-energy-v1', JSON.stringify({ days: {}, focus: { pace: 12, hours: 5, style: 'daily', grid: { '0|early': 1, '1|early': 1, '2|early': 1, '3|early': 1, '4|early': 1, '6|morning': 1, '1|evening': 1 }, habit: { what: 'My morning coffee', days: [0, 1, 2, 3, 4], at: 420 }, sessions: ses, setupAt: nowP, start: nowP - 2 * 86400000, at: nowP } }));
+      }
+      localStorage.setItem('bt-mcal', JSON.stringify({ url: 'example', src: 'google', at: 0, events: [] }));
+      window.BT_DEMO.skip = ''; window.BT_DEMO.asClient = true; window.BT_DEMO.justStarted = true;
+      try { history.replaceState(null, '', location.pathname + location.search + (skip === 'planned' ? '#Dashboard' : '#CalSetup')); } catch (e4) {}
+    } catch (e) {} skip = ''; }
     if (skip) { try { localStorage.setItem('bt-profile', JSON.stringify({ onboarded: Date.now(), tz: 'Australia/Brisbane', country: 'AU', phone: '0400 000 000' })); if (skip === 'contract') localStorage.setItem('cmn-1to1-dashboard', JSON.stringify({ homeSaved: true }));
       // straight to step 5, the welcome module: app saved, agreement signed, WhatsApp joined, tests left for later
       if (skip === 'welcome' || skip === 'ready' || skip === 'box' || skip === 'emotions') {
@@ -245,6 +307,10 @@
         { id: 'shp_demo5', src: 'Shopify', date: dd(9, 14), amount: 47, currency: 'AUD', status: 'paid', email: 'lee.shop@sample.test', name: 'Lee Sample', desc: '#1043 · Money Magic' },
         { id: 'shp_demo6', src: 'Shopify', date: dd(9, 19), amount: 29, currency: 'AUD', status: 'paid', email: 'max.shop@sample.test', name: 'Max Sample', desc: '#1044 · Journal prompts' },
         { id: 'shp_demo7', src: 'Shopify', date: dd(3, 11), amount: 47, currency: 'AUD', status: 'paid', email: 'ola.shop@sample.test', name: 'Ola Sample', desc: '#1045 · Money Magic' },
+        { id: 'shp_demo9', src: 'PayPal (Shopify)', gateway: 'paypal', date: dd(2, 10), amount: 67, currency: 'AUD', status: 'paid', email: 'rue.shop@sample.test', name: 'Rue Sample', desc: '#1046 · Money Magic' },
+        { id: 'str_po_demo1', src: 'Stripe payout', date: dd(1, 9), amount: 1950, currency: 'AUD', status: 'paid', email: '', name: 'Stripe payout', desc: 'To your bank', payout: true },
+        { id: 'shpo_demo1', src: 'Shopify payout', date: dd(1, 12), amount: 141, currency: 'AUD', status: 'paid', email: '', name: 'Shopify payout', desc: 'Lump sum from Shopify', lump: true },
+        { id: 'str_demo_today', src: 'Stripe', date: dd(0, 9), amount: 1700, currency: 'AUD', status: 'paid', email: 'tylerwilliamauld@hotmail.com', name: 'Tyler Auld', desc: 'Coaching · Momentum (8 hours of 1:1 calls)' },
         { id: 'shp_demo8', src: 'Shopify', date: dd(40), amount: 94, currency: 'AUD', status: 'paid', email: 'pip.shop@sample.test', name: 'Pip Sample', desc: '#1031 · Money Magic x2' },
         { id: 'ch_demo9', src: 'Stripe', date: dd(45), amount: 297, currency: 'AUD', status: 'paid', email: 'quinn.course@sample.test', name: 'Quinn Sample', desc: 'Breakthrough self-paced course' }
       ];

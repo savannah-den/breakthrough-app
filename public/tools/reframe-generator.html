@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Reframe Generator</title>
+<meta name="theme-color" content="#4E0C08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/css/shell.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Poppins:wght@400;500;600&amp;family=Patrick+Hand+SC&amp;display=swap">
+<style>
+
+body{margin:0;background:#FAF7F5}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-0.01em}
+a{color:#A8231F}a:hover{color:#74140E}
+button{font:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #74140E;outline-offset:2px}
+.wf-root{position:relative;font-family:Poppins,system-ui,sans-serif;color:#1F1412;background:#FAF7F5;min-height:100vh;overflow-x:clip}
+.hand{font-family:'Patrick Hand SC',cursive;letter-spacing:0.06em}
+.orb{position:absolute;top:-80px;right:-60px;width:360px;height:360px;border-radius:999px;background:radial-gradient(circle at 35% 40%,#F4C2F7 0%,rgba(244,194,247,0) 60%),radial-gradient(circle at 65% 60%,#F1F9A6 0%,rgba(241,249,166,0) 55%),radial-gradient(circle at 50% 50%,#F28C3B 0%,rgba(242,140,59,0) 45%);filter:blur(36px);opacity:.75;pointer-events:none}
+.card{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.dark{background:#4E0C08;color:#FFF4EE;border-radius:24px}
+.segwrap{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#F6EFEC;align-self:flex-start}
+.seg{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:transparent;color:#6A5A57;font-size:14px;font-weight:500;cursor:pointer}
+.seg.on{background:#FFFFFF;color:#1F1412;box-shadow:0 1px 3px rgba(31,20,18,.15)}
+.step{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:26px;padding:26px 24px;display:flex;flex-direction:column;gap:18px}
+.stephead{display:flex;align-items:center;gap:14px}
+.stepnum{flex:none;width:48px;height:48px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;transition:background .3s,color .3s}
+.stepnum.done{background:#F1F9A6;color:#1F1412;box-shadow:inset 0 0 0 1.5px #1F1412}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:18px;background:#FAF7F5}
+.qtext{font-size:16px;font-weight:600;line-height:1.4}
+.pick{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.pick:hover{border-color:#1F1412}
+.pick.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:#1F1412}
+.chip.on{background:#F1F9A6;border-color:#1F1412}
+.box{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:6px;border:2px solid #6A5A57;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.box svg{opacity:0}
+.chip.on .box{background:#4E0C08;border-color:#4E0C08}
+.chip.on .box svg{opacity:1}
+.field{width:100%;box-sizing:border-box;min-height:120px;padding:14px 16px;border-radius:18px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.field::placeholder,.line::placeholder,.whatif::placeholder{color:#8C7C79}
+.line{width:100%;box-sizing:border-box;min-height:96px;padding:14px 16px;border-radius:18px;border:1.5px solid #F4C2F7;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.whatwrap{display:flex;flex-direction:column;border-radius:20px;border:2px solid #4E0C08;background:#FBE6FC;overflow:hidden}
+.whatlead{padding:14px 18px 0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:24px;color:#4E0C08}
+.whatif{width:100%;box-sizing:border-box;min-height:130px;padding:6px 18px 16px;border:0;background:transparent;color:#1F1412;font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.whatif:focus-visible{outline:none}
+.whatwrap:focus-within{box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px #74140E}
+.pill-note{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FBE6FC;font-size:15px;line-height:1.55}
+.callout.lime{background:#F8FCD6}
+.callout.care{background:#4E0C08;color:#FFF4EE}
+.story{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:96px;padding:16px 18px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+.story:hover{border-color:#1F1412}
+.story:active{transform:scale(.99)}
+.story .st-title{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:21px;line-height:1.15}
+.story .st-sub{font-size:13px;line-height:1.45;color:#6A5A57}
+.story.fear.on{background:#F6EFEC;border-color:#6A5A57}
+.story.good.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.radio{flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:999px;border:2px solid #6A5A57;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.radio span{width:10px;height:10px;border-radius:999px;background:transparent}
+.story.on .radio{border-color:#1F1412}
+.story.on .radio span{background:#1F1412}
+.meter{display:grid;gap:4px;max-width:420px}
+.mseg{height:8px;border-radius:999px;background:#EDE3DF;transition:background .3s}
+.mseg.on{background:#D3302B}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:999px;border:0;background:#D3302B;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer}
+.primary:hover{background:#A8231F}
+.primary.lime{background:#F1F9A6;color:#1F1412}
+.primary.lime:hover{background:#FFFFFF}
+.primary.lime.edge{border:1.5px solid #1F1412}
+.ghost{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #EDE3DF;background:transparent;color:#1F1412;font-size:14px;cursor:pointer}
+.ghost:hover{border-color:#1F1412}
+.ghost.warn{border-color:#A8231F;color:#A8231F}
+.ghost.light{border-color:rgba(255,244,238,.4);color:#FFF4EE}
+.ghost.light:hover{border-color:#FFF4EE}
+.x{flex:none;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#6A5A57;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x:hover{background:#F6EFEC;color:#1F1412}
+.sum-row{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #F6EFEC}
+.sum-row:first-child{border-top:0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.cf{position:absolute;left:50%;top:58%;border-radius:3px;opacity:0;animation:wf-burst 1.9s cubic-bezier(.15,.7,.3,1) forwards}
+.cf:nth-child(1){--x:-109px;--y:-246px;--r:-276deg;background:#F4C2F7;width:10px;height:6px;animation-delay:7ms}
+.cf:nth-child(2){--x:232px;--y:-150px;--r:608deg;background:#F1F9A6;width:8px;height:10px;animation-delay:11ms}
+.cf:nth-child(3){--x:30px;--y:-180px;--r:-408deg;background:#D3302B;width:12px;height:6px;animation-delay:74ms}
+.cf:nth-child(4){--x:323px;--y:-126px;--r:-406deg;background:#F28C3B;width:8px;height:6px;animation-delay:109ms}
+.cf:nth-child(5){--x:-254px;--y:-146px;--r:-495deg;background:#4E0C08;width:12px;height:6px;animation-delay:23ms}
+.cf:nth-child(6){--x:-299px;--y:-191px;--r:279deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(7){--x:59px;--y:-321px;--r:501deg;background:#F4C2F7;width:10px;height:6px;animation-delay:118ms}
+.cf:nth-child(8){--x:-34px;--y:-287px;--r:-263deg;background:#F1F9A6;width:12px;height:14px;animation-delay:67ms}
+.cf:nth-child(9){--x:-4px;--y:-265px;--r:254deg;background:#D3302B;width:8px;height:6px;animation-delay:53ms}
+.cf:nth-child(10){--x:-224px;--y:-160px;--r:220deg;background:#F28C3B;width:12px;height:10px;animation-delay:97ms}
+.cf:nth-child(11){--x:59px;--y:-385px;--r:538deg;background:#4E0C08;width:12px;height:14px;animation-delay:74ms}
+.cf:nth-child(12){--x:160px;--y:-183px;--r:665deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(13){--x:-346px;--y:-124px;--r:471deg;background:#F4C2F7;width:12px;height:14px;animation-delay:113ms}
+.cf:nth-child(14){--x:92px;--y:-167px;--r:352deg;background:#F1F9A6;width:12px;height:10px;animation-delay:63ms}
+.cf:nth-child(15){--x:-361px;--y:-186px;--r:-587deg;background:#D3302B;width:10px;height:14px;animation-delay:10ms}
+.cf:nth-child(16){--x:-234px;--y:-198px;--r:-620deg;background:#F28C3B;width:12px;height:14px;animation-delay:90ms}
+.cf:nth-child(17){--x:-64px;--y:-271px;--r:-334deg;background:#4E0C08;width:8px;height:10px;animation-delay:19ms}
+.cf:nth-child(18){--x:-171px;--y:-174px;--r:-449deg;background:#E890EC;width:10px;height:10px;animation-delay:18ms}
+.cf:nth-child(19){--x:-62px;--y:-250px;--r:308deg;background:#F4C2F7;width:12px;height:6px;animation-delay:79ms}
+.cf:nth-child(20){--x:150px;--y:-330px;--r:587deg;background:#F1F9A6;width:10px;height:14px;animation-delay:13ms}
+.cf:nth-child(21){--x:-15px;--y:-312px;--r:-393deg;background:#D3302B;width:10px;height:10px;animation-delay:14ms}
+.cf:nth-child(22){--x:-91px;--y:-234px;--r:-283deg;background:#F28C3B;width:10px;height:6px;animation-delay:3ms}
+.cf:nth-child(23){--x:-237px;--y:-101px;--r:-438deg;background:#4E0C08;width:10px;height:6px;animation-delay:46ms}
+.cf:nth-child(24){--x:-16px;--y:-205px;--r:671deg;background:#E890EC;width:10px;height:14px;animation-delay:10ms}
+@keyframes wf-burst{0%{opacity:1;transform:translate(-50%,0) rotate(0deg) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r)) scale(1)}}
+.cel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(360px,calc(100% - 32px));box-sizing:border-box;background:#FFFFFF;border:2px solid #4E0C08;border-radius:28px;padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 24px 60px rgba(78,12,8,.25);animation:wf-pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wf-pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.cf{display:none}.cel,.modal{animation:none}}
+.modal-bg{position:fixed;inset:0;z-index:30;border:0;padding:0;margin:0;background:rgba(31,20,18,.45);cursor:pointer}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(540px,calc(100% - 24px));max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 70px rgba(31,20,18,.3);animation:wf-pop .3s cubic-bezier(.2,1.2,.4,1)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wi-intro{display:flex;flex-direction:column;gap:0;border-radius:24px;background:#FFFFFF;border:2px solid #4E0C08;box-shadow:5px 5px 0 #F4C2F7;overflow:hidden}
+.wi-intro-h{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border:0;background:transparent;color:#1F1412;font:inherit;text-align:left;cursor:pointer}
+.wi-intro-h b{flex:1;font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2}
+.wi-tg{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700;font-size:18px}
+.wi-intro-b{display:flex;flex-direction:column;gap:14px;padding:0 18px 20px}
+.wi-intro-b p{margin:0;font-size:15px;line-height:1.6;color:#463A38}
+.wi-when{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wi-when li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:16px;background:#FAF7F5;font-size:15px;line-height:1.45}
+.wi-when li::before{content:'✦';color:#A8231F;flex:none}
+.wi-when li b{color:#1F1412}
+.wi-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wi-ladder{display:flex;flex-direction:column;gap:0;padding:14px 16px;border-radius:20px;background:#FBE6FC}
+.wi-ladder.au{background:#E8F4EE}
+.wi-ladder .wi-lk{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F;margin-bottom:6px}
+.wi-rung{position:relative;padding:8px 10px 8px 30px;font-size:14px;line-height:1.45}
+.wi-rung::before{content:'';position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:999px;background:#4E0C08}
+.wi-rung:not(:last-child)::after{content:'';position:absolute;left:14px;top:23px;bottom:-8px;width:2px;background:#4E0C08;opacity:.35}
+.wi-rung.big{font-weight:600;font-size:15px}
+.wi-rung.step{font-weight:600;background:#F1F9A6;border-radius:12px;margin-top:4px}
+.wi-rung.step::before{background:#A8231F}
+.wi-keep{padding:14px 16px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5;font-weight:600}
+.wi-bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid #1F1412}
+.wi-bookbtn:hover{background:#A8231F;color:#FFFFFF}
+
+.w6-fig{margin:0;display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.w6-fig figcaption{font-size:15px;line-height:1.5;color:#1F1412;text-align:center}
+.w6-fn{flex:none;width:36px;height:36px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px}
+.w6-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:760px}
+.w6-sub{margin:0;font-size:15px;line-height:1.6;color:#6A5A57}
+.w6-row{display:flex;flex-wrap:wrap;gap:8px}
+.w6-k{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F}
+.w6-ex{border-radius:20px;background:#FBE6FC;padding:4px 0}
+.w6-ex summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600}
+.w6-ex summary::-webkit-details-marker{display:none}
+.w6-ex summary::before{content:'+';flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700}
+.w6-ex[open] summary::before{content:'−'}
+.w6-ex .w6-exb{display:flex;flex-direction:column;gap:8px;padding:0 18px 16px;font-size:14.5px;line-height:1.55;color:#1F1412}
+.w6-ex .w6-exb b{color:#A8231F;font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-weight:400;font-size:15px}
+.eb-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:#F4C2F7;border:1.5px solid #1F1412;color:#1F1412!important;text-decoration:none!important;box-shadow:0 4px 0 #1F1412}
+.eb-card:hover{transform:translateY(-1px)}
+.eb-t{display:flex;flex-direction:column;gap:2px}
+.eb-t b{font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.15}
+.eb-t span:last-child{font-size:13.5px;line-height:1.45;color:#463A38}
+.w6-plan{display:flex;flex-direction:column;gap:12px;padding:22px 22px 24px;border-radius:24px;background:#4E0C08;color:#FFF4EE}
+.w6-plan .w6-pl{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;color:#F1F9A6;font-size:17px}
+.w6-plan .w6-pt{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3.6vw,25px);line-height:1.4}
+.w6-plan .w6-pt .hl{background:rgba(241,249,166,.2);color:#F1F9A6;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-style:italic}
+.w6-plan .w6-auto{font-size:13px;color:#F6D6CF}
+.w6-plan .w6-pt em{font-style:normal;background:rgba(241,249,166,.16);color:#F1F9A6;border-radius:8px;padding:0 6px}
+.w6-fill{align-self:flex-start}
+.w6-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.w6-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;font:inherit}
+.w6-card:hover{border-color:#1F1412}
+.w6-card.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.w6-card .w6-ct{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px;line-height:1.15}
+.w6-card .w6-cs{font-size:13.5px;line-height:1.45;color:#6A5A57}
+.w6-card .w6-ce{font-size:26px;line-height:1}
+.w6-way{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;text-align:left;font:inherit;color:#1F1412;cursor:pointer}
+.w6-way img{width:100%;height:90px;object-fit:contain;border-radius:14px;background:#FAF7F5}
+.w6-way b{font-size:15px;line-height:1.3}
+.w6-way span{font-size:12.5px;color:#6A5A57;text-transform:capitalize}
+.w6-way.on{background:#F1F9A6;border-color:#1F1412}
+.w6-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.w6-lang{display:flex;flex-direction:column;gap:8px}
+.w6-lang .w6-li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#F8FCD6;font-size:14.5px;line-height:1.5}
+.w6-lang .w6-li b{flex:none;padding:2px 10px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-size:13px;font-weight:600}
+.w6-meter{display:flex;flex-wrap:wrap;gap:4px}
+.w6-m{min-width:34px;min-height:34px;padding:0 6px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;font:inherit;font-size:13px;cursor:pointer;color:#1F1412}
+.w6-m.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.w6-links{display:flex;flex-wrap:wrap;gap:10px}
+.w6-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #1F1412;background:#FFFFFF;color:#1F1412;font-size:14px;font-weight:600;text-decoration:none}
+.w6-link:hover{background:#F1F9A6;color:#1F1412}
+.w6-quote{margin:0;padding:16px 18px;border-left:4px solid #D3302B;border-radius:0 18px 18px 0;background:#FFF4EE;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:19px;line-height:1.4;color:#4E0C08}
+@keyframes w6-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes w6-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.w6-bob{animation:w6-bob 3.2s ease-in-out infinite;transform-box:fill-box}
+.w6-tw{animation:w6-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.w6-bob,.w6-tw{animation:none}}
+
+.rf-ans{width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:14px;border:1.5px solid #EDE3DF;background:#FFFFFF;font:inherit;font-size:15px;line-height:1.5;color:#1F1412;resize:vertical}
+.rf-ans:focus{outline:2px solid #F4C2F7;border-color:#E890EC}
+.rf-my{display:block;margin-top:6px;font-size:14px;color:#4E0C08}
+.rf-lb{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:#FBE6FC}
+.rf-lb b{font-size:16px}
+.rf-prove{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:18px;color:#4E0C08;margin-top:4px}
+.rf-hunt-t{margin:0;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(22px,4vw,30px);line-height:1.15;color:#4E0C08;text-align:center}
+.rf-lb .bt-hunt-q{margin-top:4px}
+.rf-have{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:14px;background:#FFFFFF}
+.rf-hv{font-size:14px;line-height:1.45;color:#463A38}
+.rf-pin{width:100%;box-sizing:border-box}
+.rf-lb > span:not(.hand){font-size:14.5px;line-height:1.55;color:#463A38}
+.rf-more{display:flex;flex-direction:column;gap:8px}
+.rf-mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rf-res{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:18px;background:#FFFFFF;border:1.5px solid #EDE3DF;color:#1F1412!important;text-decoration:none!important}
+.rf-res:hover{border-color:#1F1412}
+.rf-res b{font-family:'Playfair Display',Georgia,serif;font-size:18px}
+.rf-res span{font-size:13.5px;line-height:1.45;color:#6A5A57}
+.rf-kind{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#FFF4EE}
+.rf-kind b{font-size:14px}
+.rf-list{display:flex;flex-direction:column;gap:14px}
+.rf-card{display:flex;flex-direction:column;gap:12px;padding:20px 18px;border-radius:24px;background:#FFFFFF;border:2px solid #4E0C08;box-shadow:5px 5px 0 #F4C2F7;animation:wiIn .35s ease}
+.rf-card.on{background:#F8FCD6;box-shadow:5px 5px 0 #F1F9A6}
+@keyframes wiIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rf-style{align-self:flex-start;padding:4px 12px;border-radius:999px;background:#FBE6FC;font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-size:15px;color:#4E0C08}
+.rf-text{font-family:'Playfair Display',Georgia,serif;font-size:clamp(19px,3.4vw,22px);line-height:1.4;color:#1F1412}
+.rf-heart{align-self:flex-start}
+.rf-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rf-mine{display:flex;flex-direction:column;gap:10px}
+.rf-pick{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;border:1.5px solid #EDE3DF;background:#FFFFFF;text-align:left;font:inherit;color:#1F1412;cursor:pointer}
+.rf-pick.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.rf-pick.on .radio{border-color:#1F1412}.rf-pick.on .radio span{background:#1F1412}
+.rf-pick small{display:block;font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-size:14px;color:#A8231F}
+@media (prefers-reduced-motion: reduce){.rf-card{animation:none}}
+
+</style>
+<style>body{padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}</style>
+</head>
+<body>
+<!-- GENERATED by tools/import_canvas.py from src/canvases/reframegen.dc.html. Re-run it after updating the canvas. -->
+<div id="bt-gate" class="bt-gate" hidden></div>
+<div id="app"></div>
+<template id="t-main">
+<div class="wf-root">
+<div class="orb" aria-hidden="true"></div>
+<sc-if value="{{celebrating}}" hint-placeholder-val="{{ false }}">
+<div class="confetti" aria-hidden="true"><sc-for list="{{confetti}}" as="cf" hint-placeholder-count="24"><span class="cf"></span></sc-for></div>
+<div class="cel" role="status">
+<span style="width: 64px; height: 64px; border-radius: 999px; background: #F1F9A6; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="#E890EC" stroke="#4E0C08" stroke-width="1.2" aria-hidden="true"><path d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z"></path></svg></span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 28px; line-height: 1.1">{{celTitle}}</span>
+<span style="font-size: 15px; line-height: 1.55; color: #463A38">{{celSub}}</span>
+<button class="ghost" onClick="{{closeCelebrate}}">Keep going</button>
+</div>
+</sc-if>
+<div style="position: relative; max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 14px; padding-top: 16px">
+<div style="display: flex; align-items: center; gap: 14px"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="Reframe Generator icon" style="flex: none"><defs><filter id="rf0" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="41"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><rect x="1" y="1" width="118" height="118" rx="29" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></rect><g filter="url(#rf0)"><rect x="20" y="34" width="44" height="54" rx="8" fill="#EDE3DF" stroke="#4E0C08" stroke-width="2.4" transform="rotate(-10 42 61)"></rect><rect x="52" y="28" width="44" height="54" rx="8" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2.4" transform="rotate(8 74 55)"></rect><path d="M40 100 q22 14 44 0" fill="none" stroke="#D3302B" stroke-width="3" stroke-linecap="round"></path><path d="M78 96 l7 4 -7 5" fill="none" stroke="#D3302B" stroke-width="3" stroke-linecap="round"></path></g><path transform="translate(84 76) scale(0.9)" class="w6-tw" d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2" stroke-linejoin="round"></path></svg><div class="hand" style="font-size: 18px; color: #A8231F">Breakthrough Program · resource</div></div>
+<h1 style="margin: 0; font-weight: 700; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; text-wrap: balance">The Reframe Generator</h1>
+<p style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.2; color: #4E0C08">Change the frame, change the meaning.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #463A38">For when something’s got you stuck and you can’t see it any other way. Pop the belief in and get a handful of new angles made for it, until one glitches your brain in the best way.</p>
+<div class="w6-figs"><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">1</span><span class="hand" style="font-size: 18px; color: #4E0C08">The belief</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A grey card with a stuck belief on it" style="width: 100%; height: auto; display: block"><defs><filter id="rf1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#rf1)"><rect x="34" y="50" width="132" height="60" rx="14" fill="#EDE3DF" stroke="#4E0C08" stroke-width="2.4"></rect><text x="100" y="86" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="18" fill="#4E0C08">change is scary</text><path d="M60 130 h80" stroke="#4E0C08" stroke-width="2" stroke-dasharray="4 6"></path></g></svg><figcaption>Write the belief you can’t shift,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">2</span><span class="hand" style="font-size: 18px; color: #4E0C08">The frame</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A picture frame being resized" style="width: 100%; height: auto; display: block"><defs><filter id="rf2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="23"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#rf2)"><rect x="40" y="40" width="120" height="100" rx="6" fill="none" stroke="#D3302B" stroke-width="5"></rect><rect x="62" y="62" width="76" height="56" rx="6" fill="#FBE6FC" stroke="#4E0C08" stroke-width="2"></rect><path class="w6-bob" d="M30 30 l14 14 M170 30 l-14 14 M30 150 l14 -14 M170 150 l-14 -14" stroke="#4E0C08" stroke-width="2.6" stroke-linecap="round"></path></g></svg><figcaption>change the frame around it,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">3</span><span class="hand" style="font-size: 18px; color: #4E0C08">Spin it</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A spinner with many angles" style="width: 100%; height: auto; display: block"><defs><filter id="rf3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="37"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#rf3)"><circle cx="100" cy="92" r="58" fill="#FFF4EE" stroke="#4E0C08" stroke-width="2.4"></circle><path d="M100 34 v116 M42 92 h116 M59 51 l82 82 M141 51 l-82 82" stroke="#E6C3E8" stroke-width="2"></path><path class="w6-bob" d="M100 92 L132 60" stroke="#D3302B" stroke-width="5" stroke-linecap="round"></path><circle cx="100" cy="92" r="7" fill="#4E0C08"></circle></g></svg><figcaption>try new angles until one lands,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">4</span><span class="hand" style="font-size: 18px; color: #4E0C08">New meaning</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A bright card with a new meaning on it" style="width: 100%; height: auto; display: block"><defs><filter id="rf4" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="51"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#rf4)"><rect x="34" y="50" width="132" height="60" rx="14" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2.4"></rect><text x="100" y="86" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="17" fill="#4E0C08">change is growth</text><path class="w6-tw" d="M160 30 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#F4C2F7" stroke="#4E0C08" stroke-width="1.8"></path></g></svg><figcaption>and choose a meaning that serves you.</figcaption></figure></div>
+</header>
+<section class="wi-intro" data-tour="intro">
+<button class="wi-intro-h" aria-expanded="{{introExp}}" onClick="{{toggleIntro}}"><span class="wi-tg" aria-hidden="true">{{introSign}}</span><b>When to use this</b></button>
+<sc-if value="{{introOpen}}" hint-placeholder-val="{{ true }}"><div class="wi-intro-b"><p>The meaning of anything comes from the frame you see it through. Change the frame and you change the meaning. Change the meaning and you change how you feel and what you do next. Life is a giant meaning-making machine, so why not write yourself an epic adventure instead of a tragic drama?</p><p>Reframing isn’t pretending everything’s fine. You get to feel the feelings first. Two things can be true at once: this is s**t, <i>and</i> there’s something here for me. Reframe once you’ve felt it, so the meaning works for you moving forward.</p><ul class="wi-when"><li><span><b>You’re stuck on a belief</b> like “I can’t make money”, “I’m too much” or “change is scary”.</span></li><li><span><b>Something happened</b> and the meaning you’ve given it is dragging you down.</span></li><li><span><b>You’re playing it small</b> because you’re scared of failing.</span></li></ul></div></sc-if>
+</section>
+
+<section class="step" data-tour="step1">
+<div class="stephead"><span class="{{done.belief}}">{{n.belief}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.belief}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">What’s the belief?</h2></div></div>
+<p class="w6-sub">Write it exactly how it sounds in your head. Or tap an example to see how it works.</p>
+<div class="w6-row"><sc-for list="{{examples}}" as="o" hint-placeholder-count="7"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+<label class="whatwrap"><span class="whatlead">The belief…</span><textarea class="whatif" value="{{belief}}" onChange="{{on.belief}}" placeholder="…I can’t make heaps of money."></textarea></label>
+<sc-if value="{{hasBelief}}" hint-placeholder-val="{{ false }}"><div class="rf-kind"><b>Sounds like:</b><sc-for list="{{kindChips}}" as="o" hint-placeholder-count="8"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if>
+<sc-if value="{{hasLang}}" hint-placeholder-val="{{ false }}"><div class="w6-lang"><span class="hand" style="font-size: 16px; color: #A8231F">Notice your language</span><sc-for list="{{lang}}" as="l" hint-placeholder-count="2"><div class="w6-li"><b>{{l.word}}</b><span>{{l.tip}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{hasBelief}}" hint-placeholder-val="{{ false }}"><div class="q"><span class="qtext">Is this thought toward or away from your goal?</span><div class="w6-row"><sc-for list="{{dirChips}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<div class="q"><span class="qtext">Is it limiting thinking, or expansive thinking?</span><div class="w6-row"><sc-for list="{{kindTChips}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+<sc-if value="{{wantChange}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">Great awareness.</span><span style="font-size: 14px; color: #463A38">It would serve you to change the way you think about this, wouldn’t it? Let’s find you a new way of seeing it.</span></div></sc-if>
+<sc-if value="{{keepIt}}" hint-placeholder-val="{{ false }}"><div class="pill-note" style="background: #F7FBD3"><span style="font-weight: 600">Okay, great. So does it need fixing then?</span><span style="font-size: 14px; color: #463A38">If it’s already moving you toward what you want, keep it, and give your brain some proof it’s true. If something still feels off, carry on below.</span></div></sc-if></sc-if>
+</section>
+
+<section class="step" data-tour="spin">
+<div class="stephead"><span class="{{done.spin}}">{{n.spin}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.spin}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">Try these on</h2></div></div>
+<p class="w6-sub">Picked for your belief. Read each one slowly and answer it if you can. Notice which one makes your brain go “huh”. That glitch is the point. Anything you answer, or tap ♥ on, goes into your Becoming Book.</p>
+<sc-if value="{{noBelief}}" hint-placeholder-val="{{ false }}"><span class="w6-sub">Write your belief above and your reframes will show up here.</span></sc-if>
+<div class="rf-list" aria-live="polite"><sc-for list="{{cards}}" as="c" hint-placeholder-count="4"><div class="{{c.cls}}"><span class="rf-style">{{c.style}}</span><span class="rf-text">{{c.text}}</span><textarea class="rf-ans" value="{{c.answer}}" onChange="{{c.onAnswer}}" placeholder="My answer…"></textarea><button class="{{c.btnCls}}" aria-pressed="{{c.pressed}}" onClick="{{c.toggle}}">{{c.btn}}</button></div></sc-for></div>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}"><div class="rf-nav"><button class="primary" onClick="{{more}}">Show me different angles</button><span class="w6-sub">{{countLabel}}</span></div></sc-if>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.land}}">{{n.land}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.land}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">What you choose to believe</h2></div></div>
+<p class="w6-sub">Put it in your own words. What did you learn, and what do you choose to believe now that will actually serve you?</p>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="qtext">What I learnt, and what I choose to believe now</span><textarea class="line" value="{{meaning}}" onChange="{{on.meaning}}" placeholder="In my own words…"></textarea></label>
+<div class="callout"><svg width="22" height="22" viewBox="0 0 24 24" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.4" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z"></path></svg><span><b>Both things get to be true.</b> You can still feel the old feeling and choose the new meaning. One doesn’t cancel the other out. The only question is: is it toward the person you’re becoming, or away?</span></div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span class="qtext">Your first step: one thing you’ll do differently because of it</span><textarea class="line" value="{{action}}" onChange="{{on.action}}" placeholder="Small counts. Tiny counts."></textarea></label><label style="display: flex; flex-direction: column; gap: 8px"><span class="qtext">Is there anything still stopping you from doing it, or from letting the old belief go?</span><textarea class="line" value="{{stopping}}" onChange="{{on.stopping}}" placeholder="e.g. I still don’t really feel good enough."></textarea></label>
+<sc-if value="{{hasLB}}" hint-placeholder-val="{{ false }}"><div class="rf-lb"><span class="hand" style="font-size: 16px; color: #A8231F">Something came up</span><b>{{lbTitle}}</b><span>{{lbText}}</span>
+<span class="rf-prove">Let’s prove to your brain that it’s not true.</span>
+<h3 class="rf-hunt-t">{{huntTitle}}</h3>
+<sc-if value="{{lbHasRecent}}" hint-placeholder-val="{{ false }}"><span class="w6-sub">{{lbHaveLabel}}</span></sc-if>
+<div class="bt-hunt-q"><p class="bt-hunt-s">{{huntLead}}</p><p class="bt-hunt-exk">Examples</p>
+<ul class="bt-hunt-ex" aria-label="Examples, tiny to huge"><sc-for list="{{huntEx}}" as="x" hint-placeholder-count="3"><li class="{{x.cls}}"><span class="bt-hunt-star"><svg viewBox="0 0 24 24" width="{{x.size}}" height="{{x.size}}" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.1 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg></span><span class="sz">{{x.sz}}</span><span>{{x.t}}</span></li></sc-for></ul>
+<sc-if value="{{hasAdded}}" hint-placeholder-val="{{ false }}"><ul class="bt-hunt-list"><sc-for list="{{added}}" as="x" hint-placeholder-count="1"><li><span class="bt-hunt-li" aria-hidden="true">{{huntArt}}</span><span class="bt-hunt-lt">{{x.t}}</span></li></sc-for></ul></sc-if>
+<div class="bt-hunt-rows"><sc-for list="{{lbIns}}" as="x" hint-placeholder-count="2"><div class="{{x.cls}}"><input class="bt-in bt-hunt-in" value="{{x.v}}" onChange="{{x.on}}" placeholder="{{x.ph}}"><button class="bt-btn lime bt-hunt-addb" onClick="{{x.add}}">Add</button></div></sc-for></div>
+</div></div></sc-if>
+<sc-if value="{{hasMoreRes}}" hint-placeholder-val="{{ false }}"><div class="rf-more"><span class="hand" style="font-size: 16px; color: #A8231F">More support for this</span><div class="rf-mgrid"><sc-for list="{{moreRes}}" as="r" hint-placeholder-count="3"><a class="rf-res" href="{{r.href}}"><b>{{r.t}} →</b><span>{{r.why}}</span></a></sc-for></div></div></sc-if>
+<button class="primary" style="align-self: flex-start" onClick="{{landIt}}">This is my new meaning</button>
+</section>
+
+<section data-tour="save" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="hand" style="font-size: 17px; color: #A8231F">Keep it</div>
+<h2 style="margin: 0; font-weight: 700; font-size: 32px; line-height: 1.1">Save your reframe</h2>
+<div class="wi-keep">When the old belief shows up again, come back and read your new meaning.</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6A5A57">Save it to your Becoming Book with today’s date, so next time this comes up you can look back and see what you worked out.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a class="wi-bookbtn" href="#bt-book-save" data-tool="reframe-generator">♥ Save to my Becoming Book</a>
+<button class="ghost" onClick="{{copy}}">{{copyLabel}}</button>
+</div>
+<button class="{{clearCls}}" style="align-self: flex-start" onClick="{{clearAll}}">{{clearLabel}}</button>
+</div>
+<div style="width: 100%; max-width: 420px; justify-self: center; background: #FFFFFF; border-radius: 28px; overflow: hidden; border: 1.5px solid #EDE3DF; box-shadow: 0 16px 40px rgba(78,12,8,.10)">
+<div style="background: #4E0C08; color: #FFF4EE; padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 4px">
+<span class="hand" style="font-size: 14px; color: #F1F9A6">The Reframe Generator</span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1">My new meaning</span>
+<span style="font-size: 13px; color: #F6D6CF">{{today}}</span>
+</div>
+<div style="padding: 8px 24px 20px; display: flex; flex-direction: column">
+<sc-for list="{{summary}}" as="r" hint-placeholder-count="5">
+<div class="sum-row"><span class="hand" style="font-size: 14px; color: #A8231F">{{r.label}}</span><span style="font-size: 15px; line-height: 1.5; white-space: pre-line">{{r.text}}</span></div>
+</sc-for>
+<sc-if value="{{noSummary}}" hint-placeholder-val="{{ false }}"><span style="padding: 16px 0; font-size: 14px; color: #6A5A57">Your answers will show up here as you go.</span></sc-if>
+</div>
+</div>
+</section>
+</div>
+</div>
+</template>
+<script>
+var BT_ASSETS = {"ef10bcdcd5589c500c63bdf5f1b8414f": "ef10bcdcd5589c500c63bdf5f1b8414f.svg", "b54cf8597b937e67a8020b66d1ce173f": "b54cf8597b937e67a8020b66d1ce173f.svg", "2b53ad178b0e3d521afaed32044bbc9a": "2b53ad178b0e3d521afaed32044bbc9a.svg", "e5c14dd4bed1c2d0ce2392c1bc2d4937": "e5c14dd4bed1c2d0ce2392c1bc2d4937.svg", "71906935f7ead0390bb7742d8e63c8e7": "71906935f7ead0390bb7742d8e63c8e7.jpg", "09119c37c8a55b91cf2d126550d45a8b": "09119c37c8a55b91cf2d126550d45a8b.svg", "7e9394b0f49609b612799761708df1af": "7e9394b0f49609b612799761708df1af.svg", "b57862c5b864a8a3e79922d5081c1283": "b57862c5b864a8a3e79922d5081c1283.jpg", "f255c82adfac072178e45af61ee62c83": "f255c82adfac072178e45af61ee62c83.svg", "965835d597d63dbfb533bd132c48b010": "965835d597d63dbfb533bd132c48b010.svg", "bd303b99bc50c21c97bae21271dfb7f7": "bd303b99bc50c21c97bae21271dfb7f7.jpg", "d1f9b4795dae252f5dcac8de6abe6c17": "d1f9b4795dae252f5dcac8de6abe6c17.svg", "43731cbfd8ad9750c3328571417e1a07": "43731cbfd8ad9750c3328571417e1a07.svg", "10a013e0f6b891409d31736d1344fdf0": "10a013e0f6b891409d31736d1344fdf0.svg", "025d0ad08a140b1b7215508698058e2e": "025d0ad08a140b1b7215508698058e2e.svg", "3ab75ae85fd37ba180922aa6e0d5f4fe": "3ab75ae85fd37ba180922aa6e0d5f4fe.jpg", "b79475d66d94092e94468da4478102ef": "b79475d66d94092e94468da4478102ef.svg", "4258c786c9eccfaff671fe9a3b1ef84c": "4258c786c9eccfaff671fe9a3b1ef84c.svg", "7d27dee54b284a29494d637973548312": "7d27dee54b284a29494d637973548312.svg", "877343dccbde56e6e1f457a2d3ece211": "877343dccbde56e6e1f457a2d3ece211.png", "cc66e7467fffaccd352c974bae6611a8": "cc66e7467fffaccd352c974bae6611a8.svg", "81f32f69ffd7998e4b19f6ed1e33401d": "81f32f69ffd7998e4b19f6ed1e33401d.svg", "b8d6cf789c3b52fd6c8e25329142b20f": "b8d6cf789c3b52fd6c8e25329142b20f.svg", "663cd271223c87a3e9eb85198c255ca8": "663cd271223c87a3e9eb85198c255ca8.svg", "03a1b71b1a1f702415ce3062b36b4132": "03a1b71b1a1f702415ce3062b36b4132.jpg", "1c72b87736b666af4e241b1862672e1e": "1c72b87736b666af4e241b1862672e1e.svg", "3b021becdd8ab273a2eeff31458d67f2": "3b021becdd8ab273a2eeff31458d67f2.svg", "a802f77d6b18e31d9167f9e784a42793": "a802f77d6b18e31d9167f9e784a42793.svg", "bc28e522586c56fb459324f519613318": "bc28e522586c56fb459324f519613318.png", "2aa85a10e798befdc83d0b8a2eb9f860": "2aa85a10e798befdc83d0b8a2eb9f860.jpg", "8d2542df94e91b4e443b9304ceec32bb": "8d2542df94e91b4e443b9304ceec32bb.jpg", "b221da10573087306329469db7d06cf2": "b221da10573087306329469db7d06cf2.svg", "52b17553ad29af6204157d1ee2d48ea0": "52b17553ad29af6204157d1ee2d48ea0.svg", "6fdb31359ffcd34386c1b2a3d1ff2326": "6fdb31359ffcd34386c1b2a3d1ff2326.svg", "f224fca6b2efed3cebbe0db225a0abc2": "f224fca6b2efed3cebbe0db225a0abc2.svg", "452f32bba27a33ca67bbcf34f3330ede": "452f32bba27a33ca67bbcf34f3330ede.svg", "7b84cfb3e4ab4f28e1a861ae1ba93092": "7b84cfb3e4ab4f28e1a861ae1ba93092.svg", "6b709ad5c341dfacd0138210abbfa28e": "6b709ad5c341dfacd0138210abbfa28e.svg", "6c4de069e172edaa21031a8fb148e873": "6c4de069e172edaa21031a8fb148e873.svg", "9190031cc80e54bc31e46ed99c69027a": "9190031cc80e54bc31e46ed99c69027a.svg", "8f13a4480c39f62268d2a911bbd4ea57": "8f13a4480c39f62268d2a911bbd4ea57.jpg", "0ce2dc82c689d1a7e56585a59cb18d59": "0ce2dc82c689d1a7e56585a59cb18d59.svg", "43638181699d127e79d590bfeab1892a": "43638181699d127e79d590bfeab1892a.svg", "738ba7703ba55beb0d52acfc42beea68": "738ba7703ba55beb0d52acfc42beea68.png", "a49bbf3641d388a230741ffb5695ce25": "a49bbf3641d388a230741ffb5695ce25.jpg", "11d8af0544f4ee135324e200958dffee": "11d8af0544f4ee135324e200958dffee.png", "c8af3be239e308bc789ccaf133f93013": "c8af3be239e308bc789ccaf133f93013.svg", "88bb3cb53b2e3e99e5e4cab4f5c5e6b9": "88bb3cb53b2e3e99e5e4cab4f5c5e6b9.svg", "0ef8dcdd586ecd0ff80676f1e620be34": "0ef8dcdd586ecd0ff80676f1e620be34.svg", "fced005bcbb1883b152b43df153597d4": "fced005bcbb1883b152b43df153597d4.svg", "81911b4f2b0a19c8881b592a692b00c5": "81911b4f2b0a19c8881b592a692b00c5.svg", "0a978b3016f288611f08f67842c8b98f": "0a978b3016f288611f08f67842c8b98f.jpg", "1049cd27a6587d7e91092694eab2e91e": "1049cd27a6587d7e91092694eab2e91e.jpg", "405b3bf884136aaf14d362ee919d81a0": "405b3bf884136aaf14d362ee919d81a0.svg", "7e6688190a34abe274c03157e1730a80": "7e6688190a34abe274c03157e1730a80.svg", "55d9dcf01edfe5cec122ae90add04088": "55d9dcf01edfe5cec122ae90add04088.svg", "ed17ec258b156c8af9563a76d76a4939": "ed17ec258b156c8af9563a76d76a4939.jpg", "6bd0fad25e0de596ee8ebb4cbca3bf31": "6bd0fad25e0de596ee8ebb4cbca3bf31.svg", "e3a6bf877a877bbb4f4bfbb92d716f27": "e3a6bf877a877bbb4f4bfbb92d716f27.svg", "f846e29006165c8ba62f143c8d86e3f8": "f846e29006165c8ba62f143c8d86e3f8.jpg", "7ebb757ffeac9fd9a4d4e694c6c3d038": "7ebb757ffeac9fd9a4d4e694c6c3d038.svg", "4d24fca30f926a50d0d14581f83313a8": "4d24fca30f926a50d0d14581f83313a8.svg", "a11ad324fdb2f2c6ffee1e5895c941e5": "a11ad324fdb2f2c6ffee1e5895c941e5.svg", "e01ae0b495eb9a16003c5c3192cb7164": "e01ae0b495eb9a16003c5c3192cb7164.jpg", "67991f5dea14c9c436b7f8e6457ce229": "67991f5dea14c9c436b7f8e6457ce229.svg", "68c35e766ce7ce76f0d716155e97d01a": "68c35e766ce7ce76f0d716155e97d01a.svg", "5156dbc53efb3eb2089fc5827d2cc81f": "5156dbc53efb3eb2089fc5827d2cc81f.svg", "0b3e57663dc4bfebaf05c38b7cbbb3dc": "0b3e57663dc4bfebaf05c38b7cbbb3dc.jpg", "1f98186a04d8d535455be88f9ee9c6ab": "1f98186a04d8d535455be88f9ee9c6ab.svg", "3aed56c14b09721bd71008cf963bddda": "3aed56c14b09721bd71008cf963bddda.svg", "8cedfdc02165a506b164a81914fdb102": "8cedfdc02165a506b164a81914fdb102.svg", "4afec1221a96ad247f8e9047bf2fdccd": "4afec1221a96ad247f8e9047bf2fdccd.png", "32fddd771dd54995c7a682d2971acfab": "32fddd771dd54995c7a682d2971acfab.jpg", "1c5afb0325fedc27b1edea4e86f7787a": "1c5afb0325fedc27b1edea4e86f7787a.jpg", "08e8c138372dc36024988a87f1c28229": "08e8c138372dc36024988a87f1c28229.svg", "e0bc55bd2cd5fbb3817c4052002acb5a": "e0bc55bd2cd5fbb3817c4052002acb5a.svg", "60293a8e33fa4bf39988e78921a49568": "60293a8e33fa4bf39988e78921a49568.svg", "9171e26bad3c0414cf5231254b8e2146": "9171e26bad3c0414cf5231254b8e2146.svg", "7380668367de1af6d003f352f99f4aa5": "7380668367de1af6d003f352f99f4aa5.jpg", "a97517a8baec7a2513ad4de41c038eae": "a97517a8baec7a2513ad4de41c038eae.svg", "4aef4d64618ed5ff25eff66c4068851e": "4aef4d64618ed5ff25eff66c4068851e.svg", "1a4d7d76b40c48461192e9638d478fd0": "1a4d7d76b40c48461192e9638d478fd0.svg", "3dff29bcfb1faf0674d0d563eba2a549": "3dff29bcfb1faf0674d0d563eba2a549.svg", "b85e326874f11fdec73759cb3b297578": "b85e326874f11fdec73759cb3b297578.svg", "5b0320d24f83f454bd2d9624b8d63415": "5b0320d24f83f454bd2d9624b8d63415.svg", "3483ab7ef64fe4aa0dfaf595410a7b23": "3483ab7ef64fe4aa0dfaf595410a7b23.svg", "7205741504b90f111c0451fab85ff2d3": "7205741504b90f111c0451fab85ff2d3.svg", "4d15e84cdb8661ef1361585cdfc81997": "4d15e84cdb8661ef1361585cdfc81997.svg", "c0ee1f2c4eb226136fc9f66e3cd4e33e": "c0ee1f2c4eb226136fc9f66e3cd4e33e.jpg", "1f34b601a2667324ae5114bb4be344d7": "1f34b601a2667324ae5114bb4be344d7.svg", "4269a49363538fe24f761fbe92410788": "4269a49363538fe24f761fbe92410788.svg", "c97210ce3db85305c27738cefa1d232b": "c97210ce3db85305c27738cefa1d232b.svg", "5c6a4701b580c26661b1603710d8b45d": "5c6a4701b580c26661b1603710d8b45d.svg", "114034fde36eefbd5f3ebf16913978a4": "114034fde36eefbd5f3ebf16913978a4.jpg", "86849d58f49611f02400cea832d04565": "86849d58f49611f02400cea832d04565.svg", "423aca9e5b3ef0ad25536bd6b48a95a3": "423aca9e5b3ef0ad25536bd6b48a95a3.jpg", "02acac104a668adfde1e12e538c95722": "02acac104a668adfde1e12e538c95722.svg", "e764c61511bfe0dca82c3f449cc298c5": "e764c61511bfe0dca82c3f449cc298c5.png", "a88193d73fc4900672277473c572dbc5": "a88193d73fc4900672277473c572dbc5.jpg", "6a3871dfb91267d41e8251fe86eb7ba2": "6a3871dfb91267d41e8251fe86eb7ba2.svg", "10ef3dfe4743f20e35f479cfda7bd452": "10ef3dfe4743f20e35f479cfda7bd452.svg", "2698eb06626b25eab3cb6a5f2980bbd4": "2698eb06626b25eab3cb6a5f2980bbd4.svg", "ee8b57bbba94cad10d89e031ef3c7520": "ee8b57bbba94cad10d89e031ef3c7520.svg", "b1b330fb1915ecba19c970fe1a381456": "b1b330fb1915ecba19c970fe1a381456.svg", "2fd7c05d8e6485ce7d82e1b7ae169442": "2fd7c05d8e6485ce7d82e1b7ae169442.svg", "42148b886659a14145d923ab0ee21137": "42148b886659a14145d923ab0ee21137.png", "780a7a3decc747e8abc213e52d1252a8": "780a7a3decc747e8abc213e52d1252a8.svg", "0c09469bcdc2e20c851887902c41e560": "0c09469bcdc2e20c851887902c41e560.svg", "163ccf61ba6c54b85986ba91ed14db5a": "163ccf61ba6c54b85986ba91ed14db5a.png", "cf917aaa32f94007a6787e2fd82f83aa": "cf917aaa32f94007a6787e2fd82f83aa.svg", "27746f0af31163feb01b3a0323738f60": "27746f0af31163feb01b3a0323738f60.svg", "cbfb24b61c4ae6264c959964f082362b": "cbfb24b61c4ae6264c959964f082362b.jpg", "d5f1511a86c00d5f6c0ac6fc45bde973": "d5f1511a86c00d5f6c0ac6fc45bde973.jpg", "62768a1cfc0371b2fa3f28ec1434cfe3": "62768a1cfc0371b2fa3f28ec1434cfe3.svg", "ca584f1d5a317480f9135b46ac102964": "ca584f1d5a317480f9135b46ac102964.svg", "a1d75ea44d2f8b5daa7b340010a626ea": "a1d75ea44d2f8b5daa7b340010a626ea.svg", "2796011af48e177c5e14bfd47588cdac": "2796011af48e177c5e14bfd47588cdac.svg", "16ececf4aed9bfe373643768c34d7c7b": "16ececf4aed9bfe373643768c34d7c7b.png", "e8a0e2ab76757574ee552de21c54ac1e": "e8a0e2ab76757574ee552de21c54ac1e.svg", "1756c7ff302323a2435e501832a39fe4": "1756c7ff302323a2435e501832a39fe4.svg", "c750a2cd8d0086940bbc3eb5d1b276e7": "c750a2cd8d0086940bbc3eb5d1b276e7.svg", "a158db7f93031f794aa3e01d33cb6854": "a158db7f93031f794aa3e01d33cb6854.svg", "49f0892d6b07cf278010027527f0260b": "49f0892d6b07cf278010027527f0260b.jpg", "c6c4d7181abcef8e3f1eb0d6edbe60e5": "c6c4d7181abcef8e3f1eb0d6edbe60e5.jpg", "b56d90f66181fc1cb147686bd30dd4d2": "b56d90f66181fc1cb147686bd30dd4d2.svg", "c1debaa8b5d0bd188a8969bba732958b": "c1debaa8b5d0bd188a8969bba732958b.svg", "f3007d98cfc9c98fbe52e337a6e48165": "f3007d98cfc9c98fbe52e337a6e48165.jpg", "df5f40b96c4c2a449d74b145d546fcc0": "df5f40b96c4c2a449d74b145d546fcc0.svg", "7bc686bd4fdef3500756c9422442a127": "7bc686bd4fdef3500756c9422442a127.svg", "19f0304514144c82ce095a59a4ede0fd": "19f0304514144c82ce095a59a4ede0fd.jpg", "fcb1ffb42bbafddcd8b9d42d3e510752": "fcb1ffb42bbafddcd8b9d42d3e510752.svg", "006fdaca6d5f43b131a7c3d521b57322": "006fdaca6d5f43b131a7c3d521b57322.jpg", "946f61e3191cc43bba687791f5fba00c": "946f61e3191cc43bba687791f5fba00c.jpg", "cc94bb101e31217a6c9b6e75bb4f0c8a": "cc94bb101e31217a6c9b6e75bb4f0c8a.svg", "66a3fb64acd08b469b45a9f212f7767f": "66a3fb64acd08b469b45a9f212f7767f.svg", "21dd3441fa1468c37623c40e7df368b5": "21dd3441fa1468c37623c40e7df368b5.jpg", "d7dfcea1b0c2a7519e1b8001ab335752": "d7dfcea1b0c2a7519e1b8001ab335752.svg", "6c2716ab4aea16ab43052f1471a489ab": "6c2716ab4aea16ab43052f1471a489ab.jpg", "4988304a4110049ec389935f47c4436b": "4988304a4110049ec389935f47c4436b.svg", "6b91806f2ce9b2ff827e2833f57a350b": "6b91806f2ce9b2ff827e2833f57a350b.png", "51497c2cfaa41f0357b287d0f8c03c58": "51497c2cfaa41f0357b287d0f8c03c58.png", "ef629e895e8a8a3f0e492f11489caa92": "ef629e895e8a8a3f0e492f11489caa92.png", "e2fc964b6b5c30a9366d14211bd9d7cc": "e2fc964b6b5c30a9366d14211bd9d7cc.jpg", "dde5b214fec388cbe7d3398ea59dd9fc": "dde5b214fec388cbe7d3398ea59dd9fc.png", "cedbf205ff92f4058c52fd7e5f54ba6a": "cedbf205ff92f4058c52fd7e5f54ba6a.svg", "e27795e5d45b6fa9ef22084a5eaaa3ef": "e27795e5d45b6fa9ef22084a5eaaa3ef.svg", "1623037cd6ab22214835e9942ffb81c5": "1623037cd6ab22214835e9942ffb81c5.svg", "bb13b59b8e3ecad2e8c389d6596a1c51": "bb13b59b8e3ecad2e8c389d6596a1c51.jpg", "3f39c5e191cd716cd67b76399e8c408a": "3f39c5e191cd716cd67b76399e8c408a.svg", "6fd5963d5d88fb450238ac697ca08df7": "6fd5963d5d88fb450238ac697ca08df7.svg", "5d5e574219f73922043f755784dc386d": "5d5e574219f73922043f755784dc386d.svg", "ac603d9216b5df900f2fd5e68226d809": "ac603d9216b5df900f2fd5e68226d809.svg", "8984eb28e549e3701f8618326ded6bbc": "8984eb28e549e3701f8618326ded6bbc.svg", "b63a16aeabaa5e7f2d18fba7b2afb5bf": "b63a16aeabaa5e7f2d18fba7b2afb5bf.svg", "49b9549cb566e401a6413476bea140d6": "49b9549cb566e401a6413476bea140d6.svg", "492bda7f3d146b97ff251c39557adaee": "492bda7f3d146b97ff251c39557adaee.svg", "155c64712190eac9be159d6ad01d6e35": "155c64712190eac9be159d6ad01d6e35.svg", "8ae7156642df3a103106d8a0212efa15": "8ae7156642df3a103106d8a0212efa15.svg", "b75da40bc538e06270e3ddff5ce8ab48": "b75da40bc538e06270e3ddff5ce8ab48.svg", "98ed6256b7ba6446eace5a186aa343d6": "98ed6256b7ba6446eace5a186aa343d6.svg", "51d86cd4ce74b76e1d80802704533ad4": "51d86cd4ce74b76e1d80802704533ad4.svg", "39dc06590a0be01292c4b7e5b25de439": "39dc06590a0be01292c4b7e5b25de439.pdf", "71852cc02f3594a790bd0603f53f2526": "71852cc02f3594a790bd0603f53f2526.svg", "17c3ff0a134e9e88eeb1e075a27b9d14": "17c3ff0a134e9e88eeb1e075a27b9d14.svg", "393d1cd0363a6c807f49f86f0f9c640d": "393d1cd0363a6c807f49f86f0f9c640d.svg", "ed008a9b597eb58f70ccba16ad6f2737": "ed008a9b597eb58f70ccba16ad6f2737.svg", "ce1f0d0a137e909226f899170d5bf322": "ce1f0d0a137e909226f899170d5bf322.jpg", "3ebf6777f12e2a8760725def30113f99": "3ebf6777f12e2a8760725def30113f99.svg"};
+function BT_ASSET(id) { return '/tools/assets/' + (BT_ASSETS[id] || id); }
+
+
+var WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+var ANY = /\{\{\s*([^}]+?)\s*\}\}/g;
+var SVGNS = 'http://www.w3.org/2000/svg';
+function WKD(n) { n = Number(n); return window.BT_WK ? window.BT_WK(n) : (n >= 1 ? n + 1 : n); }
+function lookup(path, scopes) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false; if (path === 'null') return null;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  var parts = path.split('.'), base;
+  for (var i = scopes.length - 1; i >= 0; i--) { var sc = scopes[i]; if (sc && typeof sc === 'object' && parts[0] in sc) { base = sc[parts[0]]; break; } }
+  for (var j = 1; j < parts.length; j++) { if (base == null) return undefined; base = base[parts[j]]; }
+  return base;
+}
+function interp(str, scopes) { var m = WHOLE.exec(str); if (m) return lookup(m[1], scopes); return str.replace(ANY, function (_, p) { var v = lookup(p, scopes); return v == null ? '' : String(v); }); }
+function hole(attr) { return attr.replace(/^\s*\{\{|\}\}\s*$/g, ''); }
+var EVENTS = { onclick: 'click', onkeydown: 'keydown', oninput: 'input', onchange: 'change', onpointerdown: 'pointerdown', onpointermove: 'pointermove', onpointerup: 'pointerup', onwheel: 'wheel' };
+function build(nodes, scopes) {
+  var out = [];
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (n.nodeType === 3) { var tv = interp(n.nodeValue, scopes); out.push(tv == null ? '' : String(tv)); continue; }
+    if (n.nodeType !== 1) continue;
+    var tag = n.localName;
+    if (tag === 'sc-if') { if (lookup(hole(n.getAttribute('value')), scopes)) out.push.apply(out, build(n.childNodes, scopes)); continue; }
+    if (tag === 'sc-for') { var list = lookup(hole(n.getAttribute('list')), scopes) || [], as = n.getAttribute('as'); for (var k = 0; k < list.length; k++) { var sc = {}; sc[as] = list[k]; sc.$index = k; out.push.apply(out, build(n.childNodes, scopes.concat([sc]))); } continue; }
+    if (tag === 'dc-import' || tag === 'helmet') continue;
+    var props = {};
+    for (var a = 0; a < n.attributes.length; a++) {
+      var at = n.attributes[a], name = at.name;
+      if (name.indexOf('hint-') === 0) continue;
+      var val = interp(at.value, scopes);
+      if (EVENTS[name]) { var ev = EVENTS[name]; if (name === 'onchange' && (tag === 'textarea' || (tag === 'input' && n.getAttribute('type') !== 'file'))) ev = 'input'; if (typeof val === 'function') props['@' + ev] = val; continue; }
+      props[name] = val;
+    }
+    out.push({ t: tag, p: props, c: tag === 'textarea' ? [] : build(n.childNodes, scopes) });
+  }
+  return out;
+}
+var pendingRefs = [];
+function dispatch(e) { var f = this.__ev && this.__ev[e.type]; if (f) f(e); }
+function setProps(el, props) {
+  var old = el.__p || {};
+  for (var k in old) { if (k in props) continue; if (k[0] === '@') { delete el.__ev[k.slice(1)]; continue; } if (k === 'ref') { if (typeof old.ref === 'function') old.ref(null); continue; } if (k === 'value' || k === 'checked') continue; el.removeAttribute(k); }
+  for (var name in props) {
+    var v = props[name];
+    if (name[0] === '@') { var type = name.slice(1); el.__ev = el.__ev || {}; if (!el.__ev[type] && !(el.__on && el.__on[type])) { el.addEventListener(type, dispatch); (el.__on = el.__on || {})[type] = true; } el.__ev[type] = v; continue; }
+    if (name === 'ref') { if (typeof v === 'function' && old.ref !== v) { if (typeof old.ref === 'function') old.ref(null); pendingRefs.push([v, el]); } continue; }
+    if (name === 'value' && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) { if (el.type === 'file') continue; var sv = v == null ? '' : String(v); if (el.value !== sv) el.value = sv; continue; }
+    if (name === 'checked') { el.checked = !!v && v !== 'false'; continue; }
+    if (name === 'disabled') { if (v === true || v === 'true') el.setAttribute('disabled', ''); else el.removeAttribute('disabled'); continue; }
+    if (v === false || v == null) { el.removeAttribute(name); continue; }
+    if (old[name] !== v || !el.hasAttribute(name)) el.setAttribute(name, v === true ? '' : String(v));
+  }
+  el.__p = props;
+}
+function dropRefs(node) { if (node.nodeType !== 1) return; if (node.__p && typeof node.__p.ref === 'function') node.__p.ref(null); for (var i = 0; i < node.childNodes.length; i++) dropRefs(node.childNodes[i]); }
+function create(v, svg) { if (typeof v === 'string') return document.createTextNode(v); var isSvg = svg || v.t === 'svg'; var el = isSvg ? document.createElementNS(SVGNS, v.t) : document.createElement(v.t); el.__t = v.t; setProps(el, v.p); if (!('data-slot' in v.p)) patchChildren(el, v.c, isSvg && v.t !== 'foreignObject'); return el; }
+function patchChildren(el, kids, svg) {
+  for (var i = 0; i < kids.length; i++) {
+    var v = kids[i], dom = el.childNodes[i];
+    if (typeof v === 'string') { if (dom && dom.nodeType === 3) { if (dom.data !== v) dom.data = v; } else if (dom) { dropRefs(dom); el.replaceChild(document.createTextNode(v), dom); } else el.appendChild(document.createTextNode(v)); continue; }
+    if (dom && dom.nodeType === 1 && dom.__t === v.t) { setProps(dom, v.p); if (!('data-slot' in v.p)) patchChildren(dom, v.c, (svg || v.t === 'svg') && v.t !== 'foreignObject'); }
+    else if (dom) { dropRefs(dom); el.replaceChild(create(v, svg), dom); }
+    else el.appendChild(create(v, svg));
+  }
+  while (el.childNodes.length > kids.length) { var last = el.lastChild; dropRefs(last); el.removeChild(last); }
+}
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(p) { var n = typeof p === 'function' ? p(this.state) : p; this.state = Object.assign({}, this.state, n); this._schedule(); }
+  forceUpdate() { this._schedule(); }
+  _schedule() { var self = this; if (self._queued || self._dead) return; self._queued = true; Promise.resolve().then(function () { self._queued = false; if (self._dead) return; self._render(); if (self.componentDidUpdate) self.componentDidUpdate(); }); }
+  _render() { var vals = this.renderVals(); pendingRefs = []; patchChildren(this._root, build(this._tpl, [vals]), false); var refs = pendingRefs; pendingRefs = []; refs.forEach(function (r) { r[0](r[1]); }); }
+}
+
+window.BT_TOOL = { slug: "reframe-generator", access: "all", props: {}, cls: (function () {
+
+
+function w6t(v) { return String(v || '').trim(); }
+function w6date() { return new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function w6pick(self, field, opts) {
+  var s = self.state;
+  return opts.map(function (o) { var on = s[field] === o[0]; return { label: o[1], cls: on ? 'pick on' : 'pick', pressed: on ? 'true' : 'false', pick: function () { var p = {}; p[field] = on ? null : o[0]; self.setState(p); } }; });
+}
+function w6multi(self, field, opts) {
+  var m = self.state[field] || {};
+  return opts.map(function (o) { var k = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o, on = !!m[k]; return { label: l, cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { var n = Object.assign({}, self.state[field] || {}); if (n[k]) delete n[k]; else n[k] = true; var p = {}; p[field] = n; self.setState(p); } }; });
+}
+function w6on(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = function (e) { var p = {}; p[f] = e.target.value; self.setState(p); }; }); return o; }
+function w6vals(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = self.state[f] || ''; }); return o; }
+function w6load(self, key) { try { var raw = window.localStorage.getItem(key); if (raw) { var s = JSON.parse(raw); if (s && s.savedAt) { window.localStorage.removeItem(key); return; } if (s && typeof s === 'object') self.setState(s); } } catch (e) {} }  // once it's in the Becoming Book, next visit starts fresh
+function w6store(self, key, fields) { var s = self.state, out = {}; fields.forEach(function (k) { out[k] = s[k]; }); try { var str = JSON.stringify(out); if (str !== self._last) { self._last = str; window.localStorage.setItem(key, str); } } catch (e) {} }
+function w6intro(self, key) { try { if (window.localStorage.getItem(key)) return false; window.localStorage.setItem(key, String(Date.now())); } catch (e) {} return true; }
+function w6numbers(order, filled) {
+  var n = {}, done = {}; order.forEach(function (k, i) { n[k] = i + 1; done[k] = filled[k] ? 'stepnum done' : 'stepnum'; }); return { n: n, done: done };
+}
+function w6common(self, o) {
+  var s = self.state;
+  var celebrate = function (t, sub) { self.setState({ celebrate: { title: t, sub: sub } }); setTimeout(function () { if (self.state.celebrate && self.state.celebrate.title === t) self.setState({ celebrate: null }); }, 4200); };
+  var text = function () { return o.title + ' · ' + w6date() + '\n\n' + o.summary.map(function (r) { return r.label + '\n' + r.text; }).join('\n\n'); };
+  return {
+    celebrateFn: celebrate,
+    celebrating: !!s.celebrate, celTitle: (s.celebrate && s.celebrate.title) || '', celSub: (s.celebrate && s.celebrate.sub) || '',
+    closeCelebrate: function () { self.setState({ celebrate: null }); },
+    confetti: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(function (i) { return { i: i }; }),
+    today: w6date(), summary: o.summary, noSummary: !o.summary.length,
+    introOpen: !!s.introOpen, introExp: s.introOpen ? 'true' : 'false', introSign: s.introOpen ? '−' : '+',
+    toggleIntro: function () { self.setState({ introOpen: !self.state.introOpen }); },
+    copy: function () {
+      var t = text(), done = function (ok) { self.setState({ copied: ok ? 'ok' : 'fail' }); setTimeout(function () { self.setState({ copied: '' }); }, 2500); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); return; } } catch (e) {}
+      done(false);
+    },
+    copyLabel: s.copied === 'ok' ? 'Copied!' : (s.copied === 'fail' ? 'Couldn’t copy, try a screenshot' : 'Copy to my notes'),
+    clearCls: s.confirmClear ? 'ghost warn' : 'ghost',
+    clearLabel: s.confirmClear ? 'Tap again to clear everything' : o.freshLabel,
+    clearAll: function () {
+      if (!self.state.confirmClear) { self.setState({ confirmClear: true }); setTimeout(function () { self.setState({ confirmClear: false }); }, 4000); return; }
+      try { if (o.slug && self.state.run && window.BT_SAVES && window.BT_SAVES.voidRun) window.BT_SAVES.voidRun(o.slug, self.state.run); } catch (e) {}
+      var blank = JSON.parse(JSON.stringify(o.blank)); blank.confirmClear = false; self.setState(blank);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+  };
+}
+// grammar helpers: turn their words around to "you", and verbs into -ing ("make heaps of money" -> "making heaps of money")
+function w6you(t) {
+  return String(t || '').replace(/\bI am\b/gi, 'you are').replace(/\bI(?:'|’)m\b/gi, 'you’re').replace(/\bI(?:'|’)ve\b/gi, 'you’ve').replace(/\bI(?:'|’)ll\b/gi, 'you’ll').replace(/\bI(?:'|’)d\b/gi, 'you’d')
+    .replace(/\bI was\b/gi, 'you were').replace(/\bI\b/g, 'you').replace(/\bmyself\b/gi, 'yourself').replace(/\bmine\b/gi, 'yours').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you')
+    .replace(/\bwe(?:'|’)re\b/gi, 'you’re').replace(/\bour\b/gi, 'your');
+}
+var W6_IRREG = { be: 'being', see: 'seeing', flee: 'fleeing', lie: 'lying', die: 'dying', tie: 'tying', get: 'getting', put: 'putting', run: 'running', sit: 'sitting', stop: 'stopping', shop: 'shopping', plan: 'planning', swim: 'swimming', begin: 'beginning', set: 'setting', cut: 'cutting', let: 'letting', win: 'winning', chat: 'chatting', drop: 'dropping', skip: 'skipping', hit: 'hitting', jog: 'jogging', travel: 'travelling', dig: 'digging', grab: 'grabbing', nap: 'napping', rot: 'rotting', spin: 'spinning', step: 'stepping' };
+function w6ing(phrase) {
+  var t = String(phrase || '').trim(), m = t.match(/^(\S+)(.*)$/); if (!m) return t;
+  var w = m[1], lw = w.toLowerCase(), rest = m[2];
+  if (/ing$/.test(lw) && lw.length > 4) return t;
+  var g = W6_IRREG[lw] || (/[^aeiouy]e$/.test(lw) && lw !== 'be' ? lw.slice(0, -1) + 'ing' : (/ie$/.test(lw) ? lw.slice(0, -2) + 'ying' : lw + 'ing'));
+  return g + rest;
+}
+// the plan line: their own words are wrapped in \u0001…\u0002 so they can be highlighted
+function w6m(x) { x = String(x || ''); return x ? '\u0001' + x + '\u0002' : ''; }
+function w6plain(x) { return String(x || '').replace(/[\u0001\u0002]/g, ''); }
+function w6segs(x) {
+  var out = [], re = /\u0001([^\u0002]*)\u0002/g, last = 0, m; x = String(x || '');
+  while ((m = re.exec(x))) { if (m.index > last) out.push({ t: x.slice(last, m.index), cls: '' }); out.push({ t: m[1], cls: 'hl' }); last = re.lastIndex; }
+  if (last < x.length) out.push({ t: x.slice(last), cls: '' });
+  return out;
+}
+// once they've committed to their plan, it saves itself into their Becoming Book (and keeps updating that one entry)
+function w6autosave(self, slug, title, plan, done, full) {
+  try {
+    if (!window.BT_SAVES || !window.BT_SAVES.autoSave) return;
+    var run = self.state.run; if (!run) { run = Date.now().toString(36); self.setState({ run: run }); }
+    clearTimeout(self._asT);
+    self._asT = setTimeout(function () {
+      window.BT_SAVES.autoSave(slug, { run: run, title: title, plan: plan, done: !!done, full: full || [] });
+      if (done && !self.state.savedAt) self.setState({ autoSaved: true, savedAt: Date.now() });
+    }, 700);
+  } catch (e) {}
+}
+// called from componentDidUpdate: saves (quietly) whenever what's stored changes and there's something in it
+function w6autotick(self, slug, has, done) {
+  if (!has || !self._last || self._last === self._lastAuto) return;
+  self._lastAuto = self._last; w6autosave(self, slug, self._title, self._plan, done, self._full);
+}
+function w6cap(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+// little language check: the words Sav teaches you to notice (Week 6 · Language)
+var W6_LANG = [
+  [/\bcan(?:'|’)?t\b|\bcannot\b/i, 'can’t', 'Swap “I can’t” for “How can I?” It turns a wall into a puzzle.'],
+  [/\btry(?:ing)?\b/i, 'try', '“Try” leaves a back door open. What would it look like if you just committed?'],
+  [/\bshould(?:n(?:'|’)?t)?\b/i, 'should', 'Says who? Whose rule is that, and does it actually serve you?'],
+  [/\b(always|never|everyone|everybody|no ?one|nobody|every time|nothing)\b/i, 'always / never', 'Always? Really? Find one time it wasn’t true. One counter-example cracks it open.'],
+  [/\bdon(?:'|’)?t want\b/i, 'don’t want', 'That’s what you don’t want. Your brain can’t look for a “don’t”. What do you want instead?'],
+  [/\bwon(?:'|’)?t\b|\bnot able\b|\bunable\b/i, 'won’t', 'How do you know? Are you putting an obstacle in your path before you’ve even started?']
+];
+function w6lang(text) { var t = String(text || ''); return W6_LANG.filter(function (x) { return x[0].test(t); }).map(function (x) { return { word: x[1], tip: x[2] }; }); }
+
+var RF_KEY = 'reframe-generator-v1';
+var RF_TEXT = ['belief', 'meaning', 'action', 'stopping'];
+var RF_SAVED = RF_TEXT.concat(['dir', 'tkind', 'proofAdded', 'bust', 'busted', 'kindPick', 'page', 'loved', 'answers', 'chosen', 'landed', 'run', 'savedAt']);
+var RF_EXAMPLES = ['I can’t make heaps of money', 'I’m too much', 'I always mess things up', 'Business is hard', 'Supermarkets overwhelm me', 'People think I’m annoying', 'I should be further ahead'];
+var RF_SWAP = { hard: 'unfamiliar, or a stretch', scary: 'new, or exciting', 'too much': 'full of life', lazy: 'tired, or recharging', stupid: 'still learning', failure: 'feedback', 'a failure': 'someone who’s learning', overwhelming: 'a lot at once', overwhelmed: 'taking in a lot at once', stubborn: 'persistent', 'too sensitive': 'perceptive', sensitive: 'perceptive', difficult: 'clear on what I need', weird: 'original', selfish: 'looking after myself', boring: 'calm', impossible: 'not yet', anxious: 'switched on', dramatic: 'expressive', 'not good enough': 'still growing', broken: 'wired differently', 'bad with money': 'still learning money', 'behind': 'on my own timeline', annoying: 'enthusiastic', 'too loud': 'full of energy', 'too emotional': 'deeply feeling', messy: 'creative', useless: 'out of practice', unlovable: 'not yet loved the way I need' };
+// the kinds of belief, how to spot them, and the angles that suit each one (built from Sav's Sleight of Mouth notes, in plain English, always to "you")
+var RF_KINDS = [
+  ['cant', 'I can’t…', /^i\s+(?:can(?:'|’)?t|cannot|can not|am not able to|(?:'|’)m not able to|will never be able to|could never|won(?:'|’)?t ever|don(?:'|’)?t know how to)\s+(.+)$/i],
+  ['freq', 'I always / never…', /^i\s+(always|never)\s+(.+)$/i],
+  ['am', 'I’m…', /^i(?:\s+am|(?:'|’)?m)\s+(?:so\s+|just\s+|really\s+)?(.+)$/i],
+  ['should', 'I should…', /^i\s+(should(?:n(?:'|’)?t)?|have to|must|need to|ought to)\s+(.+)$/i],
+  ['others', 'Other people…', /^(people|everyone|everybody|nobody|no one|they|others|my \w+|he|she)\s+(.+)$/i],
+  ['cause', 'This makes me…', /^(.+?)\s+(makes? me(?: feel)?|stress(?:es)? me(?: out)?|overwhelms? me|scares? me|drains? me|triggers? me|upsets? me|annoys? me)\s*(.*)$/i],
+  ['means', 'This is…', /^(.+?)\s+(?:is|are|means|feels)\s+(?:so\s+|too\s+|really\s+|just\s+)?(.+)$/i],
+  ['other', 'Something else', /^(.+)$/]
+];
+var RF_ANGLES = {
+  cant: [
+    ['Can’t, or not yet?', 'What if it’s not that you can’t, it’s that you haven’t worked out how yet? Every single thing you can do now was a “can’t” once.'],
+    ['How can I?', 'Swap “I can’t” for “How can I?”. If you knew {Xing} was possible for you, what would your very first step be?'],
+    ['Someone already has', 'Is there anyone, anywhere, who’s {Xing}? If one person can, it’s possible. So the question isn’t if, it’s how.'],
+    ['Whose voice is it?', 'Who first taught you that you can’t {X}? Is that the truth, or someone else’s map of the world you picked up along the way?'],
+    ['What’s it protecting?', 'What does believing you can’t {X} protect you from? Disappointment? Being seen trying? What would you have to face if you could?'],
+    ['Fast-forward', 'If you keep believing you can’t {X}, where are you in five years? Now picture five years of believing you can. Which one do you want?'],
+    ['Get specific', 'Which part of {Xing} feels impossible? The first step, the skills, or believing you deserve it? Shrink it down to just that one piece.'],
+    ['Turn it on itself', 'Can you know for sure you can’t {X} before you’ve tried every single way? That’s a pretty big claim to make with no proof.'],
+    ['Tell it as a story', 'A toddler falls over hundreds of times before they walk, and nobody says “they just can’t walk”. They say “not yet”.'],
+    ['Failure is feedback', 'What if every time it hasn’t worked so far was just feedback, showing you what to try next?']
+  ],
+  freq: [
+    ['Find the exception', '{Freq}? Every single time, with everything? Think of just one time it went differently. One exception cracks the whole thing open.'],
+    ['Swap the word', 'Say it again with “sometimes” instead of “{freq}”. How does that land in your body?'],
+    ['Get specific', 'When exactly? With what, with who, on what kind of day? It’s probably a lot more specific than “{freq}”.'],
+    ['Collect the proof', 'Your brain finds what you ask it to look for. What if you went looking for proof of the opposite this week?'],
+    ['Failure is feedback', 'What if every time it went wrong was feedback, not proof? What has each one taught you?'],
+    ['Whose voice is it?', 'Who used to say you {freq} {X}? Is that really your voice, or one you borrowed?'],
+    ['Fast-forward', 'In ten years, will these moments be what you remember, or who you became while you learned?']
+  ],
+  am: [
+    ['Who says?', 'Who first told you that you’re {Y}? Is their opinion the truth, or just how it looked from where they were standing?'],
+    ['Swap the word', '{SWAPLINE}'],
+    ['Find the exception', 'Are you {Y} all the time, with everyone, everywhere? When aren’t you? Who sees you differently?'],
+    ['Not who you are', 'Is “{Y}” who you are, or something you do sometimes? You are not your behaviours, and behaviours can change.'],
+    ['Where is it a strength?', 'In what situation would the part of you that you call “{Y}” be exactly what’s needed? Who would love that about you?'],
+    ['Compared to who?', '{Ycap} compared to who? By whose rules? Maybe you’ve been measuring yourself with the wrong ruler.'],
+    ['Both get to be true', 'You might feel {Y} sometimes, and you’re also so much more than that. Both get to be true at once.'],
+    ['What’s it costing you?', 'What has believing you’re {Y} cost you so far? What would you do this week if you stopped believing it?']
+  ],
+  should: [
+    ['Says who?', 'Says who? Whose rule is “{B}”, and does it actually serve you?'],
+    ['Should or could?', 'Try “could” instead of “{verb}”: “I could {Xi}”. Now it’s a choice, not a weight. Do you actually want to?'],
+    ['What do you want?', 'Forget “should” for a second. What do you actually want here, and why?'],
+    ['What’s underneath?', 'What are you scared would happen if you let this “{verb}” go? Is that actually true?'],
+    ['Both get to be true', 'You can want more for yourself and also be doing the best you can with what you’ve got right now.'],
+    ['Zoom out', 'Ahead or behind compared to who? You’re on your own timeline, and you’re exactly where you need to be to learn what’s next.']
+  ],
+  others: [
+    ['How do you know?', 'How do you actually know {B}? Did they say it, or is it a story your brain filled in?'],
+    ['Find the exception', '{WHOEX}'],
+    ['It’s a mirror', 'Perception is projection. Could this be your own inner critic, reflected back at you?'],
+    ['Their map, not yours', 'Even if some people do, that’s their map of the world, built from their own stuff. It says more about them than about you.'],
+    ['What would you do?', 'If you knew for sure that wasn’t true, what would you do differently tomorrow?'],
+    ['Find your people', 'If some people feel that way, they might just not be your people. Who are?']
+  ],
+  cause: [
+    ['Cause or effect?', 'Does {X} make you {Y}, or is it what you’re telling yourself about {X}? Someone else could walk into the same moment and feel totally different.'],
+    ['Find the exception', 'Has there ever been a time you were around {X} and didn’t feel {Y}? What was different?'],
+    ['Change your state first', 'How could you change your state before you face {X}, so a calmer version of you walks in?'],
+    ['How can I?', 'How could you make {X} easier? Headphones, a plan, a different time, someone with you, a reward after?'],
+    ['It’s a mirror', 'What’s going on inside you that {X} is reflecting back? Sort that, and {X} loses its grip.'],
+    ['Get specific', 'Which part of {X}, exactly? The noise, the people, the not knowing? Look at just that piece.']
+  ],
+  means: [
+    ['Swap the word', '{SWAPLINE}'],
+    ['Whose map is this?', 'Is {X} {Y} for everyone? Some people see {X} totally differently. What do they know that you haven’t found yet?'],
+    ['Find the exception', 'Was there ever a time {X} wasn’t {Y}? Even once?'],
+    ['What matters more?', 'If what you want most is on the other side of {X}, is “{Y}” really the problem, or just the cost of entry?'],
+    ['Get specific', 'Which part of {X} is {Y}, exactly? Look at just that one piece.'],
+    ['Tell it as a story', 'Muscles only grow when they’re worked. What if {X} feeling {Y} is just the workout?'],
+    ['Turn it on itself', 'Is believing {X} is {Y} making it feel even more {Y}?'],
+    ['Fast-forward', 'In ten years, will {X} being {Y} be what you remember, or who you became because you did it anyway?']
+  ],
+  other: [
+    ['What else could it mean?', 'If you had to come up with three other meanings for this, what would they be?'],
+    ['Find the exception', 'Is that true every single time? Find one time it wasn’t.'],
+    ['For what purpose?', 'For what purpose are you holding onto this? What does it get you?'],
+    ['Both get to be true', 'This can feel true and something else can be true too. What else is also true?']
+  ]
+};
+var RF_EXTRA = [
+  ['Future you', 'What would the person you’re becoming say about this? Say it to yourself in their voice.'],
+  ['Fast-forward', 'In ten years, looking back, how much will this matter? What will you be glad you did?'],
+  ['Failure is feedback', 'What if this is just feedback, showing you what to do next?'],
+  ['What would you tell a friend?', 'If your best friend said this about themselves, what would you tell them?']
+];
+var RF_BLANK = { dir: null, tkind: null, proofAdded: [], bust: {}, busted: 0, belief: '', kindPick: null, page: 0, loved: {}, answers: {}, chosen: null, meaning: '', action: '', stopping: '', landed: false, run: null, savedAt: null, autoSaved: false };
+// old limiting beliefs that often hide in an answer: [what to look for, the belief, how to say it back]
+var RF_LB = [
+  [/\b(?:not|don(?:'|’)?t (?:really |even )?feel|never feel|never) (?:\w+ )?(good|clever|smart|pretty|thin|strong|qualified|experienced|worthy|capable) enough\b/i, null, null],
+  [/\bnot enough\b/i, 'I’m not enough', 'you’re not enough'],
+  [/\b(don(?:'|’)?t|do not) deserve\b|\bunworthy\b|\bnot worthy\b/i, 'I don’t deserve it', 'you don’t deserve it'],
+  [/\btoo much\b/i, 'I’m too much', 'you’re too much'],
+  [/\b(a )?failure\b|\bfail(ing|ed)?\b/i, 'I always fail', 'you always fail'],
+  [/\bmess(ing)? (it|things|everything) up\b/i, 'I always mess things up', 'you always mess things up'],
+  [/\blazy\b/i, 'I’m lazy', 'you’re lazy'],
+  [/\bstupid\b|\bdumb\b|\bthick\b/i, 'I’m not smart enough', 'you’re not smart enough'],
+  [/\bunlovable\b|\bnobody (loves|likes) me\b|\bno one (loves|likes) me\b/i, 'I’m unlovable', 'you’re unlovable'],
+  [/\b(a )?burden\b|\bannoying\b/i, 'I’m a burden', 'you’re a burden'],
+  [/\bcan(?:'|’)?t trust myself\b/i, 'I can’t trust myself', 'you can’t trust yourself'],
+  [/\bnot capable\b|\bincapable\b|\bcan(?:'|’)?t do (it|this|anything)\b/i, 'I’m not capable', 'you’re not capable'],
+  [/\b(bad|not good|hopeless) (with|at) money\b|\bcan(?:'|’)?t make (heaps of |good |real )?money\b/i, 'I’m not good with money', 'you’re not good with money']
+];
+function rfFindLB(text) {
+  var out = []; text = String(text || '');
+  RF_LB.forEach(function (x) {
+    var m = text.match(x[0]); if (!m) return;
+    var b = x[1] || 'I’m not ' + m[1].toLowerCase() + ' enough', said = x[2] || 'you’re not ' + m[1].toLowerCase() + ' enough';
+    if (!out.some(function (o) { return o.b === b; })) out.push({ b: b, said: said });
+  });
+  return out.slice(0, 2);
+}
+// other resources that help, picked from what they wrote
+var RF_RES = [
+  [/what if|scared|afraid|worr|anxious|nervous|terrif|panic/i, 'what-if-workout.html', 'The What If Workout', 'For when your brain is predicting the worst about what’s coming.'],
+  [/overthink|can(?:'|’)?t stop thinking|going round|loop|replay|should i|can(?:'|’)?t decide|they think|annoyed (with|at) me|hate me|critic|mean to myself/i, 'exit-overthinking.html', 'The Exit Plan', 'For when you’re stuck in a loop in your head.'],
+  [/keep (doing|avoiding)|avoid|procrastinat|put(ting)? (it )?off|can(?:'|’)?t stop (eating|scrolling|buying)/i, 'for-what-purpose.html', 'For What Purpose?', 'For a pattern you keep doing, or keep avoiding.'],
+  [/\b(sad|angry|guilty|guilt|ashamed|shame|hurt|grief|cry|crying|furious|heartbroken)\b/i, 'emotional-blueprint.html?tab=process&from=reframe-generator', 'Emotional Blueprint', 'For a feeling that needs to move through your body first.']
+];
+
+function rfParse(belief, force) {
+  var b = String(belief || '').trim().replace(/[.!?]+$/, '').replace(/^(?:i\s+(?:think|feel like|believe|guess|know)\s+(?:that\s+)?)/i, '');
+  var kinds = force ? RF_KINDS.filter(function (k) { return k[0] === force; }).concat([RF_KINDS[RF_KINDS.length - 1]]) : RF_KINDS;
+  for (var i = 0; i < kinds.length; i++) {
+    var k = kinds[i], m = b.match(k[2]); if (!m) continue;
+    var p = { kind: k[0], B: w6you(b) };
+    var low = function (x) { return /^[A-Z][a-z]/.test(x || '') ? x.charAt(0).toLowerCase() + x.slice(1) : x; };
+    if (k[0] === 'cant') { p.X = w6you(m[1]); }
+    else if (k[0] === 'freq') { p.freq = m[1].toLowerCase(); p.X = w6you(m[2]); }
+    else if (k[0] === 'am') { p.Y = w6you(m[1]); }
+    else if (k[0] === 'should') { p.verb = m[1].toLowerCase(); p.Xi = m[2]; p.X = w6you(m[2]); }
+    else if (k[0] === 'others') { p.who = m[1]; }
+    else if (k[0] === 'cause') { p.X = low(w6you(m[1])); p.Y = w6you(m[3] || { overwhelm: 'overwhelmed', stress: 'stressed', scare: 'scared', drain: 'drained', trigger: 'triggered', upset: 'upset', annoy: 'annoyed' }[(m[2].match(/^(overwhelm|stress|scare|drain|trigger|upset|annoy)/i) || [''])[0].toLowerCase()] || 'that way'); }
+    else if (k[0] === 'means') { p.X = low(w6you(m[1])); p.Y = w6you(m[2]); }
+    return p;
+  }
+  return { kind: 'other', B: w6you(b) };
+}
+function rfFill(str, p) {
+  var Y = p.Y || '', swap = RF_SWAP[Y.toLowerCase()] || RF_SWAP[Y.toLowerCase().replace(/^(too|so|really|very)\s+/, '')];
+  var swapLine = swap ? 'What if “' + Y + '” is actually “' + swap + '”? Same you, very different story.' : 'What’s a kinder word for “' + Y + '” that still feels true? Say the sentence again with that word in it.';
+  if (p.kind === 'means' && swap) swapLine = 'What if ' + p.X + ' isn’t ' + Y + ', it’s ' + swap + '? Those are very different things.';
+  var nob = /^(nobody|no one)$/i.test(p.who || ''), whoEx = nob ? w6cap(p.who) + '? Not one single person, ever? Name one person who does.' : w6cap(p.who || 'Everyone') + '? Every single one of them? Name one who doesn’t.';
+  var out = str.replace('{WHOEX}', whoEx).replace('{SWAPLINE}', swapLine).replace(/\{Xing\}/g, w6ing(p.X || '')).replace(/\{Xi\}/g, p.Xi || '').replace(/\{X\}/g, p.X || '')
+    .replace(/\{Ycap\}/g, w6cap(Y)).replace(/\{Y\}/g, Y).replace(/\{B\}/g, p.B || '').replace(/\{Freq\}/g, w6cap(p.freq || '')).replace(/\{freq\}/g, p.freq || '')
+    .replace(/\{verb\}/g, p.verb || 'should').replace(/\{Who\}/g, w6cap(p.who || 'Everyone'));
+  return w6cap(out);
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, JSON.parse(JSON.stringify(RF_BLANK)), { introOpen: w6intro(this, 'bt-intro-reframe'), celebrate: null, copied: '', confirmClear: false });
+  }
+  componentDidMount() { w6load(this, RF_KEY); }
+  componentDidUpdate() { w6store(this, RF_KEY, RF_SAVED); w6autotick(this, 'reframe-generator', this._has, !!this.state.landed); }
+  renderVals() {
+    var self = this, s = this.state, t = w6t;
+    var has = !!t(s.belief), p = rfParse(s.belief, s.kindPick);
+    // the angles that suit this belief, with a "find the exception" up front when they've said always / never / everyone
+    var list = (RF_ANGLES[p.kind] || RF_ANGLES.other).slice();
+    if (p.kind !== 'freq' && /\b(always|never|everyone|everybody|no ?one|nobody|every time)\b/i.test(s.belief || '')) list.unshift(['Find the exception', 'Always? Never? Everyone? Words like that leave no room. Find just one time it wasn’t true, and the whole belief cracks open.']);
+    RF_EXTRA.forEach(function (e) { if (!list.some(function (x) { return x[0] === e[0]; })) list.push(e); });
+    var cards = list.map(function (a, i) { return { id: p.kind + ':' + a[0], style: a[0], text: rfFill(a[1], p) }; });
+    var per = 4, pages = Math.max(1, Math.ceil(cards.length / per)), pg = (s.page || 0) % pages;
+    var shown = has ? cards.slice(pg * per, pg * per + per) : [];
+    var loved = s.loved || {};
+    var answers = s.answers || {};
+    // saved = anything they tapped ♥ on, or answered
+    var lovedList = Object.keys(loved).map(function (k) { return Object.assign({}, loved[k], { a: (answers[k] || {}).a || '' }); });
+    Object.keys(answers).forEach(function (k) { if (!loved[k] && t(answers[k].a)) lovedList.push(answers[k]); });
+    lovedList = lovedList.filter(function (x) { return !x.b || x.b === t(s.belief); }); // only the ones for this belief
+    var lang = w6lang(s.belief);
+    var nums = w6numbers(['belief', 'spin', 'land'], { belief: has, spin: lovedList.length > 0, land: !!(t(s.meaning) || s.chosen) });
+    var summary = [], add = function (l, v) { if (t(v)) summary.push({ label: l, text: t(v) }); };
+    add('The old belief', s.belief);
+    lovedList.forEach(function (x) { summary.push({ label: x.style + (s.chosen === x.id ? ' ✓' : ''), text: x.text + (t(x.a) ? '\nMy answer: ' + t(x.a) : '') }); });
+    add('My new meaning', s.meaning); add('My first step', s.action); add('What’s still in the way', s.stopping);
+    // into the Becoming Book as they go: the meaning they land on (or the reframe that hit most) is the quote
+    var chosenCard = lovedList.filter(function (x) { return x.id === s.chosen; })[0];
+    self._plan = t(s.meaning) || (chosenCard ? chosenCard.text : (lovedList[0] ? lovedList[0].text : ''));
+    self._title = 'The Reframe Generator' + (has ? ' · ' + t(s.belief).slice(0, 60) : ''); self._has = has && lovedList.length > 0; self._full = summary.slice();
+    // anything that sounds like an old limiting belief, and other resources that would help
+    var allText = [s.belief, s.meaning, s.action, s.stopping].concat(lovedList.map(function (x) { return x.a || ''; })).join(' \n ');
+    var api = window.BT_COURSE && window.BT_COURSE.ppApi;
+    var found = rfFindLB(s.stopping)[0] || null, lbB = '', lbInfo = null;
+    if (found) { lbB = (api && api.match(found.b)) || found.b; try { lbInfo = api ? api.info(lbB) : null; } catch (e) { lbInfo = null; } }
+    var bust = (s.bust || {})[lbB] || ['', ''];
+    var hunt = null; try { hunt = found && api && api.hunt ? api.hunt(lbB) : null; } catch (e) {}
+    var added = (s.proofAdded || []).filter(function (x) { return x.b === lbB; });
+    var more = RF_RES.filter(function (r) { return r[0].test(allText); }).slice(0, 2).map(function (r) { return { href: r[1], t: r[2], why: r[3] }; });
+    var common = w6common(self, { slug: 'reframe-generator', title: 'The Reframe Generator', summary: summary, blank: RF_BLANK, freshLabel: 'Reframe something new' });
+    return Object.assign(w6vals(self, RF_TEXT), common, {
+      on: w6on(self, RF_TEXT), n: nums.n, done: nums.done, lang: lang, hasLang: lang.length > 0,
+      hasBelief: has, noBelief: !has,
+      examples: RF_EXAMPLES.map(function (e) { return { label: e, cls: 'chip', pressed: 'false', pick: function () { self.setState({ belief: e, kindPick: null, page: 0 }); } }; }),
+      kindChips: RF_KINDS.map(function (k) { var on = p.kind === k[0]; return { label: k[1], cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { self.setState({ kindPick: k[0], page: 0 }); } }; }),
+      cards: shown.map(function (c) { var on = !!loved[c.id]; return { answer: ((s.answers || {})[c.id] || {}).a || '', onAnswer: function (e) { var m = Object.assign({}, self.state.answers || {}); var v = e.target.value; if (w6t(v)) m[c.id] = { id: c.id, b: w6t(self.state.belief), style: c.style, text: c.text, a: v }; else delete m[c.id]; self.setState({ answers: m }); }, style: c.style, text: c.text, cls: on ? 'rf-card on' : 'rf-card', pressed: on ? 'true' : 'false', btnCls: on ? 'primary lime edge rf-heart' : 'ghost rf-heart', btn: on ? '♥ This one shifts something' : '♡ This shifts something', toggle: function () { var m = Object.assign({}, self.state.loved || {}); if (m[c.id]) delete m[c.id]; else m[c.id] = { id: c.id, b: w6t(self.state.belief), style: c.style, text: c.text }; self.setState({ loved: m }); } }; }),
+      hasMore: has && pages > 1, more: function () { self.setState({ page: pg + 1 }); },
+      countLabel: has ? 'Angles ' + (pg * per + 1) + '–' + Math.min(cards.length, pg * per + per) + ' of ' + cards.length : '',
+      noMine: !lovedList.length,
+      mine: lovedList.map(function (x) { var on = s.chosen === x.id; return { a: t(x.a), hasA: !!t(x.a), style: x.style, text: x.text, cls: on ? 'rf-pick on' : 'rf-pick', pressed: on ? 'true' : 'false', pick: function () { self.setState({ chosen: on ? null : x.id }); } }; }),
+      dirChips: w6pick(self, 'dir', [['toward', 'Toward'], ['away', 'Away']]), kindTChips: w6pick(self, 'tkind', [['lim', 'Limiting'], ['exp', 'Expansive']]),
+      wantChange: s.dir === 'away' || s.tkind === 'lim', keepIt: s.dir === 'toward' && s.tkind === 'exp',
+      hasLB: !!found,
+      lbTitle: found ? 'I can see you mentioned you still feel like ' + found.said + '.' : '',
+      lbText: found ? 'Would you like to put some more focus into overcoming that?' + (lbB !== found.b ? ' It’s one of the beliefs you’ve already saved: “' + lbB + '”.' : '') : '',
+      lbHasRecent: !!(lbInfo && lbInfo.recent.length), lbHaveLabel: lbInfo ? 'You’ve shown your brain it isn’t true ' + lbInfo.have + (lbInfo.have === 1 ? ' time' : ' times') + ' already. Let’s add more.' : '',
+      lbRecent: lbInfo ? lbInfo.recent.map(function (x) { return { t: x }; }) : [],
+      huntTitle: hunt ? hunt.title : 'Let me prove it to you.', huntArt: hunt ? hunt.art : '★',
+      huntLead: hunt ? hunt.lead : 'A time it wasn’t true:', hasAdded: added.length > 0, added: added.map(function (x) { return { t: x.t }; }),
+      huntEx: (hunt ? hunt.ex : []).map(function (x, i) { return { t: x, cls: 'z' + i, sz: ['tiny', 'bigger', 'huge'][i], size: [10, 14, 20][i] }; }),
+      lbIns: [0, 1].map(function (i) {
+        var v = bust[i] || '', live = i === 0 || !!t(bust[0]) || added.length > 0;
+        return { v: v, cls: 'bt-hunt-r' + (live ? '' : ' off'), ph: i ? 'Add another…' : (hunt && !added.length ? 'e.g. ' + hunt.ex[1] : 'Type it here…'),
+          on: function (e) { var all = Object.assign({}, self.state.bust || {}); var a = (all[lbB] || ['', '']).slice(); a[i] = e.target.value; all[lbB] = a; self.setState({ bust: all }); },
+          add: function () {
+            var val = t(((self.state.bust || {})[lbB] || [])[i]); if (!val || !lbB) return;
+            try { if (api) api.add(lbB, [val]); } catch (e) {}
+            var all = Object.assign({}, self.state.bust || {}); var a = (all[lbB] || ['', '']).slice(); a[i] = ''; all[lbB] = a;
+            var pa = (self.state.proofAdded || []).concat([{ b: lbB, t: val }]), n = pa.filter(function (x) { return x.b === lbB; }).length;
+            self.setState({ bust: all, proofAdded: pa });
+            if (n === 3) common.celebrateFn('Three pieces of proof!', 'Your brain has a lot less to argue with now. It’s all in your proof portfolio under “' + lbB + '”.');
+          } };
+      }),
+      moreRes: more, hasMoreRes: more.length > 0,
+      landIt: function () { self.setState({ landed: true }); w6autosave(self, 'reframe-generator', self._title, self._plan, true, self._full); common.celebrateFn('New meaning, locked in!', 'Same event, different frame, different feeling. Now act like it’s true and give your brain the proof.'); }
+    });
+  }
+}
+
+
+return Component;
+})() };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/course-data.js"></script>
+<script src="/js/course.js"></script>
+<script src="/js/saves.js"></script>
+<script src="/js/tool-shell.js"></script>
+</body>
+</html>

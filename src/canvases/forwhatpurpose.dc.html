@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For What Purpose?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Poppins:wght@400;500;600&amp;family=Patrick+Hand+SC&amp;display=swap">
+<style>
+
+body{margin:0;background:#FAF7F5}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;letter-spacing:-0.01em}
+a{color:#A8231F}a:hover{color:#74140E}
+button{font:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #74140E;outline-offset:2px}
+.wf-root{position:relative;font-family:Poppins,system-ui,sans-serif;color:#1F1412;background:#FAF7F5;min-height:100vh;overflow-x:clip}
+.hand{font-family:'Patrick Hand SC',cursive;letter-spacing:0.06em}
+.orb{position:absolute;top:-80px;right:-60px;width:360px;height:360px;border-radius:999px;background:radial-gradient(circle at 35% 40%,#F4C2F7 0%,rgba(244,194,247,0) 60%),radial-gradient(circle at 65% 60%,#F1F9A6 0%,rgba(241,249,166,0) 55%),radial-gradient(circle at 50% 50%,#F28C3B 0%,rgba(242,140,59,0) 45%);filter:blur(36px);opacity:.75;pointer-events:none}
+.card{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.dark{background:#4E0C08;color:#FFF4EE;border-radius:24px}
+.segwrap{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#F6EFEC;align-self:flex-start}
+.seg{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:transparent;color:#6A5A57;font-size:14px;font-weight:500;cursor:pointer}
+.seg.on{background:#FFFFFF;color:#1F1412;box-shadow:0 1px 3px rgba(31,20,18,.15)}
+.step{background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:26px;padding:26px 24px;display:flex;flex-direction:column;gap:18px}
+.stephead{display:flex;align-items:center;gap:14px}
+.stepnum{flex:none;width:48px;height:48px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;transition:background .3s,color .3s}
+.stepnum.done{background:#F1F9A6;color:#1F1412;box-shadow:inset 0 0 0 1.5px #1F1412}
+.q{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:18px;background:#FAF7F5}
+.qtext{font-size:16px;font-weight:600;line-height:1.4}
+.pick{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.pick:hover{border-color:#1F1412}
+.pick.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font-size:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:#1F1412}
+.chip.on{background:#F1F9A6;border-color:#1F1412}
+.box{flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:6px;border:2px solid #6A5A57;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.box svg{opacity:0}
+.chip.on .box{background:#4E0C08;border-color:#4E0C08}
+.chip.on .box svg{opacity:1}
+.field{width:100%;box-sizing:border-box;min-height:120px;padding:14px 16px;border-radius:18px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.field::placeholder,.line::placeholder,.whatif::placeholder{color:#8C7C79}
+.line{width:100%;box-sizing:border-box;min-height:96px;padding:14px 16px;border-radius:18px;border:1.5px solid #F4C2F7;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+.whatwrap{display:flex;flex-direction:column;border-radius:20px;border:2px solid #4E0C08;background:#FBE6FC;overflow:hidden}
+.whatlead{padding:14px 18px 0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:24px;color:#4E0C08}
+.whatif{width:100%;box-sizing:border-box;min-height:130px;padding:6px 18px 16px;border:0;background:transparent;color:#1F1412;font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.whatif:focus-visible{outline:none}
+.whatwrap:focus-within{box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px #74140E}
+.pill-note{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5}
+.callout{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FBE6FC;font-size:15px;line-height:1.55}
+.callout.lime{background:#F8FCD6}
+.callout.care{background:#4E0C08;color:#FFF4EE}
+.story{flex:1 1 220px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:96px;padding:16px 18px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+.story:hover{border-color:#1F1412}
+.story:active{transform:scale(.99)}
+.story .st-title{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:21px;line-height:1.15}
+.story .st-sub{font-size:13px;line-height:1.45;color:#6A5A57}
+.story.fear.on{background:#F6EFEC;border-color:#6A5A57}
+.story.good.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.radio{flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:999px;border:2px solid #6A5A57;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.radio span{width:10px;height:10px;border-radius:999px;background:transparent}
+.story.on .radio{border-color:#1F1412}
+.story.on .radio span{background:#1F1412}
+.meter{display:grid;gap:4px;max-width:420px}
+.mseg{height:8px;border-radius:999px;background:#EDE3DF;transition:background .3s}
+.mseg.on{background:#D3302B}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:999px;border:0;background:#D3302B;color:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer}
+.primary:hover{background:#A8231F}
+.primary.lime{background:#F1F9A6;color:#1F1412}
+.primary.lime:hover{background:#FFFFFF}
+.primary.lime.edge{border:1.5px solid #1F1412}
+.ghost{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #EDE3DF;background:transparent;color:#1F1412;font-size:14px;cursor:pointer}
+.ghost:hover{border-color:#1F1412}
+.ghost.warn{border-color:#A8231F;color:#A8231F}
+.ghost.light{border-color:rgba(255,244,238,.4);color:#FFF4EE}
+.ghost.light:hover{border-color:#FFF4EE}
+.x{flex:none;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:#6A5A57;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.x:hover{background:#F6EFEC;color:#1F1412}
+.sum-row{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #F6EFEC}
+.sum-row:first-child{border-top:0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.cf{position:absolute;left:50%;top:58%;border-radius:3px;opacity:0;animation:wf-burst 1.9s cubic-bezier(.15,.7,.3,1) forwards}
+.cf:nth-child(1){--x:-109px;--y:-246px;--r:-276deg;background:#F4C2F7;width:10px;height:6px;animation-delay:7ms}
+.cf:nth-child(2){--x:232px;--y:-150px;--r:608deg;background:#F1F9A6;width:8px;height:10px;animation-delay:11ms}
+.cf:nth-child(3){--x:30px;--y:-180px;--r:-408deg;background:#D3302B;width:12px;height:6px;animation-delay:74ms}
+.cf:nth-child(4){--x:323px;--y:-126px;--r:-406deg;background:#F28C3B;width:8px;height:6px;animation-delay:109ms}
+.cf:nth-child(5){--x:-254px;--y:-146px;--r:-495deg;background:#4E0C08;width:12px;height:6px;animation-delay:23ms}
+.cf:nth-child(6){--x:-299px;--y:-191px;--r:279deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(7){--x:59px;--y:-321px;--r:501deg;background:#F4C2F7;width:10px;height:6px;animation-delay:118ms}
+.cf:nth-child(8){--x:-34px;--y:-287px;--r:-263deg;background:#F1F9A6;width:12px;height:14px;animation-delay:67ms}
+.cf:nth-child(9){--x:-4px;--y:-265px;--r:254deg;background:#D3302B;width:8px;height:6px;animation-delay:53ms}
+.cf:nth-child(10){--x:-224px;--y:-160px;--r:220deg;background:#F28C3B;width:12px;height:10px;animation-delay:97ms}
+.cf:nth-child(11){--x:59px;--y:-385px;--r:538deg;background:#4E0C08;width:12px;height:14px;animation-delay:74ms}
+.cf:nth-child(12){--x:160px;--y:-183px;--r:665deg;background:#E890EC;width:12px;height:6px;animation-delay:8ms}
+.cf:nth-child(13){--x:-346px;--y:-124px;--r:471deg;background:#F4C2F7;width:12px;height:14px;animation-delay:113ms}
+.cf:nth-child(14){--x:92px;--y:-167px;--r:352deg;background:#F1F9A6;width:12px;height:10px;animation-delay:63ms}
+.cf:nth-child(15){--x:-361px;--y:-186px;--r:-587deg;background:#D3302B;width:10px;height:14px;animation-delay:10ms}
+.cf:nth-child(16){--x:-234px;--y:-198px;--r:-620deg;background:#F28C3B;width:12px;height:14px;animation-delay:90ms}
+.cf:nth-child(17){--x:-64px;--y:-271px;--r:-334deg;background:#4E0C08;width:8px;height:10px;animation-delay:19ms}
+.cf:nth-child(18){--x:-171px;--y:-174px;--r:-449deg;background:#E890EC;width:10px;height:10px;animation-delay:18ms}
+.cf:nth-child(19){--x:-62px;--y:-250px;--r:308deg;background:#F4C2F7;width:12px;height:6px;animation-delay:79ms}
+.cf:nth-child(20){--x:150px;--y:-330px;--r:587deg;background:#F1F9A6;width:10px;height:14px;animation-delay:13ms}
+.cf:nth-child(21){--x:-15px;--y:-312px;--r:-393deg;background:#D3302B;width:10px;height:10px;animation-delay:14ms}
+.cf:nth-child(22){--x:-91px;--y:-234px;--r:-283deg;background:#F28C3B;width:10px;height:6px;animation-delay:3ms}
+.cf:nth-child(23){--x:-237px;--y:-101px;--r:-438deg;background:#4E0C08;width:10px;height:6px;animation-delay:46ms}
+.cf:nth-child(24){--x:-16px;--y:-205px;--r:671deg;background:#E890EC;width:10px;height:14px;animation-delay:10ms}
+@keyframes wf-burst{0%{opacity:1;transform:translate(-50%,0) rotate(0deg) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--r)) scale(1)}}
+.cel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(360px,calc(100% - 32px));box-sizing:border-box;background:#FFFFFF;border:2px solid #4E0C08;border-radius:28px;padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 24px 60px rgba(78,12,8,.25);animation:wf-pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wf-pop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.cf{display:none}.cel,.modal{animation:none}}
+.modal-bg{position:fixed;inset:0;z-index:30;border:0;padding:0;margin:0;background:rgba(31,20,18,.45);cursor:pointer}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;width:min(540px,calc(100% - 24px));max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;background:#FFFFFF;border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 70px rgba(31,20,18,.3);animation:wf-pop .3s cubic-bezier(.2,1.2,.4,1)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wi-intro{display:flex;flex-direction:column;gap:0;border-radius:24px;background:#FFFFFF;border:2px solid #4E0C08;box-shadow:5px 5px 0 #F4C2F7;overflow:hidden}
+.wi-intro-h{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;border:0;background:transparent;color:#1F1412;font:inherit;text-align:left;cursor:pointer}
+.wi-intro-h b{flex:1;font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2}
+.wi-tg{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700;font-size:18px}
+.wi-intro-b{display:flex;flex-direction:column;gap:14px;padding:0 18px 20px}
+.wi-intro-b p{margin:0;font-size:15px;line-height:1.6;color:#463A38}
+.wi-when{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wi-when li{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:16px;background:#FAF7F5;font-size:15px;line-height:1.45}
+.wi-when li::before{content:'✦';color:#A8231F;flex:none}
+.wi-when li b{color:#1F1412}
+.wi-ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wi-ladder{display:flex;flex-direction:column;gap:0;padding:14px 16px;border-radius:20px;background:#FBE6FC}
+.wi-ladder.au{background:#E8F4EE}
+.wi-ladder .wi-lk{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F;margin-bottom:6px}
+.wi-rung{position:relative;padding:8px 10px 8px 30px;font-size:14px;line-height:1.45}
+.wi-rung::before{content:'';position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:999px;background:#4E0C08}
+.wi-rung:not(:last-child)::after{content:'';position:absolute;left:14px;top:23px;bottom:-8px;width:2px;background:#4E0C08;opacity:.35}
+.wi-rung.big{font-weight:600;font-size:15px}
+.wi-rung.step{font-weight:600;background:#F1F9A6;border-radius:12px;margin-top:4px}
+.wi-rung.step::before{background:#A8231F}
+.wi-keep{padding:14px 16px;border-radius:18px;background:#F1F9A6;font-size:15px;line-height:1.5;font-weight:600}
+.wi-bookbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 22px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid #1F1412}
+.wi-bookbtn:hover{background:#A8231F;color:#FFFFFF}
+
+.w6-fig{margin:0;display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px;background:#FFFFFF;border:1.5px solid #EDE3DF;border-radius:22px}
+.w6-fig figcaption{font-size:15px;line-height:1.5;color:#1F1412;text-align:center}
+.w6-fn{flex:none;width:36px;height:36px;border-radius:999px;background:#4E0C08;color:#F1F9A6;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px}
+.w6-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:760px}
+.w6-sub{margin:0;font-size:15px;line-height:1.6;color:#6A5A57}
+.w6-row{display:flex;flex-wrap:wrap;gap:8px}
+.w6-k{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:16px;color:#A8231F}
+.w6-ex{border-radius:20px;background:#FBE6FC;padding:4px 0}
+.w6-ex summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:600}
+.w6-ex summary::-webkit-details-marker{display:none}
+.w6-ex summary::before{content:'+';flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#F1F9A6;border:1.5px solid #1F1412;font-weight:700}
+.w6-ex[open] summary::before{content:'−'}
+.w6-ex .w6-exb{display:flex;flex-direction:column;gap:8px;padding:0 18px 16px;font-size:14.5px;line-height:1.55;color:#1F1412}
+.w6-ex .w6-exb b{color:#A8231F;font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-weight:400;font-size:15px}
+.eb-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:#F4C2F7;border:1.5px solid #1F1412;color:#1F1412!important;text-decoration:none!important;box-shadow:0 4px 0 #1F1412}
+.eb-card:hover{transform:translateY(-1px)}
+.eb-t{display:flex;flex-direction:column;gap:2px}
+.eb-t b{font-family:'Playfair Display',Georgia,serif;font-size:20px;line-height:1.15}
+.eb-t span:last-child{font-size:13.5px;line-height:1.45;color:#463A38}
+.w6-plan{display:flex;flex-direction:column;gap:12px;padding:22px 22px 24px;border-radius:24px;background:#4E0C08;color:#FFF4EE}
+.w6-plan .w6-pl{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;color:#F1F9A6;font-size:17px}
+.w6-plan .w6-pt{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3.6vw,25px);line-height:1.4}
+.w6-plan .w6-pt .hl{background:rgba(241,249,166,.2);color:#F1F9A6;border-radius:6px;padding:0 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-style:italic}
+.w6-plan .w6-auto{font-size:13px;color:#F6D6CF}
+.w6-plan .w6-pt em{font-style:normal;background:rgba(241,249,166,.16);color:#F1F9A6;border-radius:8px;padding:0 6px}
+.w6-fill{align-self:flex-start}
+.w6-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.w6-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;text-align:left;cursor:pointer;font:inherit}
+.w6-card:hover{border-color:#1F1412}
+.w6-card.on{background:#F1F9A6;border-color:#1F1412;box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #1F1412}
+.w6-card .w6-ct{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:19px;line-height:1.15}
+.w6-card .w6-cs{font-size:13.5px;line-height:1.45;color:#6A5A57}
+.w6-card .w6-ce{font-size:26px;line-height:1}
+.w6-way{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;border:1.5px solid #EDE3DF;background:#FFFFFF;text-align:left;font:inherit;color:#1F1412;cursor:pointer}
+.w6-way img{width:100%;height:90px;object-fit:contain;border-radius:14px;background:#FAF7F5}
+.w6-way b{font-size:15px;line-height:1.3}
+.w6-way span{font-size:12.5px;color:#6A5A57;text-transform:capitalize}
+.w6-way.on{background:#F1F9A6;border-color:#1F1412}
+.w6-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.w6-lang{display:flex;flex-direction:column;gap:8px}
+.w6-lang .w6-li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#F8FCD6;font-size:14.5px;line-height:1.5}
+.w6-lang .w6-li b{flex:none;padding:2px 10px;border-radius:999px;background:#4E0C08;color:#F1F9A6;font-size:13px;font-weight:600}
+.w6-meter{display:flex;flex-wrap:wrap;gap:4px}
+.w6-m{min-width:34px;min-height:34px;padding:0 6px;border-radius:999px;border:1.5px solid #EDE3DF;background:#FFFFFF;font:inherit;font-size:13px;cursor:pointer;color:#1F1412}
+.w6-m.on{background:#1F1412;border-color:#1F1412;color:#FFFFFF}
+.w6-links{display:flex;flex-wrap:wrap;gap:10px}
+.w6-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #1F1412;background:#FFFFFF;color:#1F1412;font-size:14px;font-weight:600;text-decoration:none}
+.w6-link:hover{background:#F1F9A6;color:#1F1412}
+.w6-quote{margin:0;padding:16px 18px;border-left:4px solid #D3302B;border-radius:0 18px 18px 0;background:#FFF4EE;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:19px;line-height:1.4;color:#4E0C08}
+@keyframes w6-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes w6-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.85)}}
+.w6-bob{animation:w6-bob 3.2s ease-in-out infinite;transform-box:fill-box}
+.w6-tw{animation:w6-twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.w6-bob,.w6-tw{animation:none}}
+
+.fq-list{display:flex;flex-direction:column;gap:14px}
+.fq{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start;padding:16px 18px;border-radius:18px;background:#FAF7F5}
+.fq-main{display:flex;flex-direction:column;gap:8px}
+.fq-in{width:100%;box-sizing:border-box;min-height:72px;padding:12px 14px;border-radius:14px;border:1.5px solid #EDE3DF;background:#FFFFFF;color:#1F1412;font:inherit;font-size:15px;line-height:1.5;resize:vertical}
+.fq-in:focus{outline:2px solid #F4C2F7;border-color:#E890EC}
+.fq-ex{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:#FFFFFF;border:1.5px dashed #E8C8E9;font-size:13.5px;line-height:1.45;color:#463A38}
+.fq-exk{font-family:'Patrick Hand SC',cursive;letter-spacing:.06em;font-size:14px;color:#A8231F}
+.fq-exq{font-weight:600;color:#6A5A57}
+.fq-exa{font-style:italic;color:#1F1412}
+@media(max-width:640px){.fq{grid-template-columns:1fr}}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qd{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--qc);border:1.5px solid rgba(31,20,18,.12)}
+.qd-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 16px;background:var(--qh)}
+.qd-n{font-family:'Patrick Hand SC',cursive;letter-spacing:.05em;font-size:17px;color:#1F1412}
+.qd-s{font-weight:700;font-size:13px;color:#4E0C08;opacity:.75}
+.qd-b{display:flex;flex-direction:column;gap:8px;padding:14px 16px 8px}
+.qd-ex{display:flex;flex-direction:column;gap:2px;margin:0 16px 16px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.7);font-size:13.5px;line-height:1.45}
+@media(max-width:640px){.quad{grid-template-columns:1fr}}
+.choice{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:18px;background:#FBE6FC}
+.rf-list{display:flex;flex-direction:column;gap:8px}
+.rf-list .chip{border-radius:16px;text-align:left;justify-content:flex-start;line-height:1.45;padding:12px 14px;height:auto}
+
+</style>
+</helmet>
+<div class="wf-root">
+<div class="orb" aria-hidden="true"></div>
+<sc-if value="{{celebrating}}" hint-placeholder-val="{{ false }}">
+<div class="confetti" aria-hidden="true"><sc-for list="{{confetti}}" as="cf" hint-placeholder-count="24"><span class="cf"></span></sc-for></div>
+<div class="cel" role="status">
+<span style="width: 64px; height: 64px; border-radius: 999px; background: #F1F9A6; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="#E890EC" stroke="#4E0C08" stroke-width="1.2" aria-hidden="true"><path d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z"></path></svg></span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 28px; line-height: 1.1">{{celTitle}}</span>
+<span style="font-size: 15px; line-height: 1.55; color: #463A38">{{celSub}}</span>
+<button class="ghost" onClick="{{closeCelebrate}}">Keep going</button>
+</div>
+</sc-if>
+<div style="position: relative; max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 14px; padding-top: 16px">
+<div style="display: flex; align-items: center; gap: 14px"><svg width="56" height="56" viewBox="0 0 120 120" role="img" aria-label="For What Purpose icon" style="flex: none"><defs><filter id="fw0" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="41"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><rect x="1" y="1" width="118" height="118" rx="29" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></rect><g filter="url(#fw0)"><circle cx="56" cy="54" r="30" fill="#F4C2F7" stroke="#4E0C08" stroke-width="2.4"></circle><text x="56" y="66" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="34" fill="#4E0C08">?</text><path d="M38 92 q18 10 36 0" fill="none" stroke="#4E0C08" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 5"></path></g><path transform="translate(84 76) scale(0.9)" class="w6-tw" d="M12 1C12.7 7.3 16.7 11.3 23 12C16.7 12.7 12.7 16.7 12 23C11.3 16.7 7.3 12.7 1 12C7.3 11.3 11.3 7.3 12 1Z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2" stroke-linejoin="round"></path></svg><div class="hand" style="font-size: 18px; color: #A8231F">Breakthrough Program · resource</div></div>
+<h1 style="margin: 0; font-weight: 700; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; text-wrap: balance">For What Purpose?</h1>
+<p style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 600; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.2; color: #4E0C08">Find the why. Change the route.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #463A38">Something you keep doing, avoiding or feeling? Turn it over four ways until the real reason shows up. Then choose what you’ll do instead, find what’s in the way, and make a plan you’ll actually follow.</p>
+<div class="w6-figs"><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">1</span><span class="hand" style="font-size: 18px; color: #4E0C08">Spot it</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A stick person inside a looping arrow" style="width: 100%; height: auto; display: block"><defs><filter id="fw1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#fw1)"><circle cx="100" cy="92" r="12" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></circle><path d="M100 104 L100 138 M100 138 L89 164 M100 138 L111 164 M100 116 L84 130 M100 116 L116 130" fill="none" stroke="#4E0C08" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><path class="w6-bob" d="M60 60 a40 26 0 1 1 80 0 a40 26 0 1 1 -80 0" fill="none" stroke="#D3302B" stroke-width="2.6" stroke-dasharray="6 6"></path><path d="M136 48 l8 10 l-12 2" fill="none" stroke="#D3302B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><figcaption>The pattern that keeps looping,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">2</span><span class="hand" style="font-size: 18px; color: #4E0C08">Ask</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A speech bubble asking for what purpose" style="width: 100%; height: auto; display: block"><defs><filter id="fw2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="23"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#fw2)"><rect x="30" y="26" width="140" height="64" rx="30" fill="#FBE6FC" stroke="#4E0C08" stroke-width="2.4"></rect><path d="M60 90 l-8 20 l24 -20" fill="#FBE6FC" stroke="#4E0C08" stroke-width="2.4" stroke-linejoin="round"></path><text x="100" y="64" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="15" fill="#4E0C08">for what purpose?</text><circle cx="70" cy="112" r="11" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></circle><path d="M70 124 L70 158 M70 158 L59 184 M70 158 L81 184 M70 136 L54 150 M70 136 L86 150" fill="none" stroke="#4E0C08" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><figcaption>ask it “for what purpose?”,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">3</span><span class="hand" style="font-size: 18px; color: #4E0C08">Find the need</span></div><svg viewBox="0 0 200 190" role="img" aria-label="A heart labelled the real need" style="width: 100%; height: auto; display: block"><defs><filter id="fw3" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="37"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#fw3)"><path d="M100 150 c-34 -22 -46 -40 -36 -58 c8 -13 26 -12 36 4 c10 -16 28 -17 36 -4 c10 18 -2 36 -36 58z" fill="#F4C2F7" stroke="#4E0C08" stroke-width="2.6"></path><path class="w6-tw" d="M150 40 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.8"></path><text x="100" y="40" text-anchor="middle" font-family="'Patrick Hand SC', cursive" font-size="18" fill="#A8231F">the real need</text></g></svg><figcaption>find the need underneath,</figcaption></figure><figure class="w6-fig"><div style="display: flex; align-items: center; gap: 10px"><span class="w6-fn">4</span><span class="hand" style="font-size: 18px; color: #4E0C08">New route</span></div><svg viewBox="0 0 200 190" role="img" aria-label="An old dotted path and a new red path to a star" style="width: 100%; height: auto; display: block"><defs><filter id="fw4" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="51"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter></defs><g filter="url(#fw4)"><path d="M30 160 C60 120 40 90 70 70 S120 60 110 30" fill="none" stroke="#B9ADAA" stroke-width="3" stroke-dasharray="5 7"></path><path d="M30 160 C80 150 120 130 140 100 S170 50 172 30" fill="none" stroke="#D3302B" stroke-width="4" stroke-linecap="round"></path><path class="w6-tw" d="M172 18 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.8"></path><text x="58" y="58" font-family="'Patrick Hand SC', cursive" font-size="14" fill="#8C7C79">old groove</text><text x="118" y="150" font-family="'Patrick Hand SC', cursive" font-size="14" fill="#A8231F">new route</text></g></svg><figcaption>then meet it a better way.</figcaption></figure></div>
+</header>
+<section class="wi-intro" data-tour="intro">
+<button class="wi-intro-h" aria-expanded="{{introExp}}" onClick="{{toggleIntro}}"><span class="wi-tg" aria-hidden="true">{{introSign}}</span><b>When to use this</b></button>
+<sc-if value="{{introOpen}}" hint-placeholder-val="{{ true }}"><div class="wi-intro-b"><p>That glitchy, annoying question Sav keeps asking? This is it, step by step. Behind every pattern there’s a reason, whether you’re aware of it or not. Your unconscious mind learned a route to meet a need back when you had fewer resources. It got you this far. Now we teach it a better route.</p><p>Some of the questions will feel a bit backwards (“what <i>wouldn’t</i> happen if you <i>didn’t</i>?”). That’s on purpose. They trip up the part of your brain that has a ready-made answer, so the real one can slip out. There’s an example next to every question, and you don’t need every answer: fill in what you can.</p><ul class="wi-when"><li><span><b>Something you keep doing</b> that you’d love to stop: scrolling, people pleasing, the chocolate in the fridge.</span></li><li><span><b>Something you keep avoiding:</b> your finances, the gym, replying to that message.</span></li><li><span><b>Something you keep feeling:</b> anxious, overwhelmed, guilty, stuck.</span></li></ul></div></sc-if>
+</section>
+
+<section class="step" data-tour="step1">
+<div class="stephead"><span class="{{done.what}}">{{n.what}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.what}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">What do you want to change?</h2></div></div>
+<p class="w6-sub">Pick the one that fits best. The questions change to suit it, and use your own words.</p>
+<div class="w6-cards"><sc-for list="{{kinds}}" as="c" hint-placeholder-count="3"><button class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}"><span class="w6-ce" aria-hidden="true">{{c.e}}</span><span class="w6-ct">{{c.t}}</span><span class="w6-cs">{{c.s}}</span></button></sc-for></div>
+<label class="whatwrap"><span class="whatlead">{{lead}}</span><input class="whatif" style="min-height: 0; padding-bottom: 14px" value="{{what}}" onChange="{{on.what}}" placeholder="{{leadPh}}"></label>
+<div class="w6-row"><sc-for list="{{quick}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.why}}">{{n.why}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.why}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">{{whyTitle}}</h2></div></div>
+<p class="w6-sub">{{whySub}}</p><div class="fq-list"><sc-for list="{{whyQs}}" as="q" hint-placeholder-count="4"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div><sc-if value="{{showGains}}" hint-placeholder-val="{{ false }}"><div class="w6-row"><span class="w6-sub" style="width: 100%">Not sure what you gain? Tap any that feel true:</span><sc-for list="{{gainChips}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if>
+</section>
+
+<section class="step">
+<div class="stephead"><span class="{{done.flip}}">{{n.flip}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.flip}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">Turn it over four ways</h2></div></div>
+<p class="w6-sub">Four questions, four angles. The tricky ones (the ones with “wouldn’t” in them) catch your brain off guard, so go slow and take the first answer that comes. Check the example if it twists your head.</p><div class="quad"><sc-for list="{{quads}}" as="q" hint-placeholder-count="4"><div class="qd" style="--qc: {{q.col}}; --qh: {{q.head}}"><div class="qd-h"><span class="qd-n">{{q.name}}</span><span class="qd-s">{{q.sym}}</span></div><label class="qd-b"><span class="qtext">{{q.label}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><div class="qd-ex"><span class="fq-exk">Example</span><span class="fq-exa">“{{q.exA}}”</span></div></div></sc-for></div><div class="fq-list"><sc-for list="{{feelQs}}" as="q" hint-placeholder-count="2"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div>
+</section>
+
+<section class="step" data-tour="plan">
+<div class="stephead"><span class="{{done.loop}}">{{n.loop}}</span><div style="display: flex; flex-direction: column"><span class="hand" style="font-size: 16px; color: #A8231F">Step {{n.loop}}</span><h2 style="margin: 0; font-weight: 700; font-size: 30px; line-height: 1.1">{{loopTitle}}</h2></div></div>
+<sc-if value="{{notFeeling}}" hint-placeholder-val="{{ true }}"><p class="w6-sub">You know what it gives you and what it’s costing you. Now let’s find a better route to the same place.</p><div class="choice"><span class="qtext">{{changeQ}}</span><div class="w6-row"><sc-for list="{{changeChips}}" as="o" hint-placeholder-count="2"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div><sc-if value="{{saidYes}}" hint-placeholder-val="{{ false }}"><div class="fq-list"><sc-for list="{{insteadQs}}" as="q" hint-placeholder-count="1"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div><div class="fq-list"><sc-for list="{{roadQs}}" as="q" hint-placeholder-count="1"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div><div class="fq-list"><sc-for list="{{stepQs}}" as="q" hint-placeholder-count="1"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div><button class="ghost" style="align-self: flex-start" onClick="{{stepNow}}">{{stepNowLabel}}</button></sc-if><sc-if value="{{saidNo}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">That’s okay. You don’t have to change it yet.</span><span style="font-size: 14px; color: #463A38">Sometimes the old route is still meeting a need you’re not ready to give up, and that’s useful to know. Your plan below is just to notice it, without judging yourself.</span></div><div class="fq-list"><sc-for list="{{notyetQs}}" as="q" hint-placeholder-count="1"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div></sc-if></sc-if><sc-if value="{{isFeeling}}" hint-placeholder-val="{{ false }}"><div class="choice"><span class="qtext">{{chargeQ}}</span><span class="w6-sub">1 is barely there. 10 is taking over your whole body.</span><div class="w6-row"><sc-for list="{{chargeChips}}" as="o" hint-placeholder-count="10"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div><sc-if value="{{highCharge}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">That’s a lot of charge. This one needs processing, not just thinking about.</span><span style="font-size: 14px; color: #463A38">A feeling this strong lives in your body, so we move it through your body. Your Emotional Blueprint walks you through it step by step. It takes a little courage, and you’ll feel so much lighter on the other side. Your answers here are saved, so come back after.</span><a class="eb-card" href="emotional-blueprint.html?tab=process&amp;from=for-what-purpose"><svg viewBox="0 0 120 70" width="92" height="54" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="118" height="68" rx="16" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></rect><path d="M10 52 C 30 52, 38 14, 60 14 S 90 52, 110 52" fill="none" stroke="#D3302B" stroke-width="3.2" stroke-linecap="round"></path><circle cx="60" cy="14" r="4.5" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.6"></circle></svg><span class="eb-t"><span class="hand" style="font-size: 15px; color: #A8231F">Process it here</span><b>Emotional Blueprint →</b><span>Let the feeling rise, peak and pass, step by step. There’s a back button at the top to bring you straight back here.</span></span></a></div></sc-if><sc-if value="{{lowCharge}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">That’s a charge you can work with.</span><span style="font-size: 14px; color: #463A38">Let’s look at what it’s asking of you.</span></div></sc-if><div class="fq-list"><sc-for list="{{askQs}}" as="q" hint-placeholder-count="1"><div class="fq"><label class="fq-main"><span class="qtext">{{q.label}}</span><span class="w6-sub">{{q.hint}}</span><textarea class="fq-in" value="{{q.value}}" onChange="{{q.on}}" placeholder="{{q.ph}}"></textarea></label><aside class="fq-ex"><span class="fq-exk">Example</span><span class="fq-exq">{{q.exQ}}</span><span class="fq-exa">“{{q.exA}}”</span></aside></div></sc-for></div><div class="choice"><span class="qtext">{{choiceQ}}</span><div class="w6-row"><sc-for list="{{choices}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div><sc-if value="{{choseRelease}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">Let’s let it move.</span><span style="font-size: 14px; color: #463A38">Your Emotional Blueprint walks you through releasing it, step by step. Everything here is saved, so you can come back.</span><a class="eb-card" href="emotional-blueprint.html?tab=process&amp;from=for-what-purpose"><svg viewBox="0 0 120 70" width="92" height="54" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="118" height="68" rx="16" fill="#FFFFFF" stroke="#4E0C08" stroke-width="2"></rect><path d="M10 52 C 30 52, 38 14, 60 14 S 90 52, 110 52" fill="none" stroke="#D3302B" stroke-width="3.2" stroke-linecap="round"></path><circle cx="60" cy="14" r="4.5" fill="#F1F9A6" stroke="#4E0C08" stroke-width="1.6"></circle></svg><span class="eb-t"><span class="hand" style="font-size: 15px; color: #A8231F">Release it here</span><b>Emotional Blueprint →</b><span>Let the feeling rise, peak and pass, step by step. There’s a back button at the top to bring you straight back here.</span></span></a></div></sc-if><sc-if value="{{choseDo}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">Good. Doing the thing is often the fastest way through.</span><span style="font-size: 14px; color: #463A38">It goes into your plan below.</span></div></sc-if><sc-if value="{{choseKeep}}" hint-placeholder-val="{{ false }}"><div class="pill-note"><span style="font-weight: 600">That’s okay. You don’t have to be ready yet.</span><span style="font-size: 14px; color: #463A38">You’ve already done the hard bit by looking at it. Your answers are saved, and it might be one to bring to Sav.</span></div></sc-if></div></sc-if><sc-if value="{{care}}" hint-placeholder-val="{{ false }}"><div class="callout care"><span>Some of what you’ve written sounds really heavy. Please don’t do this one alone: bring it to Sav, your GP or someone you trust. If you’re not safe right now, call Lifeline on 13 11 14 (in Australia) or your local crisis line.</span></div></sc-if><div class="w6-plan"><span class="w6-pl">♥ My plan</span><span class="w6-pt"><sc-for list="{{planSegs}}" as="g" hint-placeholder-count="3"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span><span class="w6-auto">{{autoNote}}</span><button class="primary lime" style="align-self: flex-start" onClick="{{commit}}">I’m doing this</button></div><details class="w6-ex" style="background: #FFF4EE"><summary>Change the wording of my plan</summary><div class="w6-exb"><textarea class="line" value="{{planVal}}" onChange="{{on.planText}}"></textarea></div></details><p class="w6-quote">The destination isn’t the problem. The road is. You don’t need to judge it or fight it. Just teach it a better route.</p>
+</section>
+
+
+
+<section data-tour="save" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="hand" style="font-size: 17px; color: #A8231F">Keep it</div>
+<h2 style="margin: 0; font-weight: 700; font-size: 32px; line-height: 1.1">Save your plan</h2>
+<div class="wi-keep">Next time you notice the signs, come back and read your plan.</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #6A5A57">Save it to your Becoming Book with today’s date, so next time this comes up you can look back and see what you worked out.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a class="wi-bookbtn" href="#bt-book-save" data-tool="for-what-purpose">♥ Save to my Becoming Book</a>
+<button class="ghost" onClick="{{copy}}">{{copyLabel}}</button>
+</div>
+<button class="{{clearCls}}" style="align-self: flex-start" onClick="{{clearAll}}">{{clearLabel}}</button>
+</div>
+<div style="width: 100%; max-width: 420px; justify-self: center; background: #FFFFFF; border-radius: 28px; overflow: hidden; border: 1.5px solid #EDE3DF; box-shadow: 0 16px 40px rgba(78,12,8,.10)">
+<div style="background: #4E0C08; color: #FFF4EE; padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 4px">
+<span class="hand" style="font-size: 14px; color: #F1F9A6">For What Purpose?</span>
+<span style="font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 26px; line-height: 1.1">My new route</span>
+<span style="font-size: 13px; color: #F6D6CF">{{today}}</span>
+</div>
+<div style="padding: 8px 24px 20px; display: flex; flex-direction: column">
+<sc-for list="{{summary}}" as="r" hint-placeholder-count="5">
+<div class="sum-row"><span class="hand" style="font-size: 14px; color: #A8231F">{{r.label}}</span><span style="font-size: 15px; line-height: 1.5; white-space: pre-line">{{r.text}}</span></div>
+</sc-for>
+<sc-if value="{{noSummary}}" hint-placeholder-val="{{ false }}"><span style="padding: 16px 0; font-size: 14px; color: #6A5A57">Your answers will show up here as you go.</span></sc-if>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4200}}'>
+
+function w6t(v) { return String(v || '').trim(); }
+function w6date() { return new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+function w6pick(self, field, opts) {
+  var s = self.state;
+  return opts.map(function (o) { var on = s[field] === o[0]; return { label: o[1], cls: on ? 'pick on' : 'pick', pressed: on ? 'true' : 'false', pick: function () { var p = {}; p[field] = on ? null : o[0]; self.setState(p); } }; });
+}
+function w6multi(self, field, opts) {
+  var m = self.state[field] || {};
+  return opts.map(function (o) { var k = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o, on = !!m[k]; return { label: l, cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { var n = Object.assign({}, self.state[field] || {}); if (n[k]) delete n[k]; else n[k] = true; var p = {}; p[field] = n; self.setState(p); } }; });
+}
+function w6on(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = function (e) { var p = {}; p[f] = e.target.value; self.setState(p); }; }); return o; }
+function w6vals(self, fields) { var o = {}; fields.forEach(function (f) { o[f] = self.state[f] || ''; }); return o; }
+function w6load(self, key) { try { var raw = window.localStorage.getItem(key); if (raw) { var s = JSON.parse(raw); if (s && s.savedAt) { window.localStorage.removeItem(key); return; } if (s && typeof s === 'object') self.setState(s); } } catch (e) {} }  // once it's in the Becoming Book, next visit starts fresh
+function w6store(self, key, fields) { var s = self.state, out = {}; fields.forEach(function (k) { out[k] = s[k]; }); try { var str = JSON.stringify(out); if (str !== self._last) { self._last = str; window.localStorage.setItem(key, str); } } catch (e) {} }
+function w6intro(self, key) { try { if (window.localStorage.getItem(key)) return false; window.localStorage.setItem(key, String(Date.now())); } catch (e) {} return true; }
+function w6numbers(order, filled) {
+  var n = {}, done = {}; order.forEach(function (k, i) { n[k] = i + 1; done[k] = filled[k] ? 'stepnum done' : 'stepnum'; }); return { n: n, done: done };
+}
+function w6common(self, o) {
+  var s = self.state;
+  var celebrate = function (t, sub) { self.setState({ celebrate: { title: t, sub: sub } }); setTimeout(function () { if (self.state.celebrate && self.state.celebrate.title === t) self.setState({ celebrate: null }); }, 4200); };
+  var text = function () { return o.title + ' · ' + w6date() + '\n\n' + o.summary.map(function (r) { return r.label + '\n' + r.text; }).join('\n\n'); };
+  return {
+    celebrateFn: celebrate,
+    celebrating: !!s.celebrate, celTitle: (s.celebrate && s.celebrate.title) || '', celSub: (s.celebrate && s.celebrate.sub) || '',
+    closeCelebrate: function () { self.setState({ celebrate: null }); },
+    confetti: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(function (i) { return { i: i }; }),
+    today: w6date(), summary: o.summary, noSummary: !o.summary.length,
+    introOpen: !!s.introOpen, introExp: s.introOpen ? 'true' : 'false', introSign: s.introOpen ? '−' : '+',
+    toggleIntro: function () { self.setState({ introOpen: !self.state.introOpen }); },
+    copy: function () {
+      var t = text(), done = function (ok) { self.setState({ copied: ok ? 'ok' : 'fail' }); setTimeout(function () { self.setState({ copied: '' }); }, 2500); };
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); return; } } catch (e) {}
+      done(false);
+    },
+    copyLabel: s.copied === 'ok' ? 'Copied!' : (s.copied === 'fail' ? 'Couldn’t copy, try a screenshot' : 'Copy to my notes'),
+    clearCls: s.confirmClear ? 'ghost warn' : 'ghost',
+    clearLabel: s.confirmClear ? 'Tap again to clear everything' : o.freshLabel,
+    clearAll: function () {
+      if (!self.state.confirmClear) { self.setState({ confirmClear: true }); setTimeout(function () { self.setState({ confirmClear: false }); }, 4000); return; }
+      try { if (o.slug && self.state.run && window.BT_SAVES && window.BT_SAVES.voidRun) window.BT_SAVES.voidRun(o.slug, self.state.run); } catch (e) {}
+      var blank = JSON.parse(JSON.stringify(o.blank)); blank.confirmClear = false; self.setState(blank);
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+    }
+  };
+}
+// grammar helpers: turn their words around to "you", and verbs into -ing ("make heaps of money" -> "making heaps of money")
+function w6you(t) {
+  return String(t || '').replace(/\bI am\b/gi, 'you are').replace(/\bI(?:'|’)m\b/gi, 'you’re').replace(/\bI(?:'|’)ve\b/gi, 'you’ve').replace(/\bI(?:'|’)ll\b/gi, 'you’ll').replace(/\bI(?:'|’)d\b/gi, 'you’d')
+    .replace(/\bI was\b/gi, 'you were').replace(/\bI\b/g, 'you').replace(/\bmyself\b/gi, 'yourself').replace(/\bmine\b/gi, 'yours').replace(/\bmy\b/gi, 'your').replace(/\bme\b/gi, 'you')
+    .replace(/\bwe(?:'|’)re\b/gi, 'you’re').replace(/\bour\b/gi, 'your');
+}
+var W6_IRREG = { be: 'being', see: 'seeing', flee: 'fleeing', lie: 'lying', die: 'dying', tie: 'tying', get: 'getting', put: 'putting', run: 'running', sit: 'sitting', stop: 'stopping', shop: 'shopping', plan: 'planning', swim: 'swimming', begin: 'beginning', set: 'setting', cut: 'cutting', let: 'letting', win: 'winning', chat: 'chatting', drop: 'dropping', skip: 'skipping', hit: 'hitting', jog: 'jogging', travel: 'travelling', dig: 'digging', grab: 'grabbing', nap: 'napping', rot: 'rotting', spin: 'spinning', step: 'stepping' };
+function w6ing(phrase) {
+  var t = String(phrase || '').trim(), m = t.match(/^(\S+)(.*)$/); if (!m) return t;
+  var w = m[1], lw = w.toLowerCase(), rest = m[2];
+  if (/ing$/.test(lw) && lw.length > 4) return t;
+  var g = W6_IRREG[lw] || (/[^aeiouy]e$/.test(lw) && lw !== 'be' ? lw.slice(0, -1) + 'ing' : (/ie$/.test(lw) ? lw.slice(0, -2) + 'ying' : lw + 'ing'));
+  return g + rest;
+}
+// the plan line: their own words are wrapped in \u0001…\u0002 so they can be highlighted
+function w6m(x) { x = String(x || ''); return x ? '\u0001' + x + '\u0002' : ''; }
+function w6plain(x) { return String(x || '').replace(/[\u0001\u0002]/g, ''); }
+function w6segs(x) {
+  var out = [], re = /\u0001([^\u0002]*)\u0002/g, last = 0, m; x = String(x || '');
+  while ((m = re.exec(x))) { if (m.index > last) out.push({ t: x.slice(last, m.index), cls: '' }); out.push({ t: m[1], cls: 'hl' }); last = re.lastIndex; }
+  if (last < x.length) out.push({ t: x.slice(last), cls: '' });
+  return out;
+}
+// once they've committed to their plan, it saves itself into their Becoming Book (and keeps updating that one entry)
+function w6autosave(self, slug, title, plan, done, full) {
+  try {
+    if (!window.BT_SAVES || !window.BT_SAVES.autoSave) return;
+    var run = self.state.run; if (!run) { run = Date.now().toString(36); self.setState({ run: run }); }
+    clearTimeout(self._asT);
+    self._asT = setTimeout(function () {
+      window.BT_SAVES.autoSave(slug, { run: run, title: title, plan: plan, done: !!done, full: full || [] });
+      if (done && !self.state.savedAt) self.setState({ autoSaved: true, savedAt: Date.now() });
+    }, 700);
+  } catch (e) {}
+}
+// called from componentDidUpdate: saves (quietly) whenever what's stored changes and there's something in it
+function w6autotick(self, slug, has, done) {
+  if (!has || !self._last || self._last === self._lastAuto) return;
+  self._lastAuto = self._last; w6autosave(self, slug, self._title, self._plan, done, self._full);
+}
+function w6cap(t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1); }
+// little language check: the words Sav teaches you to notice (Week 6 · Language)
+var W6_LANG = [
+  [/\bcan(?:'|’)?t\b|\bcannot\b/i, 'can’t', 'Swap “I can’t” for “How can I?” It turns a wall into a puzzle.'],
+  [/\btry(?:ing)?\b/i, 'try', '“Try” leaves a back door open. What would it look like if you just committed?'],
+  [/\bshould(?:n(?:'|’)?t)?\b/i, 'should', 'Says who? Whose rule is that, and does it actually serve you?'],
+  [/\b(always|never|everyone|everybody|no ?one|nobody|every time|nothing)\b/i, 'always / never', 'Always? Really? Find one time it wasn’t true. One counter-example cracks it open.'],
+  [/\bdon(?:'|’)?t want\b/i, 'don’t want', 'That’s what you don’t want. Your brain can’t look for a “don’t”. What do you want instead?'],
+  [/\bwon(?:'|’)?t\b|\bnot able\b|\bunable\b/i, 'won’t', 'How do you know? Are you putting an obstacle in your path before you’ve even started?']
+];
+function w6lang(text) { var t = String(text || ''); return W6_LANG.filter(function (x) { return x[0].test(t); }).map(function (x) { return { word: x[1], tip: x[2] }; }); }
+
+var FW_KEY = 'for-what-purpose-v1';
+var FW_TEXT = ['what', 'w1', 'w2', 'w3', 'w4', 'w5', 'c1', 'c2', 'c3', 'c4', 'feel', 'pain', 'l1', 'l2', 'l3', 'instead', 'gives', 'notyet', 'problem', 'strategy', 'ask', 'reframe'];
+var FW_SAVED = FW_TEXT.concat(['stepDone', 'charge', 'savedAt', 'drafts', 'kind', 'change', 'anchor', 'goal', 'planText', 'choice', 'committed', 'gains', 'run']);
+var FW_KINDS = [
+  ['doing', '🍫', 'Something I keep doing', 'Scrolling, people pleasing, the chocolate in the fridge…', 'I keep…', 'scrolling on my phone', ['scrolling on my phone', 'saying yes when I mean no', 'eating when I’m not hungry', 'picking fights', 'staying up too late', 'overworking']],
+  ['avoiding', '🙈', 'Something I keep avoiding', 'My finances, the gym, that message, cooking…', 'I keep avoiding…', 'exercising', ['exercising', 'doing my finances', 'replying to messages', 'cooking', 'hard conversations', 'starting the project']],
+  ['feeling', '🌧', 'Something I keep feeling', 'Anxious, overwhelmed, guilty, stuck…', 'I keep feeling…', 'guilty', ['guilty', 'anxious', 'overwhelmed', 'not good enough', 'exhausted', 'on edge']]
+];
+// Sav's worked examples, one per path, shown beside every question
+var FW_EX = {
+  doing: { x: 'scrolling on my phone',
+    why: ['A break from my chores, a hit of dopamine, not having to feel overwhelmed.', 'It’s too much, I’ll just have five minutes.'],
+    flip: ['The chores would get done.', 'I wouldn’t dissociate and waste my time.', 'I’d keep dissociating.', 'My chores wouldn’t get done.'],
+    pain: 'Like s**t. Stuck, behind, and annoyed at myself.', feel: 'Accomplished and satisfied.',
+    instead: 'Put my phone on the charger and sit outside with a cuppa for ten minutes. Still a break, no scroll hole.',
+    road: 'My to-do list feels so big I don’t know where to start, so I grab my phone.', step: 'Put my phone on the charger in the kitchen and unload the dishwasher.' },
+  avoiding: { x: 'exercising',
+    why: ['I scroll on my phone.', 'It’s too cold, I’m too tired after work, I’ll start Monday.', 'Like I’m not good enough to be in the gym.'],
+    flip: ['I’d start feeling good, and proud of myself.', 'I’d stop feeling stuck and sluggish.', 'I’d keep feeling stuck and down on myself.', 'I wouldn’t get fit.'],
+    pain: 'Stuck, sluggish and down on myself.', feel: 'Excited, strong and confident.',
+    instead: 'A 20-minute walk with a podcast straight after work, before I sit down.',
+    road: 'I’m exhausted after work and getting changed feels like a whole thing.', step: 'Put my walking shoes by the front door right now.' },
+  feeling: { x: 'guilty',
+    why: ['Not calling my mum enough, not doing what I say I will, putting too much pressure on my husband.', 'It feels like it proves I care. It keeps me in line.'],
+    flip: ['I could feel happy.', 'The spirals with my husband, the inner pain, the tiredness it causes me.', 'I’d keep feeling like s**t.', 'I wouldn’t ever feel happy.'], feel: 'Lighter, and happy.',
+    ask: 'Call Mum on Sunday, and only say yes to what I can actually do.' }
+};
+// the questions for each path. {X} is their own words: "scrolling on my phone", "exercising", "guilty"
+var FW_WHY = {
+  doing: [['What does {X} give you, or help you avoid feeling?', 'A break, a hit of dopamine, not having to face the to-do list… This is the payoff.', 'It gives me… / I don’t have to feel…'], ['What do you tell yourself right before you start {X}?', 'The excuse. This is the thought that starts the loop.', 'I tell myself…']],
+  avoiding: [['How do you usually avoid it? What do you do instead?', '', 'Instead I…'], ['What do you tell yourself right before you avoid it?', 'The excuse. This is the thought that starts the loop.', 'I tell myself…'], ['What do you get to avoid feeling by not {X}?', 'Fear, shame, failure, being judged… This is the payoff.', 'If I did it, I’d have to feel…']],
+  feeling: [['What specifically do you feel {X} about?', '', 'I feel {X} about…'], ['What do you gain by holding onto it?', 'The hardest one. It’s okay if you don’t know: tap any that feel true below.', 'Holding onto it…']]
+};
+var FW_GAINS = ['It feels like it proves I care', 'It keeps me in line', 'It stops me making the same mistake', 'It gets me out of things', 'It means I don’t have to change', 'It feels familiar and safe'];
+var FW_QUAD = { // the four Cartesian questions, in order
+  doing: ['What would happen if you stopped {X}?', 'What wouldn’t happen if you stopped {X}?', 'What would happen if you kept {X}?', 'What wouldn’t happen if you kept {X}?'],
+  avoiding: ['What would happen if you started {X}?', 'What wouldn’t happen if you started {X}?', 'What would happen if you didn’t start {X}?', 'What wouldn’t happen if you didn’t start {X}?'],
+  feeling: ['What would happen if you let go of feeling {X}?', 'What wouldn’t happen if you let go of feeling {X}?', 'What would happen if you kept feeling {X}?', 'What wouldn’t happen if you kept feeling {X}?']
+};
+var FW_QLOOK = [['Theorem', 'if you did → would', '#FFE2CC', '#F7B58A'], ['Converse', 'if you did → wouldn’t', '#E6E0FB', '#BFB2F2'], ['Inverse', 'if you didn’t → would', '#FBF7CF', '#EDE57C'], ['Non-mirror reverse', 'if you didn’t → wouldn’t', '#FBDDF9', '#EFA8EC']];
+var FW_PAINQ = { doing: 'How would it make you feel if you didn’t stop {X}?', avoiding: 'How would it make you feel if you never started {X}?' };
+var FW_FEELQ = { doing: 'How would it make you feel if you did stop {X}?', avoiding: 'How would it make you feel once you’d started {X}, and kept it up?', feeling: 'And how would you feel once you’d let it go?' };
+var FW_BLANK = { charge: null, savedAt: null, autoSaved: false, drafts: {}, kind: 'doing', what: '', w1: '', w2: '', w3: '', w4: '', w5: '', c1: '', c2: '', c3: '', c4: '', feel: '', pain: '', stepDone: false, l1: '', l2: '', l3: '', change: '', instead: '', gives: '', notyet: '', run: null, problem: '', strategy: '', ask: '', anchor: '', goal: '', reframe: '', planText: '', choice: '', committed: false, gains: {}, rfList: [], stList: [], rfShown: false, stShown: false };
+var FW_OWN = Object.keys(FW_BLANK).filter(function (f) { return ['kind', 'run', 'drafts', 'savedAt', 'autoSaved'].indexOf(f) < 0; });
+var FW_NOUN = { guilty: 'guilt', anxious: 'anxiety', overwhelmed: 'overwhelm', ashamed: 'shame', angry: 'anger', sad: 'sadness', lonely: 'loneliness', jealous: 'jealousy', frustrated: 'frustration', exhausted: 'exhaustion', stressed: 'stress', scared: 'fear', afraid: 'fear', resentful: 'resentment', embarrassed: 'embarrassment', stuck: 'being stuck', 'not good enough': 'not being good enough', 'on edge': 'being on edge', hopeless: 'hopelessness', worried: 'worry', nervous: 'nerves', insecure: 'insecurity', unworthy: 'unworthiness', bitter: 'bitterness', disappointed: 'disappointment', hurt: 'hurt', rejected: 'rejection', tired: 'tiredness' };
+var FW_CARE = /suicid|kill myself|end it all|self.?harm|hurt myself|cut myself|starv|purg|throw(?:ing)? up after|laxative|binge|don.?t want to be here/i;
+
+function fwLow(t) { t = w6t(t).replace(/[.!]+$/, ''); if (!t) return ''; return /^I\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, FW_BLANK, { introOpen: w6intro(this, 'bt-intro-fwp'), celebrate: null, copied: '', confirmClear: false, busy: '' });
+    this.ai = null;
+  }
+  componentDidMount() {
+    var self = this; w6load(this, FW_KEY);
+    try { if (window.claude && window.claude.use) window.claude.use('sample').then(function (fn) { if (fn) self.ai = fn; }, function () {}); } catch (e) {}
+  }
+  componentDidUpdate() { w6store(this, FW_KEY, FW_SAVED); w6autotick(this, 'for-what-purpose', this._has, !!this.state.committed); }
+  renderVals() {
+    var self = this, s = this.state, t = w6t;
+    var kind = FW_KINDS.filter(function (k) { return k[0] === s.kind; })[0] || FW_KINDS[0], K = kind[0], EX = FW_EX[K];
+    var raw = t(s.what).replace(/^i\s+keep\s+/i, '').replace(/^(avoiding|feeling)\s+/i, '').replace(/[.!]+$/, '');
+    var you = w6you(raw);
+    var X = K === 'feeling' ? (you || 'this way') : (you ? w6ing(you) : 'it');
+    var fill = function (q, x) { return String(q).replace(/\{X\}/g, x); };
+    var mkQ = function (list, prefix, exList) {
+      return list.map(function (q, i) {
+        var f = prefix + (i + 1);
+        return { label: fill(q[0], X), hint: q[1] || '', ph: fill(q[2] || '', X), value: s[f] || '', exQ: fill(q[0], EX.x), exA: exList[i] || '',
+          on: function (e) { var p = {}; p[f] = e.target.value; self.setState(p); } };
+      });
+    };
+    var whyQs = mkQ(FW_WHY[K], 'w', EX.why);
+    var quads = FW_QUAD[K].map(function (q, i) {
+      var f = 'c' + (i + 1), L = FW_QLOOK[i];
+      return { name: L[0], sym: L[1], col: L[2], head: L[3], label: fill(q, X), ph: 'First answer that comes…', value: s[f] || '', exA: EX.flip[i],
+        on: function (e) { var p = {}; p[f] = e.target.value; self.setState(p); } };
+    });
+    var feelQs = (K === 'feeling' ? [] : [{ label: fill(FW_PAINQ[K], X), hint: 'Sit with this one for a second. This is what staying the same costs you.', ph: 'I’d feel…', value: s.pain || '', exQ: fill(FW_PAINQ[K], EX.x), exA: EX.pain, on: function (e) { self.setState({ pain: e.target.value }); } }])
+      .concat([{ label: fill(FW_FEELQ[K], X), hint: K === 'feeling' ? 'This is the feeling you’ll anchor into.' : 'And this is what changing gives you. This is the feeling you’ll anchor into.', ph: 'I’d feel…', value: s.feel || '', exQ: fill(FW_FEELQ[K], EX.x), exA: EX.feel, on: function (e) { self.setState({ feel: e.target.value }); } }]);
+    var fqOne = function (f, label, hint, ph, ex) { return [{ label: label, hint: hint, ph: ph, value: s[f] || '', exQ: label, exA: ex || '', on: function (e) { var p = {}; p[f] = e.target.value; self.setState(p); } }]; };
+    var needW = K === 'doing' ? fwLow(s.w1).replace(/^(it\s+gives\s+me|it\s+helps\s+me\s+avoid|gives\s+me)\s+/i, '') : '';
+    var needShort = needW.length > 70 ? needW.slice(0, 68).replace(/\s+\S*$/, '') + '…' : needW;
+    var insteadQs = fqOne('instead', K === 'avoiding' ? 'What’s a version of ' + X + ' you’d actually look forward to?' : 'What could you do instead that still gives you ' + (needShort ? '“' + needShort + '”' : 'that') + '?',
+      K === 'avoiding' ? 'Smaller, easier, more fun. Something that doesn’t trigger the “' + (fwLow(s.w3) ? 'I’d have to feel ' + fwLow(s.w3) : 'nope') + '”.' : 'If the new route doesn’t give you the same payoff, your brain will slide straight back to the old one.',
+      'Instead I could…', EX.instead);
+    var notyetQs = fqOne('notyet', 'What would need to be true for you to want to change it?', 'No pressure. This just shows you what the old route is still doing for you.', 'I’d want to change it if…', K === 'avoiding' ? 'If it felt less like a punishment and more like something for me.' : 'If I had another way to switch off at night that felt just as easy.');
+    var roadQs = fqOne('problem', 'What’s stopping you from making this change today?', 'This is your roadblock: the real problem to solve. Time, energy, a feeling, something you need first, the bit that feels too big.', 'What’s in the way is…', EX.road);
+    var stepQs = fqOne('strategy', 'What’s one small step you can take to start making this change?', 'Tiny is the point. Something you could do in the next ten minutes, or the next time this happens, that will get you closer to your goal.', 'I’ll…', EX.step);
+    var askQs = [{ label: 'Is there something this feeling is asking you to do?', hint: 'Guilt in particular is often a nudge. Sometimes the fastest way to let it go is to do the thing.', ph: 'It’s asking me to…', value: s.ask || '', exQ: 'Is there something this feeling is asking you to do?', exA: EX.ask || '', on: function (e) { self.setState({ ask: e.target.value }); } }];
+
+    var feelW = fwLow(s.feel), insteadW = fwLow(s.instead), problemVal = t(s.problem);
+    var all = [s.what, s.w1, s.w2, s.w3, s.c1, s.c2, s.c3, s.c4, s.feel, s.pain, s.instead, s.problem, s.ask].map(t).join(' ');
+    var care = FW_CARE.test(all);
+    var G = fwLow(s.c1);
+    var firstBit = insteadW ? insteadW.replace(/^I(?:’|')?(?:d|ll| will| would| could)\s+/i, '').split(/[.!]/)[0].trim() : '';
+
+    // the plan line
+    var excuse = fwLow(s.w2), instead = fwLow(K === 'avoiding' ? s.w1 : '').replace(/^I\s+/, '');
+    if (instead && !/^(on|in|at|just|still|busy)\b/i.test(instead)) instead = w6you(w6ing(instead)).replace(/\byour\b/g, 'my').replace(/\byou\b/g, 'me');
+    var M = w6m, Xme = X.replace(/\byour\b/g, 'my').replace(/\byou\b/g, 'me').replace(/\byourself\b/g, 'myself');
+    var doThing = s.choice === 'do' && t(s.ask) ? fwLow(s.ask) : '';
+    var stepW = t(s.strategy) ? fwLow(t(s.strategy).split('\n')[0]).replace(/[.!]$/, '') : '';
+    var doW = stepW || firstBit;
+    var because = K === 'doing' ? (needW ? ', because it still gives me ' + M(needW) : '') + (feelW ? (needW ? ' and ' : ', because ') + 'I’ll feel ' + M(feelW) : '') : (feelW ? ', because I’ll feel ' + M(feelW) : '');
+    var planDef = K !== 'feeling' && s.change === 'no'
+      ? 'When I notice I’m ' + M(K === 'avoiding' ? 'avoiding ' + Xme : Xme) + ', I’ll notice it without judging myself, and remember I can choose a different route whenever I’m ready.'
+      : K === 'avoiding'
+      ? 'When I notice I’m ' + M(instead || 'putting off ' + Xme) + (excuse ? ' and telling myself ' + M(excuse) : '') + ', I’ll ' + (doW ? M(doW) : 'start ' + M(Xme) + ', even for five minutes') + because + '.'
+      : K === 'doing'
+      ? 'When I notice I’m ' + M(Xme) + (excuse ? ' and telling myself ' + M(excuse) : '') + ', I’ll ' + (doW ? M(doW) + ' instead' : 'stop and choose something else') + because + '.'
+      : (function () {
+          // the Converse answer ("what wouldn't happen if you let it go") is what stops when they release it
+          var stopW = fwLow(s.c2).replace(/[.!]$/, '').replace(/^(i\s+)?(would\s*n(?:o|’|')?t|wouldn(?:’|')t)\s+(have\s+|be\s+)?/i, '').replace(/^there\s+(would|wouldn(?:’|')t)\s+be\s+(no\s+)?/i, '');
+          if (stopW && /^\w+s\b/i.test(stopW) && !/^(this|is|was|has|does|goes)\b/i.test(stopW)) stopW = 'having ' + stopW; // "arguments with my partner" -> "having arguments…"
+          else if (stopW && !/^(the|my|a|an|all|any|this|that|these|those|so|being|\w+ing)\b/i.test(stopW)) stopW = w6ing(stopW);
+          var why = stopW || feelW ? ', and remind myself that by ' + (FW_NOUN[X.toLowerCase()] ? 'releasing the feeling of ' + M(FW_NOUN[X.toLowerCase()]) : 'letting go of feeling ' + M(X)) + ', ' + (stopW ? 'I’d stop ' + M(stopW) : '') + (stopW && feelW ? ' and ' : '') + (feelW ? 'I would feel ' + M(feelW) : '') : (G ? ', and remind myself ' + M(G) : '');
+          return 'When I notice I’m feeling ' + M(X) + ', I’ll ' + (s.charge > 5 && s.choice !== 'do' ? 'process it in my Emotional Blueprint' + (doThing ? ', then ' + M(doThing) : '') : doThing ? M(doThing) : (s.choice === 'release' ? 'take it to my Emotional Blueprint and let it move' : 'pause and name it')) + why + '.';
+        })();
+    var planRich = t(s.planText) || planDef, planLine = w6plain(planRich);
+    self._plan = raw ? planLine : ''; self._title = 'For What Purpose? · ' + (raw || 'my plan'); self._has = !!(raw || t(s.w1) || t(s.w2));
+
+    var filled = { what: !!raw, why: !!(t(s.w1) || t(s.w2) || t(s.w3)), flip: !!(t(s.c1) || t(s.c2) || t(s.c3) || t(s.c4) || t(s.feel)),
+      loop: !!s.committed };
+    var nums = w6numbers(['what', 'why', 'flip', 'loop'], filled);
+    var summary = [], add = function (l, v) { if (t(v)) summary.push({ label: l, text: t(v) }); };
+    add('What I want to change', raw ? kind[4] + ' ' + raw : '');
+    whyQs.forEach(function (q, i) { add(q.label.replace(/\?$/, ''), s['w' + (i + 1)]); });
+    var gainsOn = Object.keys(s.gains || {}).filter(function (k) { return s.gains[k]; });
+    if (K === 'feeling' && gainsOn.length) add('What I gain by holding on', gainsOn.join(', '));
+    quads.forEach(function (q, i) { add(q.label.replace(/\?$/, ''), s['c' + (i + 1)]); });
+    feelQs.forEach(function (q) { add(q.label.replace(/\?$/, ''), q.value); });
+    if (K === 'feeling' && s.charge) add('How much charge it had', s.charge + ' out of 10');
+    if (K !== 'feeling') { add('Do I want to change this?', s.change === 'yes' ? 'Yes' : s.change === 'no' ? 'Not right now' : ''); add('What I’ll do instead', s.instead); add('What would need to be true for me to want to change', s.notyet); add('My roadblock', problemVal); add('My small step', s.strategy); } else add('What it’s asking me to do', s.ask);
+    if (raw) summary.push({ label: 'My plan', text: planLine });
+    self._full = summary.filter(function (r) { return r.label !== 'My plan'; });
+    var common = w6common(self, { slug: 'for-what-purpose', title: 'For What Purpose?', summary: summary, blank: FW_BLANK, freshLabel: 'Start a fresh one' });
+    var setP = function (f) { return function (e) { var p = {}; p[f] = e.target.value; self.setState(p); }; };
+
+    return Object.assign(w6vals(self, FW_TEXT), common, {
+      on: Object.assign(w6on(self, FW_TEXT), { problem: setP('problem'), planText: setP('planText') }),
+      n: nums.n, done: nums.done,
+      kinds: FW_KINDS.map(function (k) { var on = K === k[0]; return { e: k[1], t: k[2], s: k[3], cls: on ? 'w6-card on' : 'w6-card', pressed: on ? 'true' : 'false', pick: function () {
+        if (K === k[0]) return;
+        // park this type's answers, and bring back the other type's (or a blank page)
+        var cur = self.state, park = {}, drafts = Object.assign({}, cur.drafts || {});
+        FW_OWN.forEach(function (f) { park[f] = cur[f]; }); drafts[K] = park;
+        var next = Object.assign({}, FW_BLANK, drafts[k[0]] || {}); var p = { kind: k[0], drafts: drafts }; FW_OWN.forEach(function (f) { p[f] = next[f]; });
+        self.setState(p);
+      } }; }),
+      lead: kind[4], leadPh: kind[5],
+      quick: kind[6].map(function (x) { return { label: x, cls: raw === x ? 'chip on' : 'chip', pressed: raw === x ? 'true' : 'false', pick: function () { self.setState({ what: x }); } }; }),
+      whyTitle: K === 'feeling' ? 'What’s underneath it' : K === 'avoiding' ? 'How you avoid it, and what it saves you from' : 'What it gives you',
+      whySub: K === 'feeling' ? 'Get specific. A feeling with a name and a reason is a lot easier to work with.' : 'Be really honest. Nobody else needs to see this.',
+      whyQs: whyQs, showGains: K === 'feeling',
+      gainChips: FW_GAINS.map(function (g) { var on = !!(s.gains || {})[g]; return { label: (on ? '✓ ' : '+ ') + g, cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { var m = Object.assign({}, self.state.gains || {}); m[g] = !m[g]; self.setState({ gains: m }); } }; }),
+      quads: quads, feelQs: feelQs,
+      loopTitle: K === 'feeling' ? 'Keep it, or let it go?' : 'Your new route', notFeeling: K !== 'feeling', isFeeling: K === 'feeling',
+      problemVal: problemVal, stepNow: function () { self.setState({ stepDone: true }); common.celebrateFn('Go do it now!', 'Tiny counts. Come back when you’re done and lock in your plan.'); }, stepNowLabel: s.stepDone ? '✓ Done it' : 'I’ll do it right now', strategy: s.strategy || '',
+      changeQ: K === 'avoiding' ? 'Would you like to change this?' : 'Would you like to change this?',
+      changeChips: [['yes', 'Yes'], ['no', 'Not right now']].map(function (c) { var on = s.change === c[0]; return { label: (on ? '✓ ' : '') + c[1], cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { self.setState({ change: on ? '' : c[0] }); } }; }),
+      saidYes: s.change === 'yes', saidNo: s.change === 'no', insteadQs: insteadQs, notyetQs: notyetQs, roadQs: roadQs, stepQs: stepQs,
+      stratPh: K === 'avoiding' ? 'e.g. Lay my gym clothes out the night before.' : 'e.g. Pick the three smallest jobs and do one before I touch my phone.',
+      chargeQ: 'On a scale of 1 to 10, how much charge is in feeling ' + X + ' right now?',
+      chargeChips: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { var on = s.charge === n; return { label: String(n), cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { self.setState({ charge: on ? null : n }); } }; }),
+      highCharge: s.charge > 5, lowCharge: !!s.charge && s.charge <= 5,
+      askQs: askQs,
+      choiceQ: 'So, would you rather let go of feeling ' + X + (feelW ? ' and start feeling ' + feelW : '') + ', or keep feeling it for now?',
+      choices: [['do', 'Do the thing it’s asking'], ['release', 'Release it'], ['keep', 'Keep it for now']].map(function (c) { var on = s.choice === c[0]; return { label: (on ? '✓ ' : '') + c[1], cls: on ? 'chip on' : 'chip', pressed: on ? 'true' : 'false', pick: function () { self.setState({ choice: on ? '' : c[0] }); } }; }),
+      choseRelease: s.choice === 'release', choseDo: s.choice === 'do', choseKeep: s.choice === 'keep',
+      care: care,
+      planLine: planLine, planSegs: w6segs(planRich), planVal: planLine, autoNote: s.autoSaved ? '✓ Saved to your Becoming Book' : 'This saves to your Becoming Book when you tap the button',
+      commit: function () { self.setState({ committed: true }); w6autosave(self, 'for-what-purpose', self._title, planLine, true, self._full); common.celebrateFn('That’s your new route!', 'Same payoff, better route. Every time you take it, the old groove gets a little shallower.'); }
+    });
+  }
+}
+
+</script>
+</body>
+</html>

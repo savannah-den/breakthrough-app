@@ -20,6 +20,11 @@ TOOLS = [
     ('rewind', 'src/canvases/rewind.dc.html', 'REWIND: Respond Instead of React', 'all'),
     ('coming-home', 'src/canvases/cominghome.dc.html', 'Coming Home: into your body', 'all'),
     ('emotional-blueprint', 'src/canvases/blueprint.dc.html', 'Emotional Blueprint', 'all'),
+    # Week 6 tools (source: tools/w6/*.py -> python3 tools/w6/make.py)
+    ('for-what-purpose', 'src/canvases/forwhatpurpose.dc.html', 'For What Purpose?', 'all'),
+    ('exit-overthinking', 'src/canvases/exitoverthinking.dc.html', 'The Exit Plan', 'all'),
+    ('thought-ladder', 'src/canvases/thoughtladder.dc.html', 'The Thought Ladder', 'all'),
+    ('reframe-generator', 'src/canvases/reframegen.dc.html', 'The Reframe Generator', 'all'),
     # the full, in-depth version (Nov 2026), kept as a draft: a back-end link only, not in Resources
     ('emotional-blueprint-full', 'src/canvases/blueprint-full.dc.html', 'Emotional Blueprint (full version, draft)', 'all'),
 ]

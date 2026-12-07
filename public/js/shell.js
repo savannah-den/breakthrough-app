@@ -253,7 +253,7 @@
     if (!allowed(name)) name = homeView();
     if (name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsWelcome && window.BT_COURSE.needsWelcome()) name = 'Welcome';
     else if (name !== 'Contract' && name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsContract && window.BT_COURSE.needsContract()) name = 'Contract';
-    else if (name !== 'Start' && name !== 'NextTest' && name !== 'RepTest.dc.html' && name !== 'Contract' && name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsStart && window.BT_COURSE.needsStart()) name = 'Start';
+    else if (name !== 'Start' && name !== 'CalSetup' && name !== 'NextTest' && name !== 'RepTest.dc.html' && name !== 'Contract' && name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsStart && window.BT_COURSE.needsStart()) name = 'Start';
     else if (window.BT_COURSE && window.BT_COURSE.introBlocked && window.BT_COURSE.introBlocked(name)) name = 'Course';
     var route = name;
     var nvo = nativeView(name);
@@ -319,7 +319,11 @@
     { href: '/tools/what-if-workout.html', label: 'The What If? Workout', sub: 'Stretch past the worst-case story' },
     { href: '/tools/rewind.html', label: 'REWIND', sub: 'Respond instead of react' },
     { href: '/tools/coming-home.html', label: 'Coming Home', sub: 'Back into your body' },
-    { href: '/tools/understanding-bridge.html', label: 'The Understanding Bridge', sub: 'Meet people where they are' }
+    { href: '/tools/understanding-bridge.html', label: 'The Understanding Bridge', sub: 'Meet people where they are' },
+    { href: '/tools/for-what-purpose.html', label: 'For What Purpose?', sub: 'Find the hidden need behind a pattern' },
+    { href: '/tools/exit-overthinking.html', label: 'The Exit Plan', sub: 'Six ways out of the loop' },
+    { href: '/tools/thought-ladder.html', label: 'The Thought Ladder', sub: 'Climb to a thought you can believe' },
+    { href: '/tools/reframe-generator.html', label: 'The Reframe Generator', sub: 'New angles on a stuck belief' }
   ];
   var menuEl, menuBtn;
   function markMenu(name) { if (!menuEl) return; menuEl.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === name); }); }
