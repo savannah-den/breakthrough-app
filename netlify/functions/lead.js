@@ -110,8 +110,8 @@ exports.handler = async (event) => {
     else console.error('waitlist email', e.status, (await e.text()).slice(0, 200));
   }
   // To-Do to Ta-Da: the instant welcome, once per person (marked with a tag so it never double-sends)
-  // (people heading to checkout get the paid email once Shopify confirms the payment, not this one)
-  if (kind === 'challenge' && b.intent !== 'pay' && (saved.tags || []).indexOf('ta-da welcome sent') < 0 && process.env.RESEND_API_KEY) {
+  // sent to everyone who fills in the form, whether they picked the waitlist or Pay now (the email says to disregard it if they've paid on Stan)
+  if (kind === 'challenge' && (saved.tags || []).indexOf('ta-da welcome sent') < 0 && process.env.RESEND_API_KEY) {
     const m = challengeEmail({ first: row.first_name || 'friend', proc: b.procrastinate, feel: b.procFeel });
     const e = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
