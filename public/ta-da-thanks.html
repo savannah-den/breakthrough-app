@@ -62,6 +62,12 @@ section{padding:56px 0}
 /* tiny ta-da */
 .tiny{max-width:760px;margin:0 auto;background:#fff;border:2px solid var(--ink);border-radius:28px;padding:28px;box-shadow:8px 8px 0 var(--pink),8px 8px 0 2px var(--ink)}
 .tiny h2{font-size:clamp(28px,4vw,38px);margin:6px 0 12px}
+.hk-f{display:grid;gap:6px;margin:14px 0 4px;font-weight:600;font-size:15px;color:var(--maroon)}.hk-f input{font:inherit;font-weight:400;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--cream);color:var(--ink);min-width:0}
+.hack{margin-top:22px;padding:22px;border-radius:22px;background:var(--lime);border:2px solid var(--ink)}.hack h3{font-size:clamp(22px,3vw,28px);margin:4px 0 10px}.hack-k{font-family:'Patrick Hand SC',cursive;letter-spacing:.04em;color:var(--red);font-size:19px}
+.hk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.hk-chips button{font:600 14px Poppins,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.hk-chips button.on{background:var(--maroon);color:#FFF4EE;border-color:var(--maroon)}
+.hk-q{margin:16px 0;padding:16px 18px;border-radius:18px;background:#fff;border:1.5px solid var(--ink);display:grid;gap:8px}.hk-q p{margin:0}.hk-big{font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--maroon);font-weight:700}.hk-sub{font-size:14.5px;color:var(--mute)}
+.hk-vid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:2px solid var(--ink);background:var(--maroon)}.hk-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hk-link{display:inline-block;margin-top:8px;font-weight:600;font-size:14px}.hk-end{margin:12px 0 0;font-size:15.5px}
 .tiny ol{margin:12px 0 0;padding-left:22px;display:grid;gap:8px;font-size:16.5px}
 /* friends */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -76,6 +82,8 @@ section{padding:56px 0}
 footer{padding:30px 20px 46px;text-align:center;font-size:13px;color:var(--mute)}
 @media(max-width:860px){.hgrid{grid-template-columns:1fr}.photo{max-width:380px;margin:10px auto 0}.steps,.tips,.two{grid-template-columns:1fr}.inbox{grid-template-columns:1fr}.env{width:70px;height:70px}}
 @media(max-width:480px){section{padding:44px 0}.inbox{padding:26px 20px}.tiny{padding:22px}}
+.hk-step{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin-top:14px}.hk-step .hk-f{margin:0}.hk-n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--maroon);color:var(--lime);font-weight:700;font-size:15px;margin-top:2px}.hk-lab{margin:2px 0 0;font-weight:600;font-size:15px;color:var(--maroon)}
+.hk-out[hidden],.hk-step[hidden],.hk-go[hidden]{display:none!important}.hk-idea{margin:8px 0 0;font-size:14px;color:#6A5A57}.hk-ib{font:600 13px Poppins,system-ui,sans-serif;padding:5px 12px;border-radius:999px;border:1.5px dashed var(--ink);background:#fff;color:var(--ink);cursor:pointer}.hk-ideas{margin-top:8px;font-size:14.5px}.hk-ideas summary{cursor:pointer;font-weight:600;color:var(--red)}.hk-ideas .hk-try{margin-top:8px}.hk-go{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid var(--ink);font-weight:700;color:var(--maroon)}.hk-step label em{color:var(--red)}.hk-out{margin:18px 0;padding:18px;border-radius:18px;background:#fff;border:2px solid var(--ink);display:grid;gap:8px;position:relative}.hk-out p{margin:0}.hk-out .hk-n{position:absolute;left:-14px;top:-14px;margin:0}.hk-out em{color:var(--red);font-style:italic}.hk-try{margin:0;padding-left:20px;display:grid;gap:6px;font-weight:600}.hk-wv{margin:14px 0 8px;font-weight:600}.hk-more{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--maroon);color:var(--lime);font-weight:600;font-size:15px;text-align:center}
 </style>
 </head>
 <body>
@@ -130,13 +138,34 @@ footer{padding:30px 20px 46px;text-align:center;font-size:13px;color:var(--mute)
 <div class="tiny">
 <span class="hand">Your first tiny ta-da</span>
 <h2>Don’t wait until January to start</h2>
-<p>Pick the thing you’re bringing to the challenge. Big or small: the laundry, the post, the career change, the hard conversation.</p>
+<p>Pick the thing you’re bringing to the challenge. What’s the one thing you put off more than anything else? Big or small: the laundry, the post, the career change, the hard conversation. <b>Write it down.</b></p>
 <ol>
 <li>Set a timer for <b>5 minutes</b>.</li>
 <li>Do the very first, ugliest, smallest step. Not the whole thing. Just the first step.</li>
 <li>When the timer goes off, you’re allowed to stop.</li>
-<li>Then reply to my welcome email and tell me <b>“ta-da!”</b> (or tell me what stopped you). I read every reply.</li>
+<li>Didn’t get there? Gold. Write down what got in the way and bring it to the community chat when we start. Whatever stopped you here is probably stopping you in a lot of other places too, and that’s exactly what we’ll untangle together.</li>
 </ol>
+<div class="hack">
+<span class="hack-k">🎁 Unlocked early</span>
+<h3>Your very first procrastination hack</h3>
+<div class="hk-step"><span class="hk-n">1</span><label class="hk-f"><span>What are you procrastinating on?</span><input id="hk-thing" type="text" placeholder="e.g. my tax return" autocomplete="off"></label></div>
+<div class="hk-step"><span class="hk-n">2</span><div><p class="hk-lab">How do you feel when you picture doing <b id="hk-t1">it</b>?</p>
+<div class="hk-chips" id="hk-chips"><button type="button">overwhelmed</button><button type="button">bored</button><button type="button">anxious</button><button type="button">flat</button><button type="button">tired</button><button type="button">guilty</button><button type="button">frozen</button></div>
+<label class="hk-f"><span>Or in your own words, I feel…</span><input id="hk-feel" type="text" placeholder="e.g. heavy and a bit sick about it" autocomplete="off"></label></div></div>
+<div class="hk-out" id="hk-out">
+<p>Is feeling <b id="hk-f1">that way</b> the state that’s going to get you started on <b id="hk-t2">your thing</b>?</p>
+<p>Or would taking action be easier if you were in a different emotional state?</p>
+</div>
+<div class="hk-step" id="hk-s4"><span class="hk-n">3</span><div><label class="hk-f"><span>What state would be better for getting it done?</span><input id="hk-state" type="text" placeholder="e.g. calm and focused" autocomplete="off"></label>
+<p class="hk-idea">Ideas: <button type="button" class="hk-ib" id="hk-sug"></button></p></div></div>
+<div class="hk-step" id="hk-s5"><span class="hk-n">4</span><div><label class="hk-f"><span>What could you do <em>right now</em> to get into <b id="hk-st">that state</b>?</span><input id="hk-do" type="text" placeholder="e.g. 3 deep breaths, then open the file" autocomplete="off"></label>
+<details class="hk-ideas"><summary>Need ideas?</summary><ul class="hk-try" id="hk-try"></ul></details>
+<p class="hk-go" id="hk-go" hidden>Go do it. Then take the very first tiny step while you’re in it. Ta-da! ✨</p></div></div>
+<p class="hk-wv">Here’s why changing your state works:</p>
+<div class="hk-vid"><iframe src="https://www.youtube-nocookie.com/embed/oViDv_Afxb8" title="Tony Robbins on how to change your state" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<a class="hk-link" href="https://www.youtube.com/watch?v=oViDv_Afxb8" target="_blank" rel="noopener">▶ Watch it on YouTube</a>
+<p class="hk-end">Try this every time you catch yourself putting something off between now and <b>11 January</b>. It’s the quickest way to go from stuck to started, and you’ll walk into Day 1 already ahead.</p>
+<p class="hk-more">✨ This is just one of a bunch of tools you’ll get in the 7-day challenge.</p></div>
 </div>
 </div>
 </section>
@@ -159,6 +188,46 @@ footer{padding:30px 20px 46px;text-align:center;font-size:13px;color:var(--mute)
 
 <footer>© Colour Me Neurospicy · <a href="mailto:savannah@colourmeneurospicy.com.au" style="color:inherit">savannah@colourmeneurospicy.com.au</a></footer>
 
+<script>
+(function () {
+  var thing = document.getElementById('hk-thing'), feel = document.getElementById('hk-feel'), chips = document.getElementById('hk-chips'), out = document.getElementById('hk-out');
+  // the opposite state to aim for, and quick ways to get there
+  var FLIP = {
+    overwhelmed: ['calm and focused', ['Do 3 slow physiological sighs (two breaths in through your nose, one long breath out)', 'Brain dump everything onto paper for 2 minutes', 'Pick ONE tiny first step and cover the rest of the list']],
+    bored: ['playful and switched on', ['Put on your favourite pump-up song', 'Race the clock: how much can you get done before the song ends?', 'Make it a game or reward yourself the second you finish']],
+    anxious: ['grounded and safe', ['Feet flat on the floor and name 5 things you can see', 'Do 3 slow physiological sighs', 'Ask yourself: what if it actually goes well?']],
+    flat: ['energised and lit up', ['Have a 60-second dance in the kitchen', 'Go for a 5-minute walk outside', 'Remind yourself why this matters to you']],
+    tired: ['awake and alert', ['Get outside into the daylight for 5 minutes', 'Big glass of water and a stretch', 'Stand up and do it standing, or move somewhere new']],
+    guilty: ['kind and proud of yourself', ['Put your hand on your chest and say "I’m doing my best"', 'Write down one thing you already did today', 'Remember: starting now still counts']],
+    frozen: ['brave and moving', ['Count down 5-4-3-2-1 and move on 1', 'Shake out your whole body for 30 seconds', 'Shrink the step until it’s almost silly: just open the file']]
+  };
+  var GEN = ['calmer, lighter and more switched on', ['Do 3 slow physiological sighs', 'Move your body: dance, shake it out or walk', 'Put on a song that makes you feel unstoppable']];
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  var stateIn = document.getElementById('hk-state'), doIn = document.getElementById('hk-do');
+  function draw() {
+    var t = thing.value.trim().replace(/^my\b/i, 'your'), f = feel.value.trim(), m = FLIP[f.toLowerCase()] || GEN, st = stateIn.value.trim();
+    document.getElementById('hk-t1').textContent = t || 'it';
+    document.getElementById('hk-t2').textContent = t || 'your thing';
+    document.getElementById('hk-f1').textContent = f || 'that way';
+    document.getElementById('hk-sug').textContent = m[0];
+    document.getElementById('hk-st').textContent = st || 'that state';
+    var ul = document.getElementById('hk-try'); ul.innerHTML = '';
+    m[1].forEach(function (x) { var li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+    // every step shows from the start (answers fill in the words as they type)
+    document.getElementById('hk-go').hidden = !doIn.value.trim();
+    Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.textContent === f); });
+    save('tada-hk-thing', thing.value.trim()); save('tada-hk-feel', f); save('tada-hk-state', st); save('tada-hk-do', doIn.value.trim());
+  }
+  stateIn.value = load('tada-hk-state'); doIn.value = load('tada-hk-do');
+  stateIn.addEventListener('input', draw); doIn.addEventListener('input', draw);
+  document.getElementById('hk-sug').addEventListener('click', function () { stateIn.value = this.textContent; draw(); doIn.focus(); });
+  thing.value = load('tada-hk-thing'); feel.value = load('tada-hk-feel');
+  thing.addEventListener('input', draw); feel.addEventListener('input', draw);
+  chips.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; feel.value = b.textContent; draw(); });
+  draw();
+})();
+</script>
 <script>
 document.getElementById('cp').addEventListener('click', function () {
   var t = 'https://app.colourmeneurospicy.com.au/ta-da', b = this;

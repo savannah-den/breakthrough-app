@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>From To-Do to Ta-Da · The 7-Day ADHD Challenge</title>
-<meta name="description" content="Turn your to-do's into ta-da's. The 7-day ADHD challenge, from procrastination to taking action. Starts 11 January 2027. Early bird $47 until 30 December.">
+<meta name="description" content="Turn your to-do's into ta-da's. The 7-day ADHD challenge, from procrastination to taking action. Starts 11 January 2027. Early bird $47.">
 <meta property="og:title" content="From To-Do to Ta-Da · The 7-Day ADHD Challenge">
-<meta property="og:description" content="The 7-day ADHD challenge. Starts 11 January 2027. Early bird $47 until 30 December, then $67.">
+<meta property="og:description" content="The 7-day ADHD challenge. Starts 11 January 2027. Early bird $47, then $67.">
 <meta property="og:image" content="https://app.colourmeneurospicy.com.au/img/landing/tada-tada.jpg">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,10 +37,10 @@ p{margin:0}
 .hero h1 em{font-style:italic;color:var(--red)}
 .hero h1 s{text-decoration-color:var(--red);text-decoration-thickness:6px;color:#8C6A66}
 .tag .adhd{display:inline-block;background:var(--maroon);color:var(--lime);font-style:normal;font-weight:800;padding:0 10px;border-radius:10px;letter-spacing:.02em}
-.tag{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(22px,3.4vw,30px);color:var(--maroon)}
+.tag{display:grid;gap:8px;justify-items:start;margin:0}.tag-k{display:inline-block;padding:5px 14px;border-radius:999px;background:var(--red);color:var(--pink);font:700 13px Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}.tag-l{font:600 clamp(18px,2.4vw,22px)/1.3 Poppins,system-ui,sans-serif;color:var(--ink)}.tag-arr{color:var(--red)}
 .tag .tada{background:var(--lime);padding:0 8px;border-radius:8px;font-style:normal;font-weight:800}
 .tag s{text-decoration-color:var(--red);text-decoration-thickness:3px}
-.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;margin-top:28px;position:relative}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:start;margin-top:28px;position:relative}
 .flip{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
 .ph{position:relative;border-radius:26px;overflow:hidden;border:2px solid var(--ink);background:#fff;aspect-ratio:3/4}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:center top}
@@ -55,7 +55,7 @@ p{margin:0}
 .price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .price b{font-family:'Playfair Display',Georgia,serif;font-size:48px;line-height:1;color:var(--maroon)}
 .price s{font-size:22px;color:var(--mute)}
-.price span{font-size:14px;color:var(--mute)}
+.price>span{font-size:14px;color:var(--mute)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;padding:6px;border-radius:20px;background:var(--cream);border:1.5px solid var(--line)}
 .opt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:15px;border:2px solid transparent;background:transparent;font:inherit;color:var(--ink);cursor:pointer}
 .opt b{font-size:16px}
@@ -89,6 +89,8 @@ section{padding:64px 0}
 .truth{max-width:780px;margin:40px auto 0;background:var(--maroon);color:var(--cream);border-radius:28px;padding:32px;text-align:center}
 .truth p{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,3.4vw,30px);line-height:1.3}
 .truth em{color:var(--lime);font-style:italic}
+.truth.hard{text-align:left}.truth.hard .hand{font-size:24px}.bigs{list-style:none;margin:16px 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.bigs li{padding:8px 16px;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:700;font-size:16px}
+.truth .hard-s+.hard-s{margin-top:10px}.truth .hard-s{font-family:Poppins,system-ui,sans-serif;font-size:17px;line-height:1.6;color:#F6D6CF}.truth .hard-s b{color:var(--lime)}.truth .hard-x{margin-top:18px;font-family:'Patrick Hand SC',cursive;font-size:clamp(24px,3.4vw,30px);line-height:1.25;letter-spacing:.04em;color:var(--pink)}
 .truth .hand{color:var(--pink);font-size:20px;display:block;margin-bottom:8px}
 /* what's inside */
 .inside{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:36px}
@@ -145,6 +147,8 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 @media(max-width:480px){section{padding:48px 0}.card{padding:20px}.price b{font-size:40px}.arrow{width:46px;height:46px;font-size:20px}}
 /* v2 sections */
 .proof{columns:3 260px;column-gap:18px;margin-top:22px;text-align:left}.proof figure{break-inside:avoid;margin:0 0 18px;background:#fff;border:2px solid var(--ink);border-radius:22px;padding:12px;box-shadow:5px 5px 0 var(--pink),5px 5px 0 2px var(--ink)}.proof img{width:100%;height:auto;display:block;border-radius:12px}.proof figcaption{font-family:'Patrick Hand SC',cursive;letter-spacing:.04em;color:var(--red);font-size:17px;margin:10px 4px 2px}.proof-note{font-size:14px;opacity:.7;margin-top:4px}
+.exact{max-width:720px;margin:18px auto 6px}.exact-l{font-size:19px;font-weight:600}.exact ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:4px}.exact li{font-family:'Playfair Display',Georgia,serif;font-size:clamp(24px,3.6vw,32px);font-weight:700;color:var(--maroon)}.exact-b{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3vw,26px);color:var(--ink)}.exact-b em{color:var(--red);text-transform:uppercase;font-style:italic;font-weight:800}
+.yr{font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,3vw,26px);margin:10px 0 14px}.yr em{color:var(--lime)}
 .biglist{max-width:720px;margin:18px auto 0;text-align:left;background:var(--lime);border:2px solid var(--ink);border-radius:24px;padding:20px 24px;display:grid;gap:8px}.biglist .hand{font-size:22px;color:var(--red)}.biglist p{font-size:17px}.biglist-s{font-weight:600;color:var(--maroon)}
 .list .end{display:block;margin:6px 0 14px;font-weight:600;color:var(--red)}
 .faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:32px;text-align:left}
@@ -153,6 +157,9 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 .face b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--maroon);margin:2px 0 6px}
 .face span{font-size:14.5px;color:#463A38}
 .face:nth-child(odd){background:var(--pinkL)}
+.fg{display:grid;place-items:center;width:76px;height:76px;border-radius:18px;border:1.5px solid var(--ink);background:#fff;margin-bottom:10px}.fg svg{width:62px;height:62px}.face:nth-child(odd) .fg{background:var(--cream)}.face.locked .fg{border-color:#B9ADAA;background:#F7F2F0;filter:none}
+@keyframes fgspin{to{transform:rotate(360deg)}}@keyframes fgtw{0%,100%{opacity:.4;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}.fg-spin{transform-box:fill-box;transform-origin:center;animation:fgspin 6s linear infinite}.fg-tw{transform-box:fill-box;transform-origin:center;animation:fgtw 2.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.fg-spin,.fg-tw{animation:none}}
+.face.locked{position:relative;background:#EFE8E6!important;border-style:dashed;color:#9A8E8B}.face.locked b{color:#B9ADAA;letter-spacing:-.05em;filter:blur(3px);user-select:none}.face.locked span{filter:blur(2.5px);user-select:none}.face.locked .k{color:#9A8E8B;filter:none}.face.locked i{position:absolute;right:14px;top:12px;font-style:normal;font-size:20px}
 .note{max-width:720px;margin:24px auto 0;font-size:17px;font-weight:600}
 .mag{max-width:820px;margin:40px auto 0;background:#fff;border:2px solid var(--ink);border-radius:28px;padding:28px;text-align:left}
 .mag h3{font-size:clamp(24px,3.4vw,32px);margin-bottom:10px}
@@ -191,40 +198,68 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 @media(max-width:900px){.how,.costs,.fork{grid-template-columns:1fr}}
 @media(max-width:560px){.bar{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+.strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px}.kickrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.ccy{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--maroon)}.ccy select{min-height:34px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:600 13px Poppins,system-ui,sans-serif;cursor:pointer}.ccy-note{font-size:12.5px;opacity:.75}
+.ph .sn{position:absolute;width:17%;aspect-ratio:1;background:#F98FC4;box-shadow:2px 3px 0 rgba(31,20,18,.25);font:400 clamp(9px,1.05vw,13px)/1.1 'Patrick Hand SC',cursive;color:#4E0C08;padding:4px;font-style:normal;display:flex;align-items:center;justify-content:center;text-align:center;z-index:1}.sn.s1{left:3%;top:30%;transform:rotate(-12deg)}.sn.s2{right:3%;top:20%;transform:rotate(9deg);background:#F4C2F7}.sn.s3{left:2%;top:55%;transform:rotate(7deg);background:#FFB3D1}.sn.s4{right:2%;top:44%;transform:rotate(-8deg)}.sn.s5{left:4%;bottom:4%;transform:rotate(-5deg);background:#F4C2F7}.sn.s6{right:4%;bottom:5%;transform:rotate(11deg);background:#FFB3D1}.sn.s7{right:22%;top:3%;transform:rotate(4deg)}.tlist{position:absolute;right:3%;top:3%;display:grid;gap:1px;transform:rotate(3deg);animation:tfloat 4s ease-in-out infinite;z-index:1}.tlist span{font:400 clamp(10px,1.05vw,14px)/1.1 'Patrick Hand SC',cursive;white-space:nowrap;letter-spacing:.03em;color:var(--maroon);display:flex;gap:6px;align-items:center;text-shadow:0 0 6px #fff,0 0 3px #fff}.tlist em{font-style:normal;text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:1.5px}.tlist span::before{content:"✓";flex:none;display:grid;place-items:center;width:1.25em;height:1.25em;border-radius:5px;background:var(--lime);border:1.5px solid var(--ink);font:700 .8em Poppins,sans-serif;color:var(--ink);text-shadow:none}@keyframes tfloat{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(2deg) translateY(-6px)}}@media(prefers-reduced-motion:reduce){.tlist{animation:none}}
+.fp{display:block;margin:-18px -18px 14px;aspect-ratio:4/3;overflow:hidden;border-radius:18px 18px 0 0;border-bottom:1.5px solid var(--ink)}.fp img{width:100%;height:100%;object-fit:cover}
+.note2{max-width:760px;margin:30px auto 0;padding:24px 26px;border-radius:26px;background:var(--lime);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--pink),6px 6px 0 2px var(--ink);display:grid;gap:10px;font-size:17px}.note2 b{color:var(--maroon)}.note2 em{font-style:normal;font-weight:800;text-transform:uppercase;color:var(--red)}.note2-s{font-family:'Patrick Hand SC',cursive;font-size:24px;letter-spacing:.04em;color:var(--maroon)}
+.cost{padding:96px 0}.cost h2{font-size:clamp(36px,6vw,60px)}.cost .hand{font-size:28px!important}.costs{gap:18px;margin-top:40px}.costs>div{padding:26px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:start;align-content:start}.costs>div>b,.costs>div>span:not(.ci){grid-column:2}.costs .wide{grid-column:1/-1;background:rgba(241,249,166,.1);border-color:var(--lime)}.costs b{font-size:clamp(24px,3vw,30px)}.costs span{font-size:16px}.ci{grid-row:1/3;width:78px;height:78px;border-radius:20px;background:var(--cream);border:2px solid var(--ink);display:grid;place-items:center;box-shadow:4px 4px 0 var(--pink)}.ci svg{width:62px;height:62px}@keyframes ciw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}@keyframes cib{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}@keyframes cif{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.ci-tw,.ci-beat,.ci-fly,.ci-x{transform-box:fill-box;transform-origin:center}.ci-tw{animation:ciw 3s ease-in-out infinite}.ci-beat{animation:cib 1.6s ease-in-out infinite}.ci-fly{animation:cif 2.2s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.ci-tw,.ci-beat,.ci-fly{animation:none}}@media(max-width:560px){.costs>div{grid-template-columns:1fr}.costs>div>b,.costs>div>span:not(.ci){grid-column:1}.ci{grid-row:auto;margin-bottom:10px}}.invest{max-width:820px;margin:44px auto 0;padding:30px;border-radius:30px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--lime)}.invest .hand{color:var(--red)!important;font-size:24px!important}.invest h3{font-size:clamp(28px,4.4vw,42px);margin:6px 0 16px}.invest h3 em{color:var(--red);font-style:normal}.inv-q{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inv-q p{padding:16px 18px;border-radius:20px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.2}.inv-q p:first-child{background:var(--lime);border:2px solid var(--ink)}.inv-q p:last-child{background:var(--maroon);color:var(--cream)}@media(max-width:600px){.inv-q{grid-template-columns:1fr}}
+.ex3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.ex3 div{background:var(--maroon);color:var(--cream);border-radius:24px;padding:22px 18px;display:grid;gap:6px;transform:rotate(-1.5deg);box-shadow:5px 5px 0 var(--lime),5px 5px 0 2px var(--ink)}.ex3 div:nth-child(2){transform:rotate(1.5deg);background:var(--red)}.ex3 div:nth-child(3){transform:rotate(-1deg)}.ex3 span{font-family:'Patrick Hand SC',cursive;font-size:22px;color:var(--lime)}.ex3 b{font-family:'Playfair Display',Georgia,serif;font-size:clamp(22px,2.6vw,28px);line-height:1.1}.exact{max-width:900px}.exact-b{margin-top:8px}.dayplan{max-width:900px;margin:26px auto 0;border:2px solid var(--ink);border-radius:26px;background:#fff;text-align:left;overflow:hidden}.dayplan summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;font-weight:700;font-size:17px;background:var(--lime)}.dayplan summary::-webkit-details-marker{display:none}.dayplan summary i{font-style:normal;transition:transform .2s}.dayplan[open] summary i{transform:rotate(180deg)}.dayplan .days{margin:0;padding:18px}@media(max-width:700px){.ex3{grid-template-columns:1fr}}
+.certs{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.certs img{width:118px;height:auto;border-radius:14px;mix-blend-mode:multiply}.meet{max-width:860px;margin-top:36px;text-align:center}.vid{position:relative;aspect-ratio:16/9;margin-top:10px;border-radius:24px;overflow:hidden;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--pink),8px 8px 0 2px var(--ink);background:var(--maroon)}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vlink{display:inline-block;margin-top:14px;font-weight:600;font-size:14px}
+.m small{font-size:.55em;font-weight:600;letter-spacing:.02em;margin-left:1px;opacity:.8}
+@media(max-width:600px){.tlist{gap:1px;right:2%;top:3%}.tlist span{font-size:9.5px;gap:4px}.faces{grid-template-columns:1fr 1fr}.face:not(.locked){grid-column:1/-1}.face.locked{padding:14px}.face.locked .fg{width:48px;height:48px}.face.locked .fg svg{width:38px;height:38px}}
+@media(max-width:900px){.hgrid .flip{order:-1}.hgrid{margin-top:18px}}
+.hero .sub em{color:var(--red);font-style:italic;font-weight:600}
+.sav mark.hl{background:linear-gradient(transparent 45%,#E6F26B 45%,#E6F26B 95%,transparent 95%);color:inherit;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sav u.ul{text-decoration:underline wavy var(--red);text-decoration-thickness:2px;text-underline-offset:5px}.sav s.xs{text-decoration-color:var(--red);text-decoration-thickness:3px;color:#8C6A66}.sav .sub b{color:var(--maroon)}.sav .pop,.sav .sub b.pop{color:var(--red);font-weight:700}.sav em.pop{font-style:italic}
+.feels{max-width:780px;margin:44px auto 0;text-align:center}.feels-h{font-family:'Playfair Display',Georgia,serif;font-size:clamp(26px,4vw,38px);font-weight:700;line-height:1.2;color:var(--maroon)}.feels-h em{color:var(--red)}.feels-w{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px;margin-top:22px}.feels-w span{font-family:'Patrick Hand SC',cursive;font-size:clamp(24px,3.4vw,32px);letter-spacing:.04em;color:var(--red);border:2.5px solid var(--red);border-radius:12px;padding:2px 16px;background:#fff;transform:rotate(-4deg);opacity:.9}.feels-w span:nth-child(2){transform:rotate(3deg)}.feels-w span:nth-child(3){transform:rotate(-2deg)}.feels-w span:nth-child(4){transform:rotate(5deg)}.feels-w span:nth-child(5){transform:rotate(-3deg)}
+.yr2{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;max-width:820px;margin:14px auto 20px;text-align:left}.yr2 p{margin:0}.yr-a,.yr-b{border-radius:22px;padding:18px 20px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,2.6vw,24px);font-weight:700;line-height:1.2}.yr-a{border:2px dashed rgba(255,244,238,.5);color:#E9CFC9}.yr2 .yr-b{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}.yr2 .yr-b span{color:#463A38}.yr-b em{color:var(--red)}.yr2 span{display:block;margin-top:8px;font:400 15px/1.5 Poppins,system-ui,sans-serif}.yr-a span{color:#D9B9B2}.yr-or{font-family:'Patrick Hand SC',cursive;font-size:26px;color:var(--pink)}@media(max-width:640px){.yr2{grid-template-columns:1fr;text-align:center}}
+.ht{max-width:880px;margin:40px auto 0;background:var(--maroon);color:var(--cream);border-radius:32px;padding:clamp(24px,4vw,40px);display:grid;gap:26px;text-align:center}
+.ht-k{display:inline-block;padding:6px 16px;border-radius:999px;background:var(--red);color:var(--pink);font:700 13px Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ht-big{margin:14px auto 0;max-width:30ch;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(26px,4.2vw,40px);line-height:1.15;color:var(--cream)}.ht-big em{color:var(--pink)}
+.ht-why{margin-top:10px;color:#F6D6CF;font-size:17px}
+.ht-bigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ht-bigs div{background:var(--cream);color:var(--ink);border-radius:22px;padding:18px 14px;display:grid;gap:8px;justify-items:center;transform:rotate(-1.5deg);box-shadow:5px 5px 0 var(--pink)}.ht-bigs div:nth-child(2){transform:rotate(1.5deg)}.ht-bigs b{font-family:'Playfair Display',Georgia,serif;font-size:clamp(18px,2.2vw,22px);line-height:1.15;color:var(--maroon)}.ht-ic{font-size:32px}
+.ht-mid{font-family:'Patrick Hand SC',cursive;font-size:clamp(24px,3.4vw,32px);letter-spacing:.03em;color:var(--pink)}.ht-mid b{color:var(--lime);font-weight:400}
+.ht-vs{display:grid;grid-template-columns:1fr auto 1.3fr;gap:14px;align-items:stretch;text-align:left}.ht-vs>div:not(.ht-arrow){border-radius:22px;padding:18px 20px}.ht-small{border:2px dashed rgba(255,244,238,.4)}.ht-small p{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.ht-small s{color:#D9B9B2;text-decoration-color:var(--red);text-decoration-thickness:2px;font-size:17px}
+.ht-arrow{align-self:center;font-size:30px;color:var(--pink)}.ht-real{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}.ht-real p{margin-top:6px;font-family:'Playfair Display',Georgia,serif;font-size:clamp(20px,2.6vw,25px);font-weight:700;line-height:1.2}.ht-real b{color:var(--red)}
+.ht-l{font:700 12px Poppins,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;opacity:.8}
+.ht-end{font-size:clamp(18px,2.4vw,21px);color:#F6D6CF;line-height:1.35}.ht-end span{display:block;margin-top:4px;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(26px,4vw,38px);color:var(--cream)}
+@media(max-width:700px){.ht-bigs{grid-template-columns:1fr}.ht-bigs div{grid-template-columns:auto 1fr;justify-items:start;align-items:center;text-align:left;padding:12px 16px;gap:12px}.ht-ic{font-size:26px}.ht-vs{grid-template-columns:1fr;text-align:center}.ht-small p{justify-content:center}.ht-arrow{transform:rotate(90deg);justify-self:center}}
+.eb{font-size:.5em;font-family:Poppins,system-ui,sans-serif;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.06em}.btn s,.opt s,.strip s,.final s,.invest s,p s{opacity:.65;text-decoration-thickness:2px}
+s .m small{display:none}
+.strip{justify-content:space-between!important;padding:8px max(16px,calc((100% - 1040px)/2))!important}.strip-k{background:#fff;color:var(--ink);border-color:#fff;font-size:12px;padding:5px 12px;text-transform:uppercase}.ccy-form{display:flex;justify-content:flex-end;margin:0 4px 10px}@media(max-width:560px){.strip{justify-content:center!important}.strip-k{font-size:10.5px;padding:4px 10px}}
 </style>
 </head>
 <body>
 
-<div class="strip">⏰ Early bird <b>$47</b> ends <b>30 December</b> · <s>$67</s> from launch · Starts <b>11 January 2027</b></div>
+<div class="strip"><span class="strip-p"><s>$67</s> <b>$47</b> early bird</span><span class="kick strip-k">🗓️ Doors open Monday 11 January 2027</span></div>
 
 <header class="hero">
 <div class="wrap">
-<span class="kick">🗓️ Doors open Monday 11 January 2027</span>
 <div class="hgrid">
 <div>
+<p class="tag"><span class="tag-k">The 7-day ADHD challenge</span><span class="tag-l">From procrastination <span class="tag-arr" aria-hidden="true">→</span> to taking action</span></p>
 <h1>Turn your <s style="white-space:nowrap">to-do’s</s> into <em style="white-space:nowrap">ta-da’s.</em></h1>
-<p class="tag">The 7-Day <span class="adhd">ADHD</span> Challenge:<br>from procrastination to taking action.</p>
-<p class="sub" style="margin-top:16px">You know exactly what you need to do. Maybe it’s the thing that’s been on your list for weeks. Maybe it’s the career change, the hard conversation or the dream so big it never even made it onto a list. These are the 7 days where that changes.</p>
+<p class="sub" style="margin-top:16px">You know exactly what you need to do.<br>It’s the <em>doing</em> bit that’s got you stuck.</p>
 <div class="bullets"><span>7 days</span><span>13 short videos</span><span>Community chat</span><span>Live Q+A with Sav</span><span>Lifetime access</span></div>
-<a class="btn" href="#join" style="margin-top:22px">Get the $47 early bird ↓</a>
 </div>
 <div class="flip">
-<div class="ph todo"><img src="/img/landing/tada-todo.jpg" alt="Sav in a red blazer with her head in her hands, covered in pink sticky notes" width="900" height="1056"><span class="lab">to-do</span></div>
+<div class="ph todo"><img src="/img/landing/tada-todo-zoom.jpg" alt="Sav in a red blazer with her head in her hands, covered in pink sticky notes" width="900" height="941"><span class="lab">to-do</span><i class="sn s1">call the bank</i><i class="sn s2">tax!!</i><i class="sn s3">email back</i><i class="sn s4">book dentist</i><i class="sn s5">start the biz</i><i class="sn s6">laundry</i><i class="sn s7">that convo</i></div>
 <div class="arrow" aria-hidden="true">→</div>
-<div class="ph tada"><img src="/img/landing/tada-tada.jpg" alt="Sav smiling and dancing with her laptop on her lap" width="900" height="941"><span class="lab">ta-da!</span></div>
+<div class="ph tada"><img src="/img/landing/tada-tada.jpg" alt="Sav smiling and dancing with her laptop on her lap" width="900" height="941"><span class="lab">ta-da!</span><div class="tlist" aria-hidden="true"><span><em>tax done</em></span><span><em>bank called</em></span><span><em>big convo</em></span><span><em>invoice sent</em></span><span><em>dentist booked</em></span><span><em>biz launched</em></span></div></div>
 </div>
 </div>
 </div>
 </header>
 
 <div class="wrap" id="join" style="max-width:560px;margin-top:-8px">
+<label class="ccy ccy-form"><span>Prices in</span><select class="ccy-sel" aria-label="Show prices in"></select></label>
 <div class="card" data-form>
 <div class="opts" role="tablist" aria-label="How you’d like to join">
-<button type="button" class="opt on" role="tab" aria-selected="true" data-opt="pay"><b>Pay now</b><span>$47 early bird</span></button>
-<button type="button" class="opt" role="tab" aria-selected="false" data-opt="wait"><b>Join the waitlist</b><span>Free · $67 at launch</span></button>
+<button type="button" class="opt on" role="tab" aria-selected="true" data-opt="pay"><b>Pay now</b><span><s>$67</s> $47 early bird</span></button>
+<button type="button" class="opt" role="tab" aria-selected="false" data-opt="wait"><b>Join the waitlist</b><span>Free, no card needed</span></button>
 </div>
-<div class="price" data-pay><b>$47</b><s>$67</s><span>early bird ends 30 December</span></div>
-<p class="sub" data-wait hidden style="font-size:15px">Not ready to pay yet? Join the waitlist and we’ll email you when doors open on 11 January 2027. The price at launch is $67.</p>
+<div class="price" data-pay><s>$67</s><b>$47</b><span>early bird</span></div>
+<p class="ccy-note small" data-pay hidden>Charged in Australian dollars (AUD). Your bank converts it, so the amount may differ slightly.</p>
+<p class="sub" data-wait hidden style="font-size:15px">Not ready to pay yet? Join the waitlist and we’ll email you when doors open on 11 January 2027.</p>
 <form class="form" novalidate>
 <label>Full name<input name="name" autocomplete="name" required placeholder="Your first and last name"></label>
 <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@email.com"></label>
@@ -232,9 +267,9 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <label>How does putting it off make you feel?<input name="feel" maxlength="300"></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <span class="err" role="alert" hidden></span>
-<button class="btn" type="submit">Pay $47 and lock in my spot →</button>
-<p class="small" data-pay>Secure checkout with Shopify. Early bird closes 30 December. Doors open 11 January 2027.</p>
-<p class="small" data-wait hidden>Changed your mind? You can still grab the $47 early bird until 30 December.</p>
+<button class="btn" type="submit"><span>Lock in my spot: <s>$67</s> $47 early bird →</span></button>
+<p class="small" data-pay>Secure checkout with Stan. Doors open 11 January 2027.</p>
+<p class="small" data-wait hidden>Changed your mind? You can still grab it for <s>$67</s> $47 early bird.</p>
 </form>
 </div>
 </div>
@@ -252,34 +287,45 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <li><span class="box"></span>Opening the laptop to start… and three hours later, still on your phone</li>
 <li><span class="box"></span>“I’ll start properly on Monday.” (Every Monday.)</li>
 </ul><span class="end">…and then lying in bed at night calling yourself lazy.</span></div>
-<div class="biglist"><span class="hand">And the big ones?</span><p>They never even make it onto the list. The career change. The hard conversation. The business, the move, the relationship you want. Here’s the sneaky bit: <b>your to-do list is how you procrastinate on the rest.</b> Busy ticking off small stuff, so you never have to face the big stuff.</p><p class="biglist-s">This challenge is for procrastinating on anything, big or small.</p></div>
-<div class="truth"><span class="hand">Here’s the truth</span><p>You’re not lazy. Your ADHD brain runs on <em>interest, urgency and dopamine</em>, not importance. So we stop abusing it, and start utilising it.</p></div>
+<div class="feels"><p class="feels-h">It’s not the list that hurts the most.<br>It’s the way it makes you <em>feel.</em></p>
+<div class="feels-w"><span>Hopeless</span><span>Lazy</span><span>Stuck</span><span>Dumb</span><span>Useless</span></div></div>
+<div class="ht">
+<div class="ht-top">
+<span class="ht-k">⚠️ The hard truth you don’t want to hear</span>
+<p class="ht-big">Your to-do list is how you <em>unconsciously</em> procrastinate on the big stuff.</p>
+<p class="ht-why">The stuff you won’t let yourself act on, out of fear.</p>
+</div>
+<div class="ht-bigs">
+<div><span class="ht-ic" aria-hidden="true">🚪</span><b>Quitting your job</b></div>
+<div><span class="ht-ic" aria-hidden="true">🚀</span><b>Starting the business</b></div>
+<div><span class="ht-ic" aria-hidden="true">💬</span><b>Having the really hard conversation</b></div>
+</div>
+<p class="ht-mid">The actions that would actually <b>change your life.</b></p>
+<div class="ht-vs">
+<div class="ht-small"><span class="ht-l">Procrastination isn’t just…</span><p><s>the laundry</s><s>the dishes</s><s>the emails</s></p></div>
+<div class="ht-arrow" aria-hidden="true">→</div>
+<div class="ht-real"><span class="ht-l">It’s also…</span><p>Avoiding the shit that would <b>move the needle the most</b> in your life.</p></div>
+</div>
+<p class="ht-end">This challenge isn’t just for the small stuff.<br><span>It’s for the big, life-changing shit too.</span></p>
+</div>
 </div>
 </section>
 
 <section style="background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)">
 <div class="wrap center">
 <span class="hand" style="font-size:22px;color:var(--red)">Let’s make sense of it</span>
-<h2>It was never one problem. Procrastination wears seven faces.</h2>
-<p class="sub">Most advice treats procrastination like a time-management problem: download the app, buy the planner, try harder. But you can’t fix something you haven’t named, and procrastination is a master of disguise.</p>
+<h2>Procrastination wears seven faces. You’ve only been told about three.</h2>
+<p class="sub">And you’ve already tried the fixes for those three. Be honest, how’s that going?</p>
 <div class="faces">
-<div class="face"><span class="k">Face 1</span><b>Fear</b><span>What if it fails? And the sneaky one: what if it actually works, and everything changes?</span></div>
-<div class="face"><span class="k">Face 2</span><b>Emotional relief</b><span>“If I don’t do it, that bad thing can’t happen.” Your brain wrote an equation that isn’t actually true.</span></div>
-<div class="face"><span class="k">Face 3</span><b>Beliefs</b><span>Not smart enough, not good enough, not the “it” type. Whatever you believe, you’ll find proof for.</span></div>
-<div class="face"><span class="k">Face 4</span><b>Overwhelm</b><span>You’ve designed the whole staircase in your head, so you never take the first step.</span></div>
-<div class="face"><span class="k">Face 5</span><b>Boredom</b><span>The task is understimulating, and your brain simply won’t switch on for it.</span></div>
-<div class="face"><span class="k">Face 6</span><b>Perfectionism</b><span>If it can’t be done right, it doesn’t get done at all.</span></div>
-<div class="face"><span class="k">Face 7</span><b>Dopamine</b><span>Your interest-based nervous system wants the reward now, not in six months.</span></div>
+<div class="face"><span class="fp"><img src="/img/landing/face-overwhelm.jpg" alt="Sav with her head in her hands, staring at a laptop covered in sticky notes" loading="lazy" width="900" height="675"></span><span class="k">Face 1</span><b>Overwhelm</b><span>You’ve tried the list making, breaking the task down smaller, the prioritisation hacks, the diaries and the planners. None of them stuck, right?</span></div>
+<div class="face"><span class="fp"><img src="/img/landing/face-perfectionism.jpg" alt="Sav on a beanbag, scrolling her phone" loading="lazy" width="900" height="675"></span><span class="k">Face 2</span><b>Perfectionism</b><span>You’ve heard “done is better than perfect” and “do it messy, make it pretty later”. And you still spent three hours on a reel you never posted.</span></div>
+<div class="face"><span class="fp"><img src="/img/landing/face-dopamine.jpg" alt="Sav lying on the floor among notebooks and sticky notes, rubbing her eyes" loading="lazy" width="900" height="675"></span><span class="k">Face 3</span><b>Dopamine</b><span>You know you have an interest-based nervous system (and if you didn’t, welcome to your next internet rabbit hole). Knowing that doesn’t make lodging your tax or folding the laundry any more interesting.</span></div>
+<div class="face locked"><span class="fg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28c4-8 14-10 26-10s22 2 26 10c-2 10-10 16-18 14-4-1-5-5-8-5s-4 4-8 5C16 44 8 38 6 28z" fill="#D9CFCC" stroke="#9A8E8B" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="20" cy="29" rx="6" ry="4" fill="#EFE8E6"/><ellipse cx="44" cy="29" rx="6" ry="4" fill="#EFE8E6"/><text x="32" y="60" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#9A8E8B">?</text></svg></span><span class="k">Face 4</span><b>██████</b><span>The one hiding behind “I’ll do it when I’m ready”.</span><i aria-hidden="true">🔒</i></div>
+<div class="face locked"><span class="fg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28c4-8 14-10 26-10s22 2 26 10c-2 10-10 16-18 14-4-1-5-5-8-5s-4 4-8 5C16 44 8 38 6 28z" fill="#D9CFCC" stroke="#9A8E8B" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="20" cy="29" rx="6" ry="4" fill="#EFE8E6"/><ellipse cx="44" cy="29" rx="6" ry="4" fill="#EFE8E6"/><text x="32" y="60" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#9A8E8B">?</text></svg></span><span class="k">Face 5</span><b>████████</b><span>The one that makes not doing it feel safer than doing it.</span><i aria-hidden="true">🔒</i></div>
+<div class="face locked"><span class="fg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28c4-8 14-10 26-10s22 2 26 10c-2 10-10 16-18 14-4-1-5-5-8-5s-4 4-8 5C16 44 8 38 6 28z" fill="#D9CFCC" stroke="#9A8E8B" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="20" cy="29" rx="6" ry="4" fill="#EFE8E6"/><ellipse cx="44" cy="29" rx="6" ry="4" fill="#EFE8E6"/><text x="32" y="60" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#9A8E8B">?</text></svg></span><span class="k">Face 6</span><b>███████</b><span>The one you’d swear is just “who you are”.</span><i aria-hidden="true">🔒</i></div>
+<div class="face locked"><span class="fg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28c4-8 14-10 26-10s22 2 26 10c-2 10-10 16-18 14-4-1-5-5-8-5s-4 4-8 5C16 44 8 38 6 28z" fill="#D9CFCC" stroke="#9A8E8B" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="20" cy="29" rx="6" ry="4" fill="#EFE8E6"/><ellipse cx="44" cy="29" rx="6" ry="4" fill="#EFE8E6"/><text x="32" y="60" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#9A8E8B">?</text></svg></span><span class="k">Face 7</span><b>█████</b><span>The one nobody talks about.</span><i aria-hidden="true">🔒</i></div>
 </div>
-<p class="note">On Day 1 you’ll work out which faces are running your life, so you can stop fighting the wrong battle.</p>
-
-<div class="mag">
-<span class="hand" style="font-size:22px;color:var(--red)">And here’s why you feel frozen</span>
-<h3>You’re stuck in the middle.</h3>
-<p>Picture 100 units of energy. Right now, all 100 are sitting in the middle. Not enough pull <b>toward</b> what you want, and not enough push <b>away from</b> what you don’t. So you don’t move. That middle is a stuck state, and it’s exactly where procrastination lives.</p>
-<div class="bar"><div>← away from<br>what you don’t want</div><div class="mid"><b>100</b>stuck in the middle</div><div>toward →<br>what you do want</div></div>
-<p>And most of us don’t even know what we want. We only know what we don’t want. Without a North Star, of course you don’t know which way to move.</p>
-</div>
+<div class="note2"><p>The hacks you’ve tried don’t work because nobody’s told you how to overcome <b>the other four</b>. They probably don’t even know about them themselves.</p><p>On Day 1 you’ll meet all seven, find out which ones are running your life, and get my personal strategies for each, <em>that actually fkn work</em> for your brain.</p><p class="note2-s">Because I have the same one.</p></div>
 </div>
 </section>
 
@@ -288,39 +334,35 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <span class="hand" style="font-size:22px;color:var(--pink)">The real cost</span>
 <h2>Putting it off isn’t free. You’re paying for it every single day.</h2>
 <div class="costs">
-<div><b>Your time</b><span>The hours spent thinking about the thing, avoiding the thing and feeling bad about the thing. Often longer than the thing itself would take.</span></div>
-<div><b>The story you tell about yourself</b><span>Every time you put it off, your brain collects one more piece of “proof” that you’re lazy, unreliable or not cut out for it. Beliefs become thoughts, thoughts become feelings, feelings become (in)action, and that becomes who you think you are.</span></div>
-<div><b>Your dreams</b><span>The business, the move, the body, the relationship you want. A goal with no deadline is a fantasy, and fantasies quietly die in vague land.</span></div>
-<div><b>The people you love</b><span>The conversation that’s still waiting. The time with family swallowed by the guilt spiral. The energy you don’t have left for the fun stuff.</span></div>
+<div><span class="ci"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8h24M20 56h24" stroke="#1F1412" stroke-width="3" stroke-linecap="round"/><path d="M22 9c0 12 20 14 20 23S22 44 22 55M42 9c0 12-20 14-20 23s20 12 20 23" fill="#FFF4EE" stroke="#1F1412" stroke-width="2.5" stroke-linejoin="round"/><path class="ci-sand" d="M26 50c2-4 10-4 12 0z" fill="#F28C3B"/><path d="M29 20c2 2 4 2 6 0" stroke="#F28C3B" stroke-width="3" stroke-linecap="round"/><rect x="47" y="34" width="13" height="22" rx="3" fill="#FFF4EE" stroke="#1F1412" stroke-width="2.2"/><rect x="51" y="31" width="5" height="3" fill="#1F1412"/><rect x="49.5" y="50" width="8" height="4" rx="1" fill="#D3302B"/></svg></span><b>Wasting your energy and time</b><span>The hours spent thinking about the thing, avoiding the thing and feeling bad about the thing. Often longer than the thing itself would take.</span></div>
+<div><span class="ci"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h40a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H26l-10 10v-10H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.5" stroke-linejoin="round"/><text x="28" y="33" text-anchor="middle" font-family="Patrick Hand SC,cursive" font-size="15" fill="#4E0C08">lazy</text><path class="ci-x" d="M12 22l32 12M44 22L12 34" stroke="#D3302B" stroke-width="3" stroke-linecap="round"/><path d="M56 6l2 4 4 .6-3 2.8.8 4-3.8-2-3.8 2 .8-4-3-2.8 4-.6z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.2"/></svg></span><b>The story you tell about yourself</b><span>Every time you put it off, your brain collects one more piece of “proof” that you’re lazy, unreliable or not cut out for it. Beliefs become thoughts, thoughts become feelings, feelings become (in)action, and that becomes who you think you are.</span></div>
+<div><span class="ci"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 44a10 10 0 0 1 1-20 14 14 0 0 1 27-3 10 10 0 0 1 4 23z" fill="#DCEFF7" stroke="#1F1412" stroke-width="2.5" stroke-linejoin="round"/><path class="ci-tw" d="M32 22l2.5 5.5 6 .7-4.4 4 1.2 6-5.3-3-5.3 3 1.2-6-4.4-4 6-.7z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 52q4-3 8 0t8 0M36 56q4-3 8 0t8 0" fill="none" stroke="#9A8E8B" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 4"/></svg></span><b>Your dreams</b><span>The business, the move, the body, the relationship you want. A goal with no deadline is a fantasy, and fantasies quietly die in vague land.</span></div>
+<div><span class="ci"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="ci-beat" d="M22 46c-11-7-15-13-12-19 2.5-4.5 8.5-4.5 12 0 3.5-4.5 9.5-4.5 12 0 3 6-1 12-12 19z" fill="#D3302B" stroke="#1F1412" stroke-width="2.2" stroke-linejoin="round"/><path d="M42 50c-9-6-12-11-10-16 2-3.8 7-3.8 10 0 3-3.8 8-3.8 10 0 2 5-1 10-10 16z" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 10c-3 3-3 7 0 10M56 8c-5 5-5 11 0 16" fill="none" stroke="#1F1412" stroke-width="2" stroke-linecap="round"/></svg></span><b>The people you love</b><span>The conversation that’s still waiting. The time with family swallowed by the guilt spiral. The energy you don’t have left for the fun stuff.</span></div>
+<div class="wide"><span class="ci"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="24" width="44" height="30" rx="6" fill="#BFE3A0" stroke="#1F1412" stroke-width="2.5"/><path d="M6 32h44" stroke="#1F1412" stroke-width="2"/><rect x="38" y="36" width="16" height="11" rx="4" fill="#FFF4EE" stroke="#1F1412" stroke-width="2"/><circle cx="45" cy="41.5" r="2" fill="#1F1412"/><g class="ci-fly"><circle cx="40" cy="12" r="7" fill="#F1F9A6" stroke="#1F1412" stroke-width="2"/><text x="40" y="16" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="10" fill="#4E0C08">$</text><circle cx="55" cy="18" r="5" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.8"/></g><path d="M24 18l4-6M30 20l2-8" stroke="#D3302B" stroke-width="2" stroke-linecap="round"/></svg></span><b>Your money</b><span>The late fees, the penalties, the subscriptions you meant to cancel, the invoice you never sent and the price rise you never asked for. And the business or the pay rise that never happened, because the first step never got taken. Procrastination is expensive.</span></div>
 </div>
 <p class="q">If nothing changes, what will your to-do list look like on 11 January 2028?</p>
 <div class="fork">
 <div class="a"><h3>If you keep waiting</h3><ul><li>Same list, one more year older</li><li>“I’ll start Monday,” 52 more times</li><li>More proof for the “I’m lazy” story</li></ul></div>
-<div class="b"><h3>If you start on 11 January</h3><ul><li>You know what you want, and why</li><li>You know which face you’re fighting</li><li>You have a way of taking action that works with your brain, not against it</li></ul></div>
+<div class="b"><h3>If you start on 11 January</h3><ul><li>You know what you want, and why</li><li>You know which face you’re fighting, and how to vanquish it</li><li>You have a way of taking action that works with your brain, not against it</li></ul></div>
 </div>
-</div>
-</section>
-
-<section>
-<div class="wrap center">
-<span class="hand" style="font-size:22px;color:var(--red)">Why this works when discipline didn’t</span>
-<h2>You’ve had it backwards. (So did I.)</h2>
-<div class="how">
-<div><span class="n">1</span><h3>Do first, believe second</h3><p>You think you have to believe you can before you do it. We flip it. Tiny actions give your brain proof, proof builds belief, and belief makes the next action easier.</p><div class="loop"><i>Be</i>→<i>Do</i>→<i>Have</i></div></div>
-<div><span class="n">2</span><h3>Make it mean something</h3><p>Your brain won’t prioritise what it doesn’t think is important. Link the boring jobs to what you actually value, and suddenly they matter.</p><p class="ex">“The faster the chores are done, the more time I get with my family.”</p></div>
-<div><span class="n">3</span><h3>Get specific</h3><p>Vague goals are impossible to action. We make yours real.</p><div class="ladder"><span>No deadline = a fantasy</span><span>+ a deadline = an objective</span><span>+ a plan = a strategy</span><span>+ consistent action = success</span></div></div>
-</div>
+<div class="invest"><span class="hand">The investment</span><h3>Just <s>$67</s> <em>$47</em> <small class="eb">early bird</small> and <em>30 minutes a day</em> for 7 days.</h3><div class="inv-q"><p>What do you gain if you try?</p><p>What do you lose if you don’t?</p></div></div>
 </div>
 </section>
 
 <section style="padding-top:0">
 <div class="wrap center">
 <span class="hand" style="font-size:22px;color:var(--red)">Real messages, real ta-das</span>
-<h2>The things people stopped putting off</h2>
+<h2>These clients felt it was worth it</h2>
 <p class="proof-note">Straight from the chats of people who’ve worked with me in Breakthrough.</p>
 <div class="proof">
+<figure><img src="/img/landing/tada-t-resigned.jpg" alt="Client message: “I did a fun thing this morning!!! I resigned”" loading="lazy"><figcaption>Quit the job</figcaption></figure>
+<figure><img src="/img/landing/tada-t-pt.jpg" alt="Client message: “I have my first PT client from my own business!!!!!”" loading="lazy"><figcaption>Started the business</figcaption></figure>
+<figure><img src="/img/landing/tada-t-coach.jpg" alt="Client message: A follower DM’d wanting to work with them as a coach." loading="lazy"><figcaption>Put themselves out there, and it paid off</figcaption></figure>
+<figure><img src="/img/landing/tada-t-florist.jpg" alt="Client message: “Today I’m living my childhood dream of being a florist”" loading="lazy"><figcaption>Living the childhood dream</figcaption></figure>
+<figure><img src="/img/landing/tada-t-budget.jpg" alt="Client message: “My budget has officially worked!!! I have saved $400 this fortnight”" loading="lazy"><figcaption>Finally stuck to the budget</figcaption></figure>
+<figure><img src="/img/landing/tada-t-1500.jpg" alt="Client message: “I had my first $1500 week last week”" loading="lazy"><figcaption>First $1500 week</figcaption></figure>
+<figure><img src="/img/landing/tada-t-homework.jpg" alt="Client message: “Started the homework assignment for my course.”" loading="lazy"><figcaption>Started the thing they’d been avoiding</figcaption></figure>
 <figure><img src="/img/landing/tada-t-walked-in.jpg" alt="Client message: “Former me would have waited… Confident me took a deep breath and walked straight in.”" loading="lazy"><figcaption>Stopped waiting for the “right” moment</figcaption></figure>
-<figure><img src="/img/landing/tada-t-quit.jpg" alt="Client message: Realised they not only could quit their job, but needed to." loading="lazy"><figcaption>Finally made the big decision</figcaption></figure>
 <figure><img src="/img/landing/tada-t-scarier.jpg" alt="Client message: “Scary stepping into the unknown, but it’d be even scarier staying put.”" loading="lazy"><figcaption>Staying stuck was the scarier option</figcaption></figure>
 <figure><img src="/img/landing/tada-t-discovery.jpg" alt="Client message: Booked their first discovery call and told their school they’re going part time." loading="lazy"><figcaption>Did the thing they’d been putting off</figcaption></figure>
 <figure><img src="/img/landing/tada-t-launched.jpg" alt="Client message: “I just went wild and launched a new service on Instagram.”" loading="lazy"><figcaption>Went from thinking to launching</figcaption></figure>
@@ -328,6 +370,26 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <figure><img src="/img/landing/tada-t-perfect.jpg" alt="Client message: “Letting go of perfectionism and control frees up soooo much energy.”" loading="lazy"><figcaption>Let go of perfect</figcaption></figure>
 <figure><img src="/img/landing/tada-t-proof.jpg" alt="Client message: “The good things it’s led to outweigh that fear.”" loading="lazy"><figcaption>Proof beats fear</figcaption></figure>
 </div>
+</div>
+</section>
+
+<section>
+<div class="wrap sav">
+<div class="ph"><img src="/img/landing/tada-tada.jpg" alt="Sav, smiling" loading="lazy" width="900" height="941"></div>
+<div>
+<span class="hand" style="font-size:22px;color:var(--red)">Hey, I’m Sav</span>
+<h2 style="margin:6px 0 16px">More discipline was never the answer.</h2>
+<p class="sub">I used to believe I didn’t have the <mark class="hl">“it” factor</mark>. Not smart enough, not experienced enough, not confident enough on camera. So I didn’t post. <u class="ul">I waited to feel ready, and I never did.</u></p>
+<p class="sub">What finally worked was <mark class="hl">learning how my brain actually works.</mark> Rather than <s class="xs">abusing</s> it, I started <u class="ul">utilising</u> it. I did the small things the version of me I wanted to be would do, and <mark class="hl">the belief followed.</mark></p>
+<p class="sub">It’s the <u class="ul">exact method</u> I use to get anything done, <b>big or small.</b> From changing the sheets on my bed, to filming talking-head reels for socials, all the way to <mark class="hl">moving my whole life to the other side of the country.</mark> <b class="pop">That’s what I’ll show you in these 7 days.</b></p>
+<p class="sub">And I’ve spent the last five years down rabbit holes on <u class="ul">ADHD, autism, the brain, neuroscience and human behaviour.</u> So deep that I ended up getting certified as a <mark class="hl">Master Practitioner and Coach of Neuro-Linguistic Programming (NLP)</mark>, plus hypnosis and Emotional Change Technique. Which means <b>I know the brain</b>, and how to work <em class="pop">with</em> it, not against it.</p>
+<div class="certs"><img src="/img/landing/cert-nlp-coach.png" alt="Certified Master Coach of Neuro Linguistic Programming (NLP), EAWTC" width="328" height="302" loading="lazy"><img src="/img/landing/cert-nlp-prac.png" alt="Certified Master Practitioner of Neuro Linguistic Programming (NLP), EAWTC" width="310" height="300" loading="lazy"><img src="/img/landing/cert-hypnosis.png" alt="Certified Master Hypnosis Practitioner, EAWTC" width="364" height="286" loading="lazy"><img src="/img/landing/cert-ect.png" alt="Certified Master Practitioner of Emotional Change Technique, EAWTC" width="328" height="304" loading="lazy"></div>
+</div>
+</div>
+<div class="wrap meet">
+<span class="hand" style="font-size:22px;color:var(--red)">Get to know me better</span>
+<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/rPE4EUM1Zto" title="Get to know Sav" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<a class="vlink" href="https://youtu.be/rPE4EUM1Zto" target="_blank" rel="noopener">▶ Watch it on YouTube</a>
 </div>
 </section>
 
@@ -349,21 +411,28 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <div class="wrap center">
 <span class="hand" style="font-size:22px;color:var(--red)">The 7 days</span>
 <h2>From to-do to ta-da, one day at a time</h2>
+<div class="exact">
+<p class="exact-l">That’s what I’ll show you in these 7 days.</p>
+<div class="ex3"><div><span>01</span><b>My exact methods</b></div><div><span>02</span><b>My exact strategies</b></div><div><span>03</span><b>My exact blueprint</b></div></div>
+<p class="exact-b">The blueprint that took me from procrastinating my dream life to <em>living it</em>.</p>
+</div>
+<details class="dayplan"><summary><span>📅 See the day-by-day plan</span><i aria-hidden="true">▾</i></summary>
 <div class="days" style="text-align:left">
-<div class="day"><span class="d">Day 1</span><b>The 7 deadly faces procrastination wears to hide from you</b><span>Fear, emotional relief, beliefs, overwhelm, boredom, perfectionism and dopamine. Find out which ones are yours.</span></div>
-<div class="day"><span class="d">Day 2</span><b>It’s not your fault, it’s past you’s fault</b><span>Where your procrastination patterns really came from, and why they made sense at the time.</span></div>
-<div class="day"><span class="d">Day 3</span><b>The list of 10 you weren’t aware were driving everything you do</b><span>Your real values (not the ones you wish were true), and how to link even the boring jobs to what matters most.</span></div>
-<div class="day"><span class="d">Day 4</span><b>You’re running in the wrong direction</b><span>Find your North Star, even if all you know right now is what you don’t want, and put real weight behind your toward and away-from drivers.</span></div>
+<div class="day"><span class="d">Day 1</span><b>The 7 deadly faces procrastination wears to hide from you</b><span>Find out which ones are yours, plus my personal, proven strategies for killing each one and the hacks I use to get shit done.</span></div>
+<div class="day"><span class="d">Day 2</span><b>It’s not your fault</b><span>Where your procrastination patterns really came from, and how to exit the cycle.</span></div>
+<div class="day"><span class="d">Day 3</span><b>10 things you weren’t aware were driving everything you do</b><span>That car was headed in the wrong direction, and we’re going to shift its path.</span></div>
+<div class="day"><span class="d">Day 4</span><b>The GPS doesn’t know where to send your car</b><span>Find your North Star. Right now you don’t know which way to go.</span></div>
 <div class="day"><span class="d">Day 5</span><b>Your dreams go to die in vague land</b><span>Turn fuzzy goals into a deadline, a plan and consistent action. Fantasy → objective → strategy → success.</span></div>
-<div class="day"><span class="d">Day 6</span><b>Putting it all together</b><span>Turn everything you’ve learnt into your own way of getting things done, so it actually sticks.</span></div>
+<div class="day"><span class="d">Day 6</span><b>Putting it all together</b><span>Turn everything you’ve learnt into your own way of getting things done, so it actually sticks. Including a bunch of my fast action-taking strategies you can use straight away.</span></div>
 <div class="day last"><span class="d">Day 7</span><b>Live Q+A with me</b><span>Bring every question you’ve got about procrastination and taking action, and get your answers live.</span></div>
 </div>
+</details>
 </div>
 </section>
 
 <section style="padding-top:16px">
 <div class="wrap center">
-<h2>Early bird, until 30 December</h2>
+<h2>Early bird price</h2>
 <div class="stack" style="text-align:left"><ul>
 <li><span class="tick">✓</span>7-day ADHD challenge, from procrastination to taking action</li>
 <li><span class="tick">✓</span>13 short, practical videos</li>
@@ -371,21 +440,8 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <li><span class="tick">✓</span>A live Q+A call with Sav</li>
 <li><span class="tick">✓</span>Lifetime access</li>
 </ul>
-<div class="tot"><span>From launch <s>$67</s></span><span>Early bird until 30 Dec <b>$47</b></span></div>
-<a class="btn" href="#join" style="width:100%;margin-top:18px">Pay $47 and lock in my spot →</a>
-</div>
-</div>
-</section>
-
-<section>
-<div class="wrap sav">
-<div class="ph"><img src="/img/landing/tada-tada.jpg" alt="Sav, smiling" loading="lazy" width="900" height="941"></div>
-<div>
-<span class="hand" style="font-size:22px;color:var(--red)">Hey, I’m Sav</span>
-<h2 style="margin:6px 0 16px">More discipline was never the answer.</h2>
-<p class="sub">I used to believe I didn’t have the “it” factor. Not smart enough, not experienced enough, not confident enough on camera. So I didn’t post. I waited to feel ready, and I never did.</p>
-<p class="sub">What finally worked was learning how my brain actually works. Rather than abusing it, I started utilising it. I did the small things the version of me I wanted to be would do, and the belief followed.</p>
-<p class="sub">It’s the exact method I use to get anything done, big or small. From changing the sheets on my bed, to filming talking-head reels for socials, all the way to moving my whole life to the other side of the country. That’s what I’ll show you in these 7 days.</p>
+<div class="tot"><span>Early bird</span><span><s>$67</s> <b>$47</b></span></div>
+<a class="btn" href="#join" style="width:100%;margin-top:18px"><span>Lock in my spot: <s>$67</s> $47 early bird →</span></a>
 </div>
 </div>
 </section>
@@ -415,56 +471,53 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
 <div class="wrap">
 <h2 class="center">Questions</h2>
 <div class="faq">
-<details><summary>When does it start?</summary><p>Doors open Monday 11 January 2027, so you bring in the new year with a ticked-off ta-da list. You’ll get an email that morning with everything you need to start Day 1. The $47 early bird closes 30 December.</p></details>
+<details><summary>When does it start?</summary><p>Doors open Monday 11 January 2027, so you bring in the new year with a ticked-off ta-da list. You’ll get an email that morning with everything you need to start Day 1.</p></details>
 <details><summary>Is it just about my to-do list?</summary><p>Nope. It’s for procrastinating on anything, big or small: the laundry, the post, the career change, the hard conversation. Often the to-do list is how we avoid the big stuff, so we work on both.</p></details>
 <details><summary>Do I need an ADHD diagnosis?</summary><p>Nope. If procrastination is running the show, this is for you, diagnosed or not.</p></details>
 <details><summary>How much time does it take?</summary><p>Seven days, 13 short videos. It’s built to be small enough to actually finish (because that’s kind of the point).</p></details>
 <details><summary>What if I fall behind?</summary><p>You have lifetime access, so you can go at your own pace and come back to it whenever you need it.</p></details>
-<details><summary>Pay now or join the waitlist: what’s the difference?</summary><p>Pay now and you get the $47 early bird price and your spot is locked in. The early bird ends 30 December. Join the waitlist (free) and we’ll email you when doors open on 11 January 2027, when the price is $67.</p></details>
+<details><summary>Pay now or join the waitlist: what’s the difference?</summary><p>Pay now and you get it for <s>$67</s> $47 early bird, and your spot is locked in. Join the waitlist (free) and we’ll email you when doors open on 11 January 2027.</p></details>
 </div>
 </div>
 </section>
 
 <div class="final">
 <span class="hand" style="font-size:22px;color:var(--pink)">Bring in the new year with a ticked-off ta-da list</span>
-<h2>A year from now, it’s the same list or a <em>ta-da</em> list.</h2>
-<p>Stop waiting to feel ready. The $47 early bird ends 30 December. From launch on 11 January 2027 it’s $67.</p>
-<a class="btn" href="#join">Get the $47 early bird →</a>
+<h2>A year from now, which would you rather see?</h2>
+<div class="yr2"><p class="yr-a">The same list, yet again.<span>Feeling unfulfilled, lazy and hopeless for another 12 months?</span></p><p class="yr-or">or</p><p class="yr-b">A <em>ta-da</em> list of the actions you took.<span>Making you feel joy, successful and fulfilled?</span></p></div>
+<p>Stop waiting to feel ready. Grab it now for <s>$67</s> $47 early bird.</p>
+<a class="btn" href="#join"><span>Get it for <s>$67</s> $47 early bird →</span></a>
 </div>
 
 <footer>© Colour Me Neurospicy · <a href="mailto:hello@colourmeneurospicy.com.au" style="color:inherit">hello@colourmeneurospicy.com.au</a></footer>
 
 <script>
 (function () {
-  // Your Shopify checkout link for the $47 early bird (the cart link for the product's variant), e.g. https://your-store.myshopify.com/cart/12345678901234:1
-  var PAY_URL = '';
+  // the Stan Store product page where they pay for the $47 early bird
+  var PAY_URL = 'https://stan.store/ColourMeNeurospicy/p/the-7day-adhd-procrastination-challenge';
   var card = document.querySelector('[data-form]'), form = card.querySelector('form'), err = form.querySelector('.err'), btn = form.querySelector('button[type=submit]');
   var LIVE = /colourmeneurospicy\.com\.au$|netlify\.app$/.test(location.hostname);
   var API = (/app\.colourmeneurospicy\.com\.au$|netlify\.app$/.test(location.hostname) ? '' : 'https://app.colourmeneurospicy.com.au') + '/.netlify/functions/lead';
   var mode = 'pay';
-  var label = function () { return mode === 'pay' ? 'Pay $47 and lock in my spot →' : 'Join the waitlist →'; };
+  var label = function () { return mode === 'pay' ? '<span><span>Lock in my spot: <s>$67</s> $47 early bird →</span></span>' : 'Join the waitlist →'; };
   function setMode(m) {
     mode = m;
     card.querySelectorAll('.opt').forEach(function (b) { var on = b.getAttribute('data-opt') === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     card.querySelectorAll('[data-pay]').forEach(function (x) { x.hidden = m !== 'pay'; });
     card.querySelectorAll('[data-wait]').forEach(function (x) { x.hidden = m !== 'wait'; });
-    btn.textContent = label();
+    btn.innerHTML = label();
   }
   card.querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-opt')); }); });
-  // until the Shopify product is connected, the live page only offers the waitlist (the preview still shows both)
+  // with no checkout link, the live page only offers the waitlist (the preview still shows both)
   if (!PAY_URL && LIVE) { var po = card.querySelector('[data-opt=pay]'); if (po) po.hidden = true; card.querySelector('.opts').style.gridTemplateColumns = '1fr'; setMode('wait'); }
   var esc = function (t) { return String(t || '').replace(/[<>&"]/g, ''); };
   function doneWait(first) {
-    card.innerHTML = '<div class="done"><span class="big">🎉</span><h3>You’re on the waitlist' + (first ? ', ' + esc(first) : '') + '!</h3><p class="sub">Keep an eye on your emails. We’ll let you know the moment doors open on 11 January 2027.</p><p class="small">Want the $47 early bird instead? It ends 30 December. <a href="#join" onclick="location.reload()">Pay now</a></p></div>';
+    card.innerHTML = '<div class="done"><span class="big">🎉</span><h3>You’re on the waitlist' + (first ? ', ' + esc(first) : '') + '!</h3><p class="sub">Keep an eye on your emails. We’ll let you know the moment doors open on 11 January 2027.</p><p class="small">Want it for <s>$67</s> $47 early bird instead? <a href="#join" onclick="location.reload()">Pay now</a></p></div>';
   }
   function goPay(first, email, last) {
-    if (!PAY_URL) { // not connected to Shopify yet (and in the preview)
-      card.innerHTML = '<div class="done"><span class="big">🛒</span><h3>Checkout goes here</h3><p class="sub">Once the Shopify product is connected, this button takes ' + esc(first || 'them') + ' straight to the $47 checkout with their email already filled in.</p></div>';
-      return;
-    }
-    var u = PAY_URL + (PAY_URL.indexOf('?') >= 0 ? '&' : '?') + 'checkout[email]=' + encodeURIComponent(email)
-      + '&checkout[shipping_address][first_name]=' + encodeURIComponent(first || '') + '&checkout[shipping_address][last_name]=' + encodeURIComponent(last || '');
-    location.href = u;
+    // live: straight to the Stan checkout. Preview (the playground): a button that opens it in a new tab
+    if (LIVE && PAY_URL) { location.href = PAY_URL; return; }
+    card.innerHTML = '<div class="done"><span class="big">🛒</span><h3>Off to checkout, ' + esc(first || 'friend') + '!</h3><p class="sub">On the live page this goes straight to the Stan checkout.</p><a class="btn" href="' + PAY_URL + '" target="_blank" rel="noopener" style="margin-top:14px">Open the Stan checkout →</a></div>';
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault(); err.hidden = true;
@@ -479,9 +532,52 @@ footer{padding:36px 20px 48px;text-align:center;font-size:13px;color:var(--mute)
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'save'); }); })
       .then(then, function (x) {
         if (mode === 'pay') { goPay(first, email, last); return; } // don't let a hiccup saving them stop them paying
-        btn.disabled = false; btn.textContent = label(); err.textContent = (x && x.message && x.message !== 'save') ? x.message : 'Couldn’t save that. Please try again.'; err.hidden = false;
+        btn.disabled = false; btn.innerHTML = label(); err.textContent = (x && x.message && x.message !== 'save') ? x.message : 'Couldn’t save that. Please try again.'; err.hidden = false;
       });
   });
+})();
+</script>
+<script src="/js/ccy.js"></script>
+<script>
+// prices are charged in AUD: show "$47 AUD", or convert into their currency (guessed from their timezone, or picked at the top)
+(function () {
+  var CC = [['AUD', 'A$'], ['USD', 'US$'], ['GBP', '£'], ['EUR', '€'], ['CAD', 'C$'], ['NZD', 'NZ$'], ['SGD', 'S$'], ['CHF', 'CHF '], ['SEK', 'kr '], ['NOK', 'kr '], ['DKK', 'kr '], ['ZAR', 'R'], ['INR', '₹'], ['JPY', '¥']];
+  function guess() {
+    try { var s = localStorage.getItem('cs-ccy'); if (s) return s; } catch (e) {}
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var T = { 'Europe/London': 'GBP', 'Europe/Dublin': 'EUR', 'Europe/Zurich': 'CHF', 'Europe/Stockholm': 'SEK', 'Europe/Oslo': 'NOK', 'Europe/Copenhagen': 'DKK', 'Pacific/Auckland': 'NZD', 'Asia/Singapore': 'SGD', 'Africa/Johannesburg': 'ZAR', 'Asia/Kolkata': 'INR', 'Asia/Tokyo': 'JPY', 'America/Toronto': 'CAD', 'America/Vancouver': 'CAD', 'America/Edmonton': 'CAD', 'America/Halifax': 'CAD', 'America/Winnipeg': 'CAD' };
+    if (T[tz]) return T[tz]; if (/^Australia\//.test(tz)) return 'AUD'; if (/^Europe\//.test(tz)) return 'EUR'; if (/^America\//.test(tz)) return 'USD'; return 'AUD';
+  }
+  var cur = guess(), RATES = (window.BW_CCY && BW_CCY.FALL) || { AUD: 1 }, busy = false;
+  function fmt(aud) {
+    var c = CC.filter(function (x) { return x[0] === cur; })[0] || CC[0], r = RATES[cur] || 1;
+    if (cur === 'AUD' || !RATES[cur]) return '$' + aud + '<small> AUD</small>';
+    return '≈ ' + c[1] + Math.round(aud * r).toLocaleString('en-AU');
+  }
+  // wrap every $47 / $67 on the page (including text the page changes later, like the pay button)
+  function wrap(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TITLE|OPTION|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest('.m')) || !/\$(47|67)\b/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; } }), list = [];
+    while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(function (n) {
+      var f = document.createDocumentFragment(), parts = n.nodeValue.split(/(\$(?:47|67)\b)/);
+      parts.forEach(function (t) { if (/^\$(47|67)$/.test(t)) { var sp = document.createElement('span'); sp.className = 'm'; sp.setAttribute('data-aud', t.slice(1)); f.appendChild(sp); } else if (t) f.appendChild(document.createTextNode(t)); });
+      n.parentNode.replaceChild(f, n);
+    });
+  }
+  function paint() {
+    busy = true; wrap(document.body);
+    document.querySelectorAll('.m[data-aud]').forEach(function (el) { var h = fmt(Number(el.getAttribute('data-aud'))); if (el.innerHTML !== h) el.innerHTML = h; });
+    document.querySelectorAll('.ccy-sel').forEach(function (sel) { sel.value = cur; });
+    document.querySelectorAll('.ccy-note').forEach(function (n) { n.hidden = cur === 'AUD'; });
+    busy = false;
+  }
+  document.querySelectorAll('.ccy-sel').forEach(function (sel) {
+    CC.forEach(function (c) { var o = document.createElement('option'); o.value = c[0]; o.textContent = c[0]; sel.appendChild(o); });
+    sel.addEventListener('change', function () { cur = sel.value; try { localStorage.setItem('cs-ccy', cur); } catch (e) {} paint(); });
+  });
+  try { new MutationObserver(function () { if (!busy) paint(); }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+  if (window.BW_CCY && BW_CCY.rates) BW_CCY.rates(function (r) { RATES = r; paint(); });
+  paint();
 })();
 </script>
 </body>
