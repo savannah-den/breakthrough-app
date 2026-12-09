@@ -46,13 +46,15 @@ exports.handler = async (event) => {
   const H = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/x-www-form-urlencoded' };
   const out = [];
   // 1. payment plans stop by themselves
-  const months = Number(s.metadata && s.metadata.months) || 0;
-  if (s.mode === 'subscription' && s.subscription && months >= 1) {
+  const months = Number(s.metadata && s.metadata.months) || 0, weeks = Number(s.metadata && s.metadata.weeks) || 0;
+  if (s.mode === 'subscription' && s.subscription && (months >= 1 || weeks >= 1)) {
     const sub = await (await fetch('https://api.stripe.com/v1/subscriptions/' + s.subscription, { headers: H })).json();
     const start = sub.billing_cycle_anchor || sub.start_date || Math.floor(Date.now() / 1000);
-    const r = await fetch('https://api.stripe.com/v1/subscriptions/' + s.subscription, { method: 'POST', headers: H, body: 'cancel_at=' + cancelAt(start, months) + '&proration_behavior=none' });
+    // weekly plans: just after the last weekly payment (start + (weeks - 1) weeks + a day)
+    const end = weeks >= 1 ? start + (weeks - 1) * 7 * 86400 + 86400 : cancelAt(start, months);
+    const r = await fetch('https://api.stripe.com/v1/subscriptions/' + s.subscription, { method: 'POST', headers: H, body: 'cancel_at=' + end + '&proration_behavior=none' });
     if (!r.ok) return { statusCode: 500, body: 'could not set the end date' }; // Stripe retries
-    out.push('ends after ' + months + ' payments');
+    out.push('ends after ' + (weeks || months) + ' payments');
   }
   // 2 + 3. update their app and send the emails
   try { out.push(await setUpClient(s, H)); } catch (e) { out.push('app update failed: ' + (e && e.message)); await mail(SAV, 'Stripe payment: please check the app by hand', '<p>Someone just paid (' + esc((s.customer_details || {}).email || 'unknown email') + ') but the app couldn’t update by itself: ' + esc(e && e.message) + '</p>').catch(function () {}); }
@@ -87,28 +89,30 @@ async function setUpClient(s, H) {
   const P = PACKAGES[hit.key], today = new Date().toISOString().slice(0, 10), name = String(cd.name || '').trim(), first = name.split(/\s+/)[0] || '';
   const prof = (await sb('profiles?select=id,email,full_name,tier&email=ilike.' + encodeURIComponent(email)))[0];
   let where = '';
+  // an existing 1:1 client moving onto a new package: keep their Home where it is (no restart, no welcome email)
+  const already = !!(prof && prof.tier === 'private');
   if (prof) {
     const old = (await sb('contracts?select=*&user_id=eq.' + prof.id))[0];
     if (old && old.terms && (old.terms.paid || []).indexOf(s.id) >= 0) return 'already done';
     let terms = termsFor(hit.key, hit.plan, today, old && old.terms);
     terms.paid = ((old && old.terms && old.terms.paid) || []).concat([s.id]);
     if (old && old.signed) terms.archive = ((old.terms && old.terms.archive) || []).concat([{ signed: old.signed, signed_at: old.signed_at }]);
-    terms.call = Object.assign({}, (old && old.terms && old.terms.call) || {}, { hours: P.one.n || 0, done: [], upcoming: [], sessions: [] });
+    terms.call = Object.assign({}, (old && old.terms && old.terms.call) || {}, { hours: P.hours || P.one.n || 0, done: [], upcoming: [], sessions: [] });
     await sb('contracts', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ user_id: prof.id, terms, status: 'sent', signed: null, signed_at: null, updated_at: new Date().toISOString() }) });
-    if (P.oneOnOne) await sb('profiles?id=eq.' + prof.id, { method: 'PATCH', body: JSON.stringify({ tier: 'private', program_start: today }) });
+    if (P.oneOnOne && !already) await sb('profiles?id=eq.' + prof.id, { method: 'PATCH', body: JSON.stringify({ tier: 'private', program_start: today }) });
     where = 'their app';
   } else {
-    const terms = Object.assign(termsFor(hit.key, hit.plan, today), { paid: [s.id], call: { hours: P.one.n || 0 } });
+    const terms = Object.assign(termsFor(hit.key, hit.plan, today), { paid: [s.id], call: { hours: P.hours || P.one.n || 0 } });
     await sb('invites', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ email, full_name: name, tier: P.oneOnOne ? 'private' : 'self_paced', contract: terms, contract_status: 'sent' }) });
     where = 'an invite (ready for when they first log in)';
   }
   const pl = planLine(hit.key, hit.plan);
-  if (P.oneOnOne) {
-    const m = packageWelcomeEmail({ first, pkg: P.package, hours: P.one.n, months: P.months, plan: pl, book: BOOK, site: SITE });
+  if (P.oneOnOne && !already) {
+    const m = packageWelcomeEmail({ first, pkg: P.package, hours: P.hours || P.one.n, months: P.months, plan: pl, book: BOOK, site: SITE });
     await mail(email, m.subject, m.html);
   }
   await mail(SAV, '💸 ' + (name || email) + ' just bought ' + P.label, '<p><b>' + esc(name || email) + '</b> (' + esc(email) + ') just paid for <b>' + esc(P.label) + '</b> · ' + esc(pl) + '.</p>'
-    + '<p>Done for you: ' + esc(where) + ' now has 1:1 access, a ' + esc(P.package) + ' agreement waiting to be signed' + (P.one.n ? ', ' + P.one.n + ' hours to book' : '') + (P.oneOnOne ? ', and their welcome email has gone out' : '') + '.</p>'
+    + '<p>Done for you: ' + esc(where) + ' now has 1:1 access, a ' + esc(P.package) + ' agreement waiting to be signed' + ((P.hours || P.one.n) ? ', ' + (P.hours || P.one.n) + ' hours to book' : '') + (already ? '. They were already a 1:1 client, so their Home stayed where it was and no welcome email went out' : P.oneOnOne ? ', and their welcome email has gone out' : '') + '.</p>'
     + '<p><a href="' + SITE + '/admin">Open the coach dashboard</a></p>');
   return 'set up ' + hit.key + ' (' + hit.plan + ') in ' + where;
 }

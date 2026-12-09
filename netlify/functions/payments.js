@@ -7,6 +7,10 @@
 //                          read_shopify_payments_payouts so the lump-sum payouts show on the calendar,
 //   SHOPIFY_CLIENT_SECRET  installed on your store). The app swaps these for a short-lived token each time.
 //   (or SHOPIFY_TOKEN      an older-style Admin API access token, if you have one)
+//   PAYPAL_CLIENT_ID       optional: a PayPal *live* REST app (developer.paypal.com → Apps & Credentials → Live),
+//   PAYPAL_CLIENT_SECRET   with "Transaction search" ticked. Then the real weekly PayPal transfers to your bank show
+//                          on the calendar. Without it, the dashboard estimates them (sales Mon–Sun → the next Monday).
+// Scheduled payments (Stripe subscriptions still to charge) are read with STRIPE_CHECKOUT_KEY (it already has Subscriptions).
 const { requireAdmin, json } = require('../lib/admin');
 
 const DAYS = 400; // how far back to look
@@ -43,6 +47,45 @@ async function stripe(key) {
     items.push({ id: i.id, src: 'Stripe invoice', date: new Date(due).toISOString(), amount: cents(i.amount_remaining, i.currency), currency: (i.currency || '').toUpperCase(),
       status: due < Date.now() ? 'overdue' : 'open', email: (i.customer_email || '').toLowerCase(), name: i.customer_name || '', desc: ('Invoice ' + (i.number || '')).trim(), link: i.hosted_invoice_url || '' });
   });
+  return items;
+}
+
+// payments still to come on Stripe subscriptions (the coaching payment plans), up to their end date
+async function stripeScheduled(key) {
+  const subs = await stripeAll('subscriptions?status=active&expand[]=data.customer', key, 3), items = [], horizon = Date.now() + 365 * 864e5;
+  subs.forEach(su => {
+    const cu = su.customer && typeof su.customer === 'object' ? su.customer : {};
+    const it = (su.items && su.items.data && su.items.data[0]) || {}, pr = it.price || {}, rec = pr.recurring || {};
+    const per = cents((pr.unit_amount || 0) * (it.quantity || 1), pr.currency || su.currency);
+    const end = su.cancel_at ? su.cancel_at * 1000 : 0, step = rec.interval || 'month', every = rec.interval_count || 1;
+    let t = (su.current_period_end || it.current_period_end || 0) * 1000, n = 0;
+    while (t && t < horizon && (!end || t < end - 3600e3) && n < (end ? 48 : 6)) {
+      items.push({ id: su.id + '_' + n, sub: su.id, src: 'Stripe', date: new Date(t).toISOString(), amount: per, currency: (pr.currency || '').toUpperCase(), status: 'scheduled', scheduled: true,
+        email: String(cu.email || '').toLowerCase(), name: cu.name || '', desc: ((su.description || (su.metadata && su.metadata.pkg) || 'Payment plan') + (end ? '' : ' · rolling, until cancelled')).slice(0, 120), rolling: !end });
+      const d = new Date(t);
+      if (step === 'week') t += 7 * every * 864e5; else if (step === 'day') t += every * 864e5; else if (step === 'year') t = d.setFullYear(d.getFullYear() + every); else t = d.setMonth(d.getMonth() + every);
+      n++;
+    }
+  });
+  return items;
+}
+// PayPal's transfers to your bank (withdrawals), so PayPal is tracked by what lands, like Shopify payouts
+async function paypal() {
+  const base = 'https://api-m.paypal.com';
+  const tr = await fetch(base + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_CLIENT_SECRET).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+  if (!tr.ok) throw new Error('paypal login ' + tr.status);
+  const tok = (await tr.json()).access_token, items = [], wins = [];
+  for (let end = Date.now(); end > Date.now() - DAYS * 864e5; end -= 31 * 864e5) wins.push([new Date(end - 31 * 864e5), new Date(end)]);
+  await Promise.all(wins.map(async ([a, b]) => {
+    const r = await fetch(base + '/v1/reporting/transactions?fields=transaction_info&page_size=500&start_date=' + a.toISOString().replace(/\.\d+Z$/, 'Z') + '&end_date=' + b.toISOString().replace(/\.\d+Z$/, 'Z'), { headers: { Authorization: 'Bearer ' + tok } });
+    if (!r.ok) throw new Error('paypal ' + r.status);
+    ((await r.json()).transaction_details || []).forEach(t => {
+      const ti = t.transaction_info || {};
+      if (!/^T04/.test(ti.transaction_event_code || '')) return; // T04xx = money moved from PayPal to your bank
+      const amt = Math.abs(Number((ti.transaction_amount || {}).value) || 0); if (!amt) return;
+      items.push({ id: 'ppo_' + ti.transaction_id, src: 'PayPal payout', date: ti.transaction_initiation_date || ti.transaction_updated_date, amount: amt, currency: (ti.transaction_amount || {}).currency_code || '', status: ti.transaction_status === 'S' ? 'paid' : 'pending', email: '', name: 'PayPal payout', desc: 'Transfer to your bank', lump: true });
+    });
+  }));
   return items;
 }
 const shopHost = s => String(s || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -91,7 +134,13 @@ exports.handler = async (event) => {
   const jobs = [];
   if (out.stripe.connected) jobs.push(stripe(process.env.STRIPE_KEY).then(x => { out.items.push(...x); }, e => { out.stripe.error = String(e.message || e); }));
   if (out.shopify.connected) jobs.push(shopify(process.env.SHOPIFY_STORE, '').then(x => { out.shopify.payouts = !!x.payouts; out.items.push(...x); }, e => { out.shopify.error = String(e.message || e); }));
+  const subKey = process.env.STRIPE_CHECKOUT_KEY || process.env.STRIPE_KEY;
+  if (subKey) jobs.push(stripeScheduled(subKey).then(x => { out.stripe.scheduled = true; out.items.push(...x); }, e => { out.stripe.scheduledError = String(e.message || e); }));
+  out.paypal = { connected: !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET) };
+  if (out.paypal.connected) jobs.push(paypal().then(x => { out.items.push(...x); }, e => { out.paypal.error = String(e.message || e); }));
   await Promise.all(jobs);
+  // PayPal sales count when PayPal pays them out to you, not on the day of the sale (no double counting)
+  if (out.paypal.connected && !out.paypal.error) out.items.forEach(x => { if (/^PayPal/.test(x.src) && !x.lump) x.inPayout = true; });
   out.items.sort((a, b) => a.date.localeCompare(b.date));
   return json(out);
 };

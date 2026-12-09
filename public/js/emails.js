@@ -389,7 +389,7 @@ function tadaParts(o) {
     + (proc
       ? para('You told me you procrastinate most on <strong>' + low(proc) + '</strong>' + (feel ? ', and that it makes you feel <strong>' + low(feel) + '</strong>.' : '.'))
         + para('I want you to hear this: that’s not you being lazy, and it’s not a character flaw. Your ADHD brain runs on interest, urgency and dopamine, not importance. So “just do it” was never going to work. Working <em>with</em> your brain will.')
-      : para('Whatever’s sitting on your to-do list right now: that’s not you being lazy. Your ADHD brain runs on interest, urgency and dopamine, not importance. So “just do it” was never going to work. Working <em>with</em> your brain will.'))
+      : para('Whatever you’re putting off right now, big or small: that’s not you being lazy. Your ADHD brain runs on interest, urgency and dopamine, not importance. So “just do it” was never going to work. Working <em>with</em> your brain will.'))
     + creamClose;
   const tiny = creamOpen('Your first tiny ta-da', 'To get you started while you wait for doors to open')
     + para('Set a 5-minute timer and do the very first, ugliest, smallest step of ' + (proc ? '<strong>' + low(proc) + '</strong>' : 'the thing you’re avoiding') + '. Not the whole thing. Just the first step. When the timer goes off, you’re allowed to stop.')
@@ -412,28 +412,28 @@ function tadaParts(o) {
 function challengeEmail(o) {
   const P = tadaParts(o), x = P.x;
   const body = P.heroImg
-    + hero('You’re on the waitlist, ' + x.first + ' 🎉', 'Doors open Monday 11 January 2027', 'We’ll email you the moment it opens. Want in early for less? The <strong>$27</strong> early bird ends <strong>30 December</strong> (it’s $67 from launch).')
-    + '<tr><td align="center" style="padding:6px 36px 30px">' + button(P.page + '#join', 'Grab the $27 early bird &rarr;') + '</td></tr>'
+    + hero('You’re on the waitlist, ' + x.first + ' 🎉', 'Doors open Monday 11 January 2027', 'We’ll email you the moment it opens. Want in early for less? The <strong>$47</strong> early bird ends <strong>30 December</strong> (it’s $67 from launch).')
+    + '<tr><td align="center" style="padding:6px 36px 30px">' + button(P.page + '#join', 'Grab the $47 early bird &rarr;') + '</td></tr>'
     + P.mirror + P.tiny
     + creamOpen('What happens next', 'Here’s the plan')
-    + P.tile('🗓️', C.lime, 'Doors open 11 January 2027', 'We’ll email you the moment they do. Or skip the wait: the $27 early bird is open until 30 December.')
+    + P.tile('🗓️', C.lime, 'Doors open 11 January 2027', 'We’ll email you the moment they do. Or skip the wait: the $47 early bird is open until 30 December.')
     + P.inside + creamClose
     + P.quick('Doing it together is easier (hello, body doubling). Send them here to grab the early bird before 30 December:')
     + P.insta
     + signoff(x.img, 'From to-do to ta-da. See you in January.')
-    + '<tr><td class="pad" align="center" style="padding:0 40px 34px;font-size:14px;line-height:1.6;color:#D9B9B2">P.S. The $27 early bird ends 30 December. From 11 January 2027 it’s $67.</td></tr>';
+    + '<tr><td class="pad" align="center" style="padding:0 40px 34px;font-size:14px;line-height:1.6;color:#D9B9B2">P.S. The $47 early bird ends 30 December. From 11 January 2027 it’s $67.</td></tr>';
   return { subject: 'You’re on the To-Do to Ta-Da waitlist 🎉 (+ your first tiny ta-da)', html: shell({ title: 'You’re on the waitlist', pre: 'Doors open 11 January 2027. Here’s a 5-minute ta-da for today.', pill: 'To-Do to Ta-Da', img: x.img, body: body }) };
 }
-// already paid the $27 early bird
+// already paid the $47 early bird
 function challengePaidEmail(o) {
   const P = tadaParts(o), x = P.x;
   const body = P.heroImg
-    + hero('You’re in, ' + x.first + '! 🎉', 'Your spot is locked in', 'Thank you for backing yourself. You’ve got the <strong>$27</strong> early bird, and the challenge starts on <strong>Monday 11 January 2027</strong>.')
+    + hero('You’re in, ' + x.first + '! 🎉', 'Your spot is locked in', 'Thank you for backing yourself. You’ve got the <strong>$47</strong> early bird, and the challenge starts on <strong>Monday 11 January 2027</strong>.')
     + P.mirror + P.tiny
     + creamOpen('What you’ve got', 'Everything that’s coming your way')
     + P.tile('🗓️', C.lime, 'Day 1 lands on 11 January 2027', 'Keep an eye on your inbox that morning for how to get in and start.')
     + P.inside + creamClose
-    + P.quick('Doing it together is easier (hello, body doubling). They can still grab the $27 early bird until 30 December here:')
+    + P.quick('Doing it together is easier (hello, body doubling). They can still grab the $47 early bird until 30 December here:')
     + P.insta
     + signoff(x.img, 'You’ve already taken the first action. That’s a ta-da.')
     + '<tr><td class="pad" align="center" style="padding:0 40px 34px;font-size:14px;line-height:1.6;color:#D9B9B2">P.S. Questions before we start? Just hit reply. It comes straight to me.</td></tr>';
