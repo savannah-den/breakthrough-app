@@ -348,9 +348,45 @@
     var weeks = courseData().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isAct(l) && !l.optional; }); });
     if (!weeks.length) return null;
     var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isAct(l) && !l.optional && !/^(bonus|embodiment)/i.test(l.title || ''); }); };
-    var callsDone = sessionPlan(c).past.length, target = Math.min(weeks.length, callsDone + 1), dw = 0;
-    for (var i = 0; i < weeks.length; i++) { var ws = weeks[i].week === 0 ? (weeks[i].lessons || []).filter(function (l) { return !l.optional; }) : vids(weeks[i]); if (ws.every(function (l) { return done[l.id]; })) dw = i + 1; else break; }
-    return { weeks: weeks, callsDone: callsDone, target: target, doneWeeks: dw, behind: Math.max(0, target - dw), targetLabel: weekLabel(weeks[target - 1]) };
+    var call = (((S.contracts || {})[c.id] || {}).terms || {}).call || {};
+    var callsDone = sessionPlan(c).past.length, dw = 0;
+    for (var i = 0; i < weeks.length; i++) { var ws = weeks[i].week === 0 ? (weeks[i].lessons || []).filter(function (l) { return !l.optional; }) : vids(weeks[i]); if (ws.every(function (l) { return done[l.id]; }) || (weeks[i].week === 0 && call.wk1Done)) dw = i + 1; else break; }
+    var aim = aimFrom(weeks, courseData().weeks, call, callsDone), target = aim.side ? Math.max(1, Math.min(weeks.length, dw)) : Math.max(1, Math.min(weeks.length, aim.target));
+    return { weeks: weeks, callsDone: callsDone, target: target, side: !!aim.side, aimFrom: aim.from, doneWeeks: dw, behind: Math.max(0, target - dw), targetLabel: aim.side ? aim.label : weekLabel(weeks[target - 1]) };
+  }
+  // "by our next call": what Sav set in the coach dashboard, else what the last call's notes say to work on
+  // (a week, a module or a lesson by name), else one more week per call. Same as aimFrom() in course.js and netlify/lib/pace.js
+  function aimFrom(weeks, all, call, callsDone, now) {
+    call = call || {}; now = now || Date.now();
+    var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+    var appNo = function (w) { return Number(w.week) === 0 ? 1 : Number(w.week) + 1; };
+    var low = function (t) { return String(t || '').toLowerCase(); };
+    var notes = Object.keys(call.notes || {}).map(function (k) { return call.notes[k]; }).filter(function (n) { return n && n.start && Date.parse(n.start) < now; })
+      .sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
+    var last = notes[0] || null, coach = call.aim && call.aim.week != null && call.aim.week !== '' ? call.aim : null;
+    var pick = function (wk, from) {
+      if (Number(wk) === 99) { var mw = (all || []).filter(function (w) { return Number(w.week) === 99; })[0]; return { target: 0, label: (mw && mw.title) || 'Money Magic', side: true, from: from }; }
+      var i = -1; weeks.forEach(function (w, k) { if (Number(w.week) === Number(wk)) i = k; });
+      return i < 0 ? null : { target: i + 1, from: from };
+    };
+    // 1. Sav chose it (and no newer call since)
+    if (coach && (!last || !coach.at || coach.at >= Date.parse(last.start))) { var c1 = pick(coach.week, 'coach'); if (c1) return c1; }
+    // 2. the last call's notes
+    if (last) {
+      if (last.aim && last.aim.week != null) { var c2 = pick(last.aim.week, 'call'); if (c2) return c2; }
+      var txt = low([].concat(last.todo || [], last.points || [], last.next || []).join(' \n ')), tasks = low([].concat(last.todo || [], last.next || []).join(' \n ')); // names of lessons only count in their tasking
+      var best = 0, side = null, m, re = /week\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b/g;
+      while ((m = re.exec(txt))) { var no = NUM[m[1]] || Number(m[1]); weeks.forEach(function (w, k) { if (appNo(w) === no) best = Math.max(best, k + 1); }); }
+      weeks.forEach(function (w, k) {
+        if (w.title && w.title.length >= 6 && !/coming soon/i.test(w.title) && tasks.indexOf(low(w.title)) >= 0) best = Math.max(best, k + 1);
+        (w.lessons || []).forEach(function (l) { var t = low(l.title).replace(/^(lesson|step|activity|embodiment)\s*\d*\s*[:·.-]?\s*/, '').trim(); if (t.length >= 10 && tasks.indexOf(t) >= 0) best = Math.max(best, k + 1); });
+      });
+      (all || []).forEach(function (w) { if (Number(w.week) === 99 && (/\bmoney\b/.test(txt) || (w.title && txt.indexOf(low(w.title)) >= 0))) side = w.title || 'Money Magic'; });
+      if (best) return { target: best, from: 'call' };
+      if (side) return { target: 0, label: side, side: true, from: 'call' };
+    }
+    // 3. one week per call
+    return { target: Math.min(weeks.length, callsDone + 1), from: 'auto' };
   }
   function behindAlert(c) {
     var P = paceOf(c); if (!P || !P.behind || !P.callsDone) return '';
@@ -619,6 +655,14 @@
     if (/\bbook\b.{0,30}(session|call)|schedule.{0,20}(session|call)/i.test(t)) return sessionPlan(c).fut.length ? 'Their next call is booked' : '';
     for (var i = 0; i < SHIPPED.length; i++) if (SHIPPED[i].re.test(t)) return SHIPPED[i].why;
     return '';
+  }
+  // when a 1:1 call happened: Zoom and auto recaps don't store a date, so it comes from the calendar event (the session's key)
+  function sesAt(c, k) {
+    var r = (coach(c).sessions || {})[k] || {}; if (r.at && Date.parse(r.at)) return Date.parse(r.at);
+    var e = ((S.cal || {}).events || []).filter(function (x) { return x.id === k; })[0]; if (e && Date.parse(e.start)) return Date.parse(e.start);
+    var cn = (((((S.contracts || {})[c.id] || {}).terms || {}).call || {}).notes || {})[k]; if (cn && Date.parse(cn.start)) return Date.parse(cn.start);
+    var m = /_(\d{4})(\d{2})(\d{2})T?(\d{2})?(\d{2})?/.exec(k); if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    return Number(r.recapAt) || Number(r.zoom) || 0;
   }
   function loopsOf(c) { return (coach(c).loops || []).slice(); }
   // bring Sav's action items in from every session summary (once per session, so deleting one keeps it deleted)
@@ -922,6 +966,16 @@
     var autoCb = h('input', { type: 'checkbox' }); autoCb.checked = !coach(c).noAutoRecap;
     autoCb.addEventListener('change', function () { saveCoach(c, { noAutoRecap: !autoCb.checked }, false); toastA(autoCb.checked ? 'Recaps go to ' + first + ' by themselves after each call ✓' : 'Auto recaps off for ' + first + '. You can still send them yourself.'); });
     card.appendChild(h('label', { class: 'cb-check ad-auto-recap' }, [autoCb, h('span', null, [h('b', { text: 'Email ' + first + ' their recap after every call' }), h('span', { class: 'ad-muted', text: ' About an hour after each 1:1, once Zoom’s summary is ready. You’re copied in, and it lands in their app too.' })])]));
+    // Week 1 set-up done (e.g. they use a paper calendar) + where they should be by your next call
+    var w1 = h('input', { type: 'checkbox' }); w1.checked = !!call0.wk1Done;
+    w1.addEventListener('change', function () { saveCall({ wk1Done: w1.checked ? Date.now() : null }); toastA(w1.checked ? 'Week 1 set-up ticked off for ' + first + ' ✓' : 'Week 1 set-up back to normal for ' + first); });
+    card.appendChild(h('label', { class: 'cb-check ad-auto-recap' }, [w1, h('span', null, [h('b', { text: 'Week 1 set-up is done for ' + first }), h('span', { class: 'ad-muted', text: ' Ticks off every set-up step, including Plan my weeks (handy if they use a paper calendar).' })])]));
+    var PA = paceOf(c), aimSel = h('select', { class: 'bt-in sm', 'aria-label': 'Where ' + first + ' should be by your next call' });
+    aimSel.appendChild(h('option', { value: '', text: 'Work it out from my call notes' + (PA && PA.aimFrom !== 'coach' ? ' (now: ' + PA.targetLabel.split(' · ')[0] + ')' : '') }));
+    courseData().weeks.forEach(function (w) { if (!(w.lessons || []).length) return; aimSel.appendChild(h('option', { value: String(w.week), text: Number(w.week) === 99 ? (w.title || 'Money Magic') : Number(w.week) === 0 ? 'Week 1 · ' + w.title : weekLabel(w) })); });
+    aimSel.value = call0.aim && call0.aim.week != null ? String(call0.aim.week) : '';
+    aimSel.addEventListener('change', function () { saveCall({ aim: aimSel.value === '' ? null : { week: Number(aimSel.value), at: Date.now() } }); toastA('Saved. ' + first + '’s “by our next call” arrow is updated.'); });
+    card.appendChild(h('label', { class: 'ad-field' }, [h('span', null, ['By our next call, ' + first + ' should have finished ', h('span', { class: 'ad-muted', text: '(your pick holds until the next call’s notes come in)' })]), aimSel]));
     card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Matching + number of sessions' }), h('p', { class: 'ad-muted', text: 'Sessions are found in your calendar by ' + first + '’s email in the invite or their name in the title. If yours are named differently, type what to look for.' }),
       h('div', { class: 'ad-ct-inline' }, [mInp, tInp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save', onclick: function () { saveCoach(c, { cal: { match: mInp.value.trim() }, sessionsTotal: Number(tInp.value) || 0 }); } })])]));
     var list = h('ol', { class: 'ad-sess-list' });
@@ -1156,8 +1210,17 @@
       var tok = r.data && r.data.session && r.data.session.access_token;
       return fetch('/.netlify/functions/payments', { headers: { Authorization: 'Bearer ' + tok } });
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { S.pay = { items: d.items || [], stripe: d.stripe || {}, shopify: d.shopify || {}, at: Date.now() }; page(); })
+      .then(function (d) { var it = d.items || []; if (!(d.paypal && d.paypal.connected && !d.paypal.error)) ppEstimate(it); S.pay = { items: it, stripe: d.stripe || {}, shopify: d.shopify || {}, paypal: d.paypal || {}, at: Date.now() }; page(); })
       .catch(function () { S.pay = { items: [], error: true, at: Date.now() }; page(); });
+  }
+  // PayPal pays out weekly (usually Monday). Until PayPal is connected, sales Mon–Sun are added up into an expected
+  // payout on the next Monday, and that's what counts (not the day of each sale).
+  function ppEstimate(items) {
+    var wk = {}, today = ymd(new Date());
+    items.forEach(function (x) { if (!/^PayPal/.test(x.src) || x.lump || x.status !== 'paid') return;
+      var d = new Date(x.date), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7 + 7), k = ymd(m);
+      (wk[k] = wk[k] || { n: 0, amt: 0 }); wk[k].n++; wk[k].amt += Number(x.amount) || 0; x.inPayout = true; });
+    Object.keys(wk).forEach(function (k) { var w = wk[k]; items.push({ id: 'ppe_' + k, src: 'PayPal payout', date: k + 'T12:00:00', amount: Math.round(w.amt * 100) / 100, currency: 'AUD', status: k <= today ? 'paid' : 'pending', email: '', name: 'PayPal payout', desc: 'Expected from ' + w.n + ' sale' + (w.n === 1 ? '' : 's') + ' the week before', lump: true, estimate: true, n: w.n }); });
   }
   function payEmails(c) { return [c.email || ''].concat(coach(c).payEmails || []).map(function (e) { return String(e).toLowerCase().trim(); }).filter(Boolean); }
   function realFor(c) { var em = payEmails(c); return ((S.pay || {}).items || []).filter(function (x) { return x.email && em.indexOf(x.email) >= 0; }); }
@@ -1215,11 +1278,31 @@
   }
   // the client's own plan, for their page in the dashboard
   function paymentsCard(c) {
-    var mine = paySchedule(true).filter(function (p) { return p.c && p.c.id === c.id; });
-    if (!mine.length) return null;
+    var mine = paySchedule(true).filter(function (p) { var o = p.c || p.cl; return o && o.id === c.id; }), today = ymd(new Date());
+    if (!mine.length && !coach(c).planStop) return null;
+    var futM = mine.filter(function (p) { return p.c && !p.paid && !p.void && p.key >= today; }), futS = mine.filter(function (p) { return p.sched && p.real && p.real.sub; });
+    var subs = futS.map(function (p) { return p.real.sub; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var futAmt = futM.concat(futS).reduce(function (a, p) { return a + p.amount; }, 0), nm = (c.full_name || c.email || 'this client').replace(/^Example:\s*/i, '');
+    var cancelMsg = h('span', { class: 'ad-muted small', role: 'status' });
+    var cancelBtn = futM.length || subs.length ? h('button', { class: 'bt-btn ghost sm ad-cancel-plan', type: 'button', text: 'Cancel future payments', onclick: function () {
+      var n = futM.length + futS.length;
+      if (!window.confirm('Cancel ' + n + ' future payment' + (n === 1 ? '' : 's') + ' (' + money0(futAmt) + ') for ' + nm + '?\n\n' + (subs.length ? 'Stripe will stop charging them straight away. This can’t be undone from here. ' : '') + 'Payments already made stay as they are (nothing is refunded).')) return;
+      if (futM.length) saveCoach(c, { planStop: today });
+      if (!subs.length) return;
+      cancelMsg.textContent = 'Cancelling in Stripe…';
+      sb.auth.getSession().then(function (r) { var tok = r.data && r.data.session && r.data.session.access_token;
+        return fetch('/.netlify/functions/plan-cancel', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ subs: subs }) }); })
+        .then(function (r) { return r.json(); }).then(function (d) { cancelMsg.textContent = d.failed && d.failed.length ? 'Stripe didn’t cancel ' + d.failed.length + ' of them. Try again, or cancel in Stripe.' : 'Cancelled in Stripe ✓'; loadPayments(true); page(); })
+        .catch(function () { cancelMsg.textContent = 'Couldn’t reach Stripe. Try again, or cancel it in Stripe.'; });
+    } }) : null;
+    var stopped = coach(c).planStop ? h('p', { class: 'ad-muted small' }, ['Future plan payments cancelled from ' + new Date(coach(c).planStop + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) + '. ', h('button', { class: 'ad3-link', type: 'button', text: 'Bring them back', onclick: function () { saveCoach(c, { planStop: null }); } })]) : null;
     var live = mine.filter(function (p) { return !p.void; });
     var got = live.filter(function (p) { return p.paid; }).reduce(function (s, p) { return s + p.amount; }, 0), tot = live.reduce(function (s, p) { return s + p.amount; }, 0);
-    return h('div', { class: 'ad-card ad-paycard' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Payments' }), h('span', { class: 'ad-ct-st ' + (got >= tot ? 'signed' : 'draft'), text: money0(got) + ' of ' + money0(tot) })]), payConnLine()].concat(mine.map(payRow)));
+    var paidL = mine.filter(function (p) { return p.paid || p.void; }), schL = mine.filter(function (p) { return !p.paid && !p.void; });
+    return h('div', { class: 'ad-card ad-paycard' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Payments' }), h('span', { class: 'ad-ct-st ' + (got >= tot ? 'signed' : 'draft'), text: money0(got) + ' of ' + money0(tot) })]), payConnLine(),
+      h('h4', { class: 'ad-fk', text: 'Scheduled' + (schL.length ? ' · ' + money0(schL.reduce(function (a, p) { return a + p.amount; }, 0)) : '') })].concat(schL.length ? schL.map(payRow) : [h('p', { class: 'ad-muted', text: 'Nothing still to pay.' })])
+      .concat([cancelBtn ? h('div', { class: 'ad-cancel-row' }, [cancelBtn, cancelMsg]) : null, stopped, h('h4', { class: 'ad-fk', text: 'Paid' + (paidL.length ? ' · ' + money0(got) : '') })])
+      .concat(paidL.length ? paidL.map(payRow) : [h('p', { class: 'ad-muted', text: 'Nothing paid yet.' })]));
   }
   // voided payments: kept on the list (crossed out) but never counted in any total
   function voidedOf(c) { return (c && coach(c).voided) || {}; }
@@ -1237,6 +1320,8 @@
   }
   function paySchedule0() {
     var out = [], used = {};
+    var byEm = {}, planEm = {};
+    S.clients.forEach(function (c) { payEmails(c).forEach(function (e) { byEm[e] = byEm[e] || c; }); });
     S.clients.forEach(function (c) {
       var k = (S.contracts || {})[c.id]; if (!k || (k.status !== 'signed' && k.status !== 'sent')) return;
       var t = (k.signed && k.signed.terms) || k.terms || {}; if (!t.start) return;
@@ -1252,10 +1337,18 @@
         mine.push({ c: c, date: d, key: key, n: i + 1, of: n, amount: Math.round(amt * 100) / 100, paid: !!paid[key], manual: !!paid[key], pending: k.status !== 'signed', plan: t.plan });
       }
       matchPayments(c, mine, used);
+      var stop = coach(c).planStop; if (stop) mine = mine.filter(function (m) { return m.paid || m.key < stop; });
+      payEmails(c).forEach(function (e) { planEm[e] = 1; });
       out.push.apply(out, mine);
     });
     // real payments from Stripe / Shopify that aren't part of a payment plan (course sales etc.)
-    ((S.pay || {}).items || []).forEach(function (x) { if (x.status !== 'paid' || used[x.id] || x.inPayout || x.payout) return; /* Stripe payouts are the same money as the Stripe payments, so never counted twice */ out.push({ c: null, other: (x.name || x.email || 'Payment') + (x.desc ? ' · ' + x.desc : ''), src: x.src, date: new Date(x.date), key: ymd(new Date(x.date)), amount: Number(x.amount) || 0, paid: true, real: x }); });
+    ((S.pay || {}).items || []).forEach(function (x) {
+      var cl = x.email ? byEm[x.email] || null : null, base = { c: null, cl: cl, other: (x.name || x.email || 'Payment') + (x.desc ? ' · ' + x.desc : ''), src: x.src, date: new Date(x.date), key: ymd(new Date(x.date)), amount: Number(x.amount) || 0, real: x };
+      // still to come: Stripe payment plans (skipped for clients whose agreement already lists them) and PayPal's next expected payout
+      if (x.scheduled || (x.lump && x.status === 'pending')) { if (x.scheduled && planEm[x.email]) return; out.push(Object.assign(base, { paid: false, sched: true })); return; }
+      if (x.status !== 'paid' || used[x.id] || x.inPayout || x.payout) return; /* Stripe payouts are the same money as the Stripe payments, so never counted twice */
+      out.push(Object.assign(base, { paid: true }));
+    });
     var me = S.clients.filter(function (c) { return c.id === S.me; })[0];
     ((me && coach(me).income) || []).forEach(function (x, i) { out.push({ c: null, other: x.note || 'Other income', date: new Date(x.date + 'T00:00:00'), key: x.date, amount: Number(x.amount) || 0, paid: true, idx: i }); });
     return out.sort(function (a, b) { return a.date - b.date; });
@@ -1483,31 +1576,30 @@
     for (var dd = 1; dd <= dim; dd++) {
       var key = ymd(new Date(fm.getFullYear(), fm.getMonth(), dd)), ps = monthPays.filter(function (p) { return p.key === key; });
       // Stripe and plan payments one by one; Shopify sales added up into one total for the day
-      var lumpOf = function (g) { return ps.filter(function (p) { return payGroup(p) === g && !p.c; }); };
+      var lumpOf = function (g) { return ps.filter(function (p) { return payGroup(p) === g && !p.c && p.paid; }); };
       var shop = lumpOf('shopify'), pp = lumpOf('paypal'), solo = ps.filter(function (p) { return shop.indexOf(p) < 0 && pp.indexOf(p) < 0; });
       var dayTotal = sum(ps.filter(function (p) { return p.paid; }));
       var chips = solo.map(function (p) {
         var g = payGroup(p), lab = g === 'stripe' || p.c ? payKind(p) : (p.other || '').split(' ')[0];
-        return h('span', { class: 'ad-fin-pay' + (p.paid ? ' paid' : p.key < today ? ' late' : '') + (g ? ' ' + g : '') + (lab === '1:1' ? ' k1' : lab === 'Group' ? ' kg' : ''), title: (p.c ? (p.c.full_name || p.c.email) + ' · payment ' + p.n + ' of ' + p.of : p.other) + ' · ' + money0(p.amount) + (g ? ' · ' + g : '') }, [h('i', { text: lab }), money0(p.amount)]);
+        return h('span', { class: 'ad-fin-pay' + (p.paid ? ' paid' : p.key < today ? ' late' : ' sched') + (g ? ' ' + g : '') + (lab === '1:1' ? ' k1' : lab === 'Group' ? ' kg' : ''), title: (p.paid ? '' : 'Scheduled · ') + (p.c ? (p.c.full_name || p.c.email) + ' · payment ' + p.n + ' of ' + p.of : p.other) + ' · ' + money0(p.amount) + (g ? ' · ' + g : '') }, [h('i', { text: lab }), money0(p.amount)]);
       });
       if (shop.length) chips.push(h('span', { class: 'ad-fin-pay paid shopify sum', title: 'Shopify · ' + money0(sum(shop)) }, [h('i', { text: '$' }), money0(sum(shop))]));
-      if (pp.length) chips.push(h('span', { class: 'ad-fin-pay paid paypal sum', title: 'PayPal · ' + pp.length + ' sale' + (pp.length === 1 ? '' : 's') + ' · ' + money0(sum(pp)) }, [h('i', { text: '$' }), money0(sum(pp))]));
+      if (pp.length) chips.push(h('span', { class: 'ad-fin-pay paid paypal sum', title: 'PayPal payout' + (pp.some(function (p) { return p.real && p.real.estimate; }) ? ' (expected, from your PayPal sales the week before)' : '') + ' · ' + money0(sum(pp)) }, [h('i', { text: '$' }), money0(sum(pp))]));
       grid.appendChild(h('div', { class: 'ad-fin-day' + (key === today ? ' today' : '') + (ps.length ? ' has' : '') }, [h('div', { class: 'ad-fin-dh' }, [h('b', { text: String(dd) }), dayTotal ? h('span', { class: 'ad-fin-dt', text: money0(dayTotal) }) : null])].concat(chips)));
     }
     sec.appendChild(h('div', { class: 'ad-card' }, [h('div', { class: 'ad-ct-top' }, [
       h('button', { class: 'bt-btn ghost sm', type: 'button', text: '‹', 'aria-label': 'Previous month', onclick: function () { S.finMonth = new Date(fm.getFullYear(), fm.getMonth() - 1, 1); page(); } }),
       h('h3', { class: 'ad-h3', text: fm.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ' · ' + money0(sum(monthPays)) }),
       h('button', { class: 'bt-btn ghost sm', type: 'button', text: '›', 'aria-label': 'Next month', onclick: function () { S.finMonth = new Date(fm.getFullYear(), fm.getMonth() + 1, 1); page(); } })]), grid]));
-    var key0 = h('p', { class: 'ad-fin-legend' }, [h('span', { class: 'ad-fin-pay paid stripe k1' }, [h('i', { text: '1:1' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid stripe kg' }, [h('i', { text: 'Group' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid shopify sum' }, [h('i', { text: '$' }), 'Shopify payout']), h('span', { class: 'ad-fin-pay paid paypal sum' }, [h('i', { text: '$' }), 'PayPal']), h('span', { class: 'ad-muted', text: 'The number in each day is everything you earned that day.' })]);
+    var key0 = h('p', { class: 'ad-fin-legend' }, [h('span', { class: 'ad-fin-pay paid stripe k1' }, [h('i', { text: '1:1' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid stripe kg' }, [h('i', { text: 'Group' }), 'Stripe']), h('span', { class: 'ad-fin-pay paid shopify sum' }, [h('i', { text: '$' }), 'Shopify payout']), h('span', { class: 'ad-fin-pay paid paypal sum' }, [h('i', { text: '$' }), 'PayPal payout']), h('span', { class: 'ad-fin-pay sched' }, [h('i', { text: '1:1' }), 'Scheduled']), h('span', { class: 'ad-muted', text: 'The number in each day is everything you earned that day. Shopify and PayPal count on the day they pay you (usually Mondays).' })]);
     sec.lastChild.appendChild(key0);
     // two lists: what clients paid (Stripe, per person) and what landed in your bank (payouts). Earnings only count the first.
     var items0 = (S.pay || {}).items || [];
     var inPd = function (x) { var d = new Date(x.date); return d >= P.from && d < P.to; };
     var sf = items0.filter(function (x) { return x.src === 'Stripe' && x.status === 'paid' && inPd(x); }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     var sfShow = S.sfAll ? sf : sf.slice(0, 12), monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    var po = items0.filter(function (x) { return (x.payout || x.src === 'Shopify payout') && inPd(x); }).map(function (x) { return { date: x.date, amount: Number(x.amount), src: x.src.replace(' payout', ''), st: x.status }; });
-    var ppDays = {}; items0.forEach(function (x) { if (/^PayPal/.test(x.src) && x.status === 'paid' && inPd(x)) { var k = ymd(new Date(x.date)); ppDays[k] = ppDays[k] || { date: x.date, amount: 0, src: 'PayPal', n: 0, st: 'paid' }; ppDays[k].amount += Number(x.amount); ppDays[k].n++; } });
-    po = po.concat(Object.keys(ppDays).map(function (k) { return ppDays[k]; })).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var po = items0.filter(function (x) { return (x.payout || / payout$/.test(x.src)) && inPd(x) && !(x.estimate && x.status !== 'paid'); }).map(function (x) { return { date: x.date, amount: Number(x.amount), src: x.src.replace(' payout', ''), st: x.status, est: x.estimate, n: x.n }; });
+    po = po.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     var poShow = S.poAll ? po : po.slice(0, 12);
     var clientList = h('div', { class: 'ad-card ad-sfeed' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Client payments' }), h('span', { class: 'ad-ct-st signed', text: money0(sf.reduce(function (a, x) { return a + Number(x.amount); }, 0)) + ' · ' + P.label.toLowerCase() })]),
       h('p', { class: 'ad-muted small', text: 'Every Stripe payment ' + (P.k === 'all' ? '' : 'in ' + P.label.toLowerCase().replace(/^the /, '') + ' ') + 'as it came through, newest first.' }),
@@ -1516,14 +1608,22 @@
         return h('div', { class: 'ad-sf-r' }, [h('span', { class: 'ad-fin-pay paid stripe' + (k === '1:1' ? ' k1' : k === 'Group' ? ' kg' : '') }, [h('i', { text: k })]), h('span', { class: 'ad-sf-t' }, [h('b', { text: x.name || x.email || 'Someone' }), h('span', { class: 'ad-muted', text: new Date(x.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (x.desc ? ' · ' + x.desc : '') })]), h('b', { class: 'ad-fin-amt', text: money0(Number(x.amount)) })]); })) : null,
       sf.length > 12 ? h('button', { class: 'ad3-link', type: 'button', text: S.sfAll ? 'Show fewer' : 'Show all ' + sf.length, onclick: function () { S.sfAll = !S.sfAll; page(); } }) : null]);
     var payoutList = h('div', { class: 'ad-card ad-sfeed ad-po' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Payouts to you' }), h('span', { class: 'ad-ct-st sent', text: money0(po.reduce(function (a, x) { return a + x.amount; }, 0)) + ' · ' + P.label.toLowerCase() })]),
-      h('p', { class: 'ad-muted small', text: 'What landed in your bank from Stripe, Shopify and PayPal. The Stripe ones are the same money as your client payments, so they’re never added to your earnings twice.' }),
-      po.length ? h('div', { class: 'ad-sf-l' }, poShow.map(function (x) { return h('div', { class: 'ad-sf-r' }, [h('span', { class: 'ad-fin-pay paid ' + (x.src === 'Stripe' ? 'stripe' : x.src === 'PayPal' ? 'paypal' : 'shopify') + ' sum' }, [h('i', { text: '$' }), x.src]), h('span', { class: 'ad-sf-t' }, [h('b', { text: new Date(x.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) }), h('span', { class: 'ad-muted', text: x.src === 'PayPal' ? x.n + ' sale' + (x.n === 1 ? '' : 's') + ' that day' : x.st === 'paid' ? 'In your bank' : 'On its way' })]), h('b', { class: 'ad-fin-amt', text: money0(x.amount) })]); })) : h('p', { class: 'ad-muted', text: S.pay && S.pay.loading ? 'Checking…' : 'No payouts found yet. (Stripe payouts need “Payouts: read” on your Stripe key; Shopify payouts need one extra Shopify permission.)' }),
+      h('p', { class: 'ad-muted small', text: 'What landed in your bank from Stripe, Shopify and PayPal (Shopify and PayPal weekly, usually Mondays). The Stripe ones are the same money as your client payments, so they’re never added to your earnings twice.' + ((S.pay || {}).paypal && S.pay.paypal.connected && !S.pay.paypal.error ? '' : ' PayPal is worked out from your PayPal sales until PayPal is connected, so it’s before PayPal’s fees.') }),
+      po.length ? h('div', { class: 'ad-sf-l' }, poShow.map(function (x) { return h('div', { class: 'ad-sf-r' }, [h('span', { class: 'ad-fin-pay paid ' + (x.src === 'Stripe' ? 'stripe' : x.src === 'PayPal' ? 'paypal' : 'shopify') + ' sum' }, [h('i', { text: '$' }), x.src]), h('span', { class: 'ad-sf-t' }, [h('b', { text: new Date(x.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) }), h('span', { class: 'ad-muted', text: x.est ? 'Expected · from ' + x.n + ' sale' + (x.n === 1 ? '' : 's') + ' the week before' : x.st === 'paid' ? 'In your bank' : 'On its way' })]), h('b', { class: 'ad-fin-amt', text: money0(x.amount) })]); })) : h('p', { class: 'ad-muted', text: S.pay && S.pay.loading ? 'Checking…' : 'No payouts found yet. (Stripe payouts need “Payouts: read” on your Stripe key; Shopify payouts need one extra Shopify permission.)' }),
       po.length > 12 ? h('button', { class: 'ad3-link', type: 'button', text: S.poAll ? 'Show fewer' : 'Show all ' + po.length, onclick: function () { S.poAll = !S.poAll; page(); } }) : null]);
+    // scheduled: every payment still to come (plans, Stripe subscriptions, PayPal's next payout), plus any that are late
+    var lateFrom = ymd(addDays(now, -60)), soonTo = ymd(addDays(now, 90));
+    var sch = all.filter(function (p) { return !p.paid && p.key >= lateFrom && p.key <= soonTo; });
+    var schShow = S.schAll ? sch : sch.slice(0, 12);
+    var schedList = h('div', { class: 'ad-card ad-sfeed ad-sch' }, [h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: 'Scheduled payments' }), h('span', { class: 'ad-ct-st draft', text: money0(sch.reduce(function (a, p) { return a + p.amount; }, 0)) + ' · next 90 days' })]),
+      h('p', { class: 'ad-muted small', text: 'Payment plans and Stripe subscriptions still to come, soonest first. Late ones stay at the top until they’re paid or voided.' }),
+      sch.length ? h('div', { class: 'ad-sf-l' }, schShow.map(payRow)) : h('p', { class: 'ad-muted', text: S.pay && S.pay.loading ? 'Checking…' : 'Nothing scheduled in the next 90 days.' }),
+      sch.length > 12 ? h('button', { class: 'ad3-link', type: 'button', text: S.schAll ? 'Show fewer' : 'Show all ' + sch.length, onclick: function () { S.schAll = !S.schAll; page(); } }) : null]);
+    sec.appendChild(schedList);
     sec.appendChild(h('div', { class: 'ad-fin-two' }, [clientList, payoutList]));
     sec.appendChild(h('div', { class: 'ad-fin-chk' }, [h('span', { class: 'ad-muted small', text: 'Live from Stripe and Shopify every time you open Finance' + (S.pay && S.pay.at ? ' · checked ' + new Date(S.pay.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : '') + '.' }), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '↻ Check now', onclick: function () { loadPayments(true); page(); } })]));
     // upcoming list
-    var upcoming = all.filter(function (p) { return !p.paid && p.key >= today && inP(p); }).slice(0, 15);
-    if (P.to > now) sec.appendChild(h('div', { class: 'ad-card' }, [h('h3', { class: 'ad-h3', text: 'Coming up · ' + P.label })].concat(upcoming.length ? upcoming.map(payRow) : [h('p', { class: 'ad-muted', text: 'Nothing scheduled. Payment plans show up here once a client has an agreement.' })])));
+    // (the old “Coming up” list now lives in “Scheduled payments” above)
     // other income
     var amt = h('input', { class: 'bt-in sm', type: 'number', min: '0', placeholder: 'Amount (AUD)' }), dt = h('input', { class: 'bt-in sm', type: 'date', value: today }), note = h('input', { class: 'bt-in sm', placeholder: 'What for? e.g. course sale' });
     sec.appendChild(h('div', { class: 'ad-card' }, [h('h3', { class: 'ad-h3', text: 'Add other income' }), h('p', { class: 'ad-muted', text: 'Course sales, workshops, anything outside a payment plan.' }),
@@ -1536,14 +1636,14 @@
   function tile(label, big, sub, col) { return h('div', { class: 'ad-fin-tile', style: '--tc:' + col }, [h('span', { class: 'ad-fk', text: label }), h('b', { text: big }), h('span', { class: 'ad-muted', text: sub })]); }
   function payRow(p) {
     var today = ymd(new Date());
-    var vb = (p.c || p.real) ? h('button', { class: 'bt-btn ghost sm ad-void-btn', type: 'button', text: p.void ? 'Un-void' : 'Void', title: p.void ? 'Count this payment again' : 'Mark as voided so it doesn’t count', onclick: function () { toggleVoid(p); } }) : null;
+    var vb = (p.c || p.real) && !p.sched ? h('button', { class: 'bt-btn ghost sm ad-void-btn', type: 'button', text: p.void ? 'Un-void' : 'Void', title: p.void ? 'Count this payment again' : 'Mark as voided so it doesn’t count', onclick: function () { toggleVoid(p); } }) : null;
     if (p.void) return h('div', { class: 'ad-fin-row voided' }, [p.c ? photoBox(p.c, 'xs') : h('span', { class: 'ad-photo xs', text: '＋' }),
       h('div', { class: 'ad-fin-rt' }, [h('b', { text: p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.other }), h('span', { class: 'ad-muted', text: p.date.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · voided, not counted' })]),
       h('b', { class: 'ad-fin-amt', text: money0(p.amount) }), h('span', { class: 'ad-pay-st void', text: 'Voided' }), vb]);
-    return h('div', { class: 'ad-fin-row' + (p.key < today && !p.paid ? ' late' : '') + (p.flag && p.flag.status === 'failed' ? ' failed' : '') }, [p.c ? photoBox(p.c, 'xs') : h('span', { class: 'ad-photo xs', text: '＋' }),
-      h('div', { class: 'ad-fin-rt' }, [h('b', { text: p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.other }), h('span', { class: 'ad-muted', text: p.date.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (p.c ? ' · payment ' + p.n + ' of ' + p.of : '') + (p.pending ? ' · agreement not signed yet' : '') })]),
+    return h('div', { class: 'ad-fin-row' + (p.key < today && !p.paid ? ' late' : '') + (p.flag && p.flag.status === 'failed' ? ' failed' : '') }, [p.c ? photoBox(p.c, 'xs') : p.cl ? photoBox(p.cl, 'xs') : h('span', { class: 'ad-photo xs', text: '＋' }),
+      h('div', { class: 'ad-fin-rt' }, [h('b', { text: p.c ? (p.c.full_name || p.c.email).replace(/^Example:\s*/i, '') : p.cl ? (p.cl.full_name || p.cl.email).replace(/^Example:\s*/i, '') : p.other }), h('span', { class: 'ad-muted', text: p.date.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (p.c ? ' · payment ' + p.n + ' of ' + p.of : p.cl && p.real && p.real.desc ? ' · ' + p.real.desc : '') + (p.pending ? ' · agreement not signed yet' : '') })]),
       h('b', { class: 'ad-fin-amt', text: money0(p.amount) }),
-      p.c ? h('span', { class: 'ad-pay-st ' + payStatus(p).cls, text: payStatus(p).text }) : p.real ? h('span', { class: 'ad-pay-st paid', text: '✓ ' + p.src }) : null,
+      p.c ? h('span', { class: 'ad-pay-st ' + payStatus(p).cls, text: payStatus(p).text }) : p.sched ? h('span', { class: 'ad-pay-st ' + (p.key < today ? 'late' : 'up'), text: p.real && p.real.estimate ? 'Expected · PayPal' : p.key < today ? 'Late · ' + p.src : 'Scheduled · ' + p.src }) : p.real ? h('span', { class: 'ad-pay-st paid', text: '✓ ' + p.src }) : null,
       p.c && !p.auto ? h('button', { class: 'bt-btn ' + (p.paid ? 'ghost' : 'lime') + ' sm', type: 'button', text: p.paid ? 'Undo' : 'Mark received', onclick: function () { var pays = Object.assign({}, coach(p.c).payments || {}); if (pays[p.key]) delete pays[p.key]; else pays[p.key] = Date.now(); saveCoach(p.c, { payments: pays }); } }) : null, vb]);
   }
 
@@ -1626,6 +1726,8 @@
      off = they've done it (faded). "Retire" sets them to past and fades every tag. */
   var TAG_LIST = [['Founding Member', '#F2B632'], ['1:1', '#F4C2F7'], ['Group', '#BFE3A0'], ['ECT', '#BFD7F2'], ['Kylie ECT', '#D9C8F5'], ['PRAC', '#FFC9A3'], ['Money Magic', '#F1F9A6']];
   function tagColor(t) { var m = TAG_LIST.filter(function (x) { return x[0].toLowerCase() === String(t).toLowerCase(); })[0]; return m ? m[1] : '#F1F9A6'; }
+  var RE_ONE = /^(1\s*[:：\-]\s*1|one\s*(to|-|on)\s*one|private)$/i, RE_GRP = /^group$/i;
+  function hasTag(c, re) { return metaOf(c).tags.some(function (x) { return x.on !== false && re.test(String(x.t || '').trim()); }); }
   function metaOf(c) { var o = c.invite || c; return { status: o.status || 'current', tags: Array.isArray(o.tags) ? o.tags : [] }; }
   function metaReady() { return S.clients.some(function (c) { return 'tags' in c; }) || (S.invites || []).some(function (i) { return 'tags' in i; }); }
   function tagPills(c, small) {
@@ -1864,7 +1966,7 @@
     })) : null;
     S.filter = 'all';
     filters = h('div', { class: 'ad-filtwrap' }, [h('details', { class: 'ad2-filt', open: S.stf !== 'current' || S.tagf ? 'open' : null }, [h('summary', { text: 'More filters' + (S.tagf ? ' · ' + S.tagf : '') }), stchips, tagchips])]);
-    var cards = list.map(function (c) {
+    var cardFor = function (c) {
       var act = S.activity[c.id] || [], avail = toolsFor(c);
       var used = avail.filter(function (t) { return act.some(function (a) { return a.key === t.key; }); });
       var last = act.reduce(function (m, a) { return a.updated_at > m ? a.updated_at : m; }, '');
@@ -1876,7 +1978,7 @@
             h('span', { class: 'ad-name', text: c.full_name || c.email }),
             h('span', { class: 'ad-muted', text: c.full_name ? c.email : '' })
           ]),
-          h('span', { class: 'ad-badge ' + (c.is_admin ? 'me' : c.tier), text: c.is_admin ? 'You' : c.tier === 'private' ? '1:1' : 'Self-paced' })
+          h('span', { class: 'ad-badge ' + (c.is_admin ? 'me' : hasTag(c, RE_ONE) || (c.tier === 'private' && !hasTag(c, RE_GRP)) ? 'private' : hasTag(c, RE_GRP) ? 'group' : c.tier), text: c.is_admin ? 'You' : hasTag(c, RE_ONE) || (c.tier === 'private' && !hasTag(c, RE_GRP)) ? '1:1' : hasTag(c, RE_GRP) ? 'Group' : 'Self-paced' })
         ]),
         h('div', { class: 'ad-prog' }, [h('div', { class: 'ad-bar' }, [h('div', { class: 'ad-barfill', style: 'width:' + Math.round(100 * used.length / avail.length) + '%' })]), h('span', { class: 'ad-prog-l', text: used.length + '/' + avail.length + ' tools' })]),
         h('div', { class: 'ad-dots', 'aria-hidden': 'true' }, avail.map(function (t) { return h('span', { class: 'ad-tdot' + (used.indexOf(t) >= 0 ? ' on' : ''), style: used.indexOf(t) >= 0 ? 'background:' + t.color : '', title: t.name }); })),
@@ -1886,25 +1988,32 @@
         c.tier === 'private' ? checkInList(c) : null,
         tagPills(c, true)
       ])]);
-    });
+    };
+    var cards = list.map(cardFor);
     // added in "Add a client" but not logged in yet: so she can set up their agreement before they arrive
     var joined = {}; S.clients.forEach(function (c) { joined[String(c.email || '').toLowerCase()] = 1; });
     var waiting = (S.invites || []).filter(function (i) { return !joined[String(i.email).toLowerCase()]; }).filter(function (i) {
       var f = S.filter === 'all' || (S.filter !== 'me' && i.tier === S.filter); return f && passMeta(inviteClient(i)) && (!q || (i.email + ' ' + (i.full_name || '')).toLowerCase().indexOf(q) >= 0); });
-    var wcards = waiting.map(function (i) {
+    var wcardFor = function (i) {
       var st = i.contract ? (i.contract_status === 'sent' ? 'Agreement ready to sign' : 'Agreement draft') : (i.tier === 'private' ? 'No agreement yet' : '');
       return h('button', { class: 'ad-client ad-waiting', onclick: function () { S.open = inviteClient(i); page(); window.scrollTo(0, 0); } }, [h('div', { class: 'ad-client-b' }, [
         h('div', { class: 'ad-cn' }, [h('div', { class: 'ad-cn-t' }, [h('span', { class: 'ad-name', text: i.full_name || i.email }), h('span', { class: 'ad-muted', text: i.full_name ? i.email : '' })]),
-          h('span', { class: 'ad-badge ' + i.tier, text: i.tier === 'private' ? '1:1' : 'Self-paced' })]),
+          (function () { var ic = inviteClient(i), one = hasTag(ic, RE_ONE) || (i.tier === 'private' && !hasTag(ic, RE_GRP)), grp = hasTag(ic, RE_GRP); return h('span', { class: 'ad-badge ' + (one ? 'private' : grp ? 'group' : i.tier), text: one ? '1:1' : grp ? 'Group' : 'Self-paced' }); })()]),
         h('span', { class: 'ad-meta' }, [h('span', { class: 'ad-live' }), 'Added ' + when(i.created_at) + ' · hasn’t logged in yet']),
         st ? h('div', { class: 'ad-flags' }, [h('span', { class: 'ad-flag' + (i.contract_status === 'sent' ? ' win' : ' warn'), text: (i.contract_status === 'sent' ? '✓ ' : '') + st })]) : null,
         tagPills(inviteClient(i), true)
       ])]);
-    });
+    }, wcards = waiting.map(wcardFor);
     // compact rows for the lists you don't need as often
     var row = function (c, sub, flag, onclick) { return h('button', { class: 'ad-crow', type: 'button', onclick: onclick || function () { openClient(c); } }, [photoBox(c, 'xs'), h('span', { class: 'ad-crow-t' }, [h('b', { text: (c.full_name || c.email).replace(/^Example:\s*/i, '') }), h('span', { class: 'ad-muted', text: sub })]), flag || null, h('span', { class: 'ad-crow-go', 'aria-hidden': 'true', text: '›' })]); };
-    var ones = list.filter(function (c) { return !c.is_admin && c.tier === 'private'; }).map(function (c) { return cards[list.indexOf(c)]; });
-    var selfs = list.filter(function (c) { return !c.is_admin && c.tier !== 'private'; }), mine = list.filter(function (c) { return c.is_admin; });
+    // 1:1 = a 1:1 client, or anyone tagged 1:1 (in it now). Group = anyone tagged Group, in their own section under the 1:1s.
+    var oneC = list.filter(function (c) { return !c.is_admin && (hasTag(c, RE_ONE) || (c.tier === 'private' && !hasTag(c, RE_GRP))); }), grpC = list.filter(function (c) { return !c.is_admin && hasTag(c, RE_GRP); });
+    var ones = oneC.map(function (c) { return cards[list.indexOf(c)]; }), groups = grpC.map(function (c) { return oneC.indexOf(c) >= 0 ? cardFor(c) : cards[list.indexOf(c)]; });
+    // 1:1 and Group clients you've added who haven't logged in yet sit with the others in the main area (marked "hasn't logged in yet")
+    var wOne = [], wGrp = [];
+    waiting.forEach(function (i, k) { var ic = inviteClient(i), one = hasTag(ic, RE_ONE) || (i.tier === 'private' && !hasTag(ic, RE_GRP)), grp = hasTag(ic, RE_GRP); if (one) { ones.push(wcards[k]); wOne.push(i); } if (grp) { groups.push(one ? wcardFor(i) : wcards[k]); wGrp.push(i); } });
+    waiting = waiting.filter(function (i) { return wOne.indexOf(i) < 0 && wGrp.indexOf(i) < 0; });
+    var selfs = list.filter(function (c) { return !c.is_admin && oneC.indexOf(c) < 0 && grpC.indexOf(c) < 0; }), mine = list.filter(function (c) { return c.is_admin; });
     var waitRows = waiting.map(function (i) {
       var st = i.contract ? (i.contract_status === 'sent' ? 'Agreement ready' : 'Agreement draft') : (i.tier === 'private' ? 'No agreement yet' : '');
       return row(inviteClient(i), (i.tier === 'private' ? '1:1' : 'Self-paced') + ' · added ' + when(i.created_at), st ? h('span', { class: 'ad-flag' + (i.contract_status === 'sent' ? ' win' : ' warn'), text: st }) : null, function () { S.open = inviteClient(i); page(); window.scrollTo(0, 0); });
@@ -1915,7 +2024,9 @@
       h('div', { class: 'ad-cl-lay' }, [
         h('div', { class: 'ad-cl-main' }, [h('div', { class: 'ad-cl-srch' }, [search, filters]),
           h('div', { class: 'ad-ct-top ad-ones-h' }, [h('h2', { class: 'ad-h2', text: 'Your 1:1 clients' }), h('span', { class: 'ad-ct-st signed', text: String(ones.length) })]),
-          ones.length ? h('div', { class: 'ad-grid ad-ones' }, ones) : h('p', { class: 'ad-card ad-muted', text: q ? 'No 1:1 clients match that.' : 'No 1:1 clients in the app yet.' })]),
+          ones.length ? h('div', { class: 'ad-grid ad-ones' }, ones) : h('p', { class: 'ad-card ad-muted', text: q ? 'No 1:1 clients match that.' : 'No 1:1 clients in the app yet.' }),
+          h('div', { class: 'ad-ct-top ad-ones-h ad-grp-h' }, [h('h2', { class: 'ad-h2', text: 'Your Group clients' }), h('span', { class: 'ad-ct-st signed', text: String(groups.length) })]),
+          groups.length ? h('div', { class: 'ad-grid ad-ones ad-grps' }, groups) : h('p', { class: 'ad-card ad-muted', text: q ? 'No Group clients match that.' : 'Tag someone “Group” and they show up here.' })]),
         h('aside', { class: 'ad-cl-side' }, [coachHome(), winsCol()])]),
       h('div', { class: 'ad-cl-two' }, [
         listCard('Waiting to log in', 'Added, but they haven’t opened the app yet. Tap one to set up their agreement before they arrive.', waitRows, 'Nobody waiting.'),
@@ -2353,9 +2464,9 @@
   // their tasking from your calls (what they see in their app), with their ticks
   function theirTasks(c, all) {
     var done = ((all['cmn-1to1-dashboard'] || {}).tasksDone) || {}, k = (S.contracts || {})[c.id], notes = ((((k || {}).terms || {}).call || {}).notes) || {}, out = [];
-    Object.keys(notes).forEach(function (key) { (notes[key].todo || []).forEach(function (t, i) { out.push({ text: t, at: notes[key].start, done: !!done[key + '-' + i], shared: true }); }); });
+    Object.keys(notes).forEach(function (key) { (notes[key].todo || []).forEach(function (t, i) { out.push({ text: t, at: notes[key].start, key: key, done: !!done[key + '-' + i], shared: true }); }); });
     var ses = coach(c).sessions || {};
-    Object.keys(ses).forEach(function (key) { if (notes[key] || !ses[key] || !ses[key].summary) return; readSummary(ses[key].summary).steps.filter(function (x) { return !isCoachName(x.who); }).forEach(function (x) { out.push({ text: x.text, at: ses[key].at || '', done: false, shared: false }); }); });
+    Object.keys(ses).forEach(function (key) { if (notes[key] || !ses[key] || !ses[key].summary) return; var at = sesAt(c, key); readSummary(ses[key].summary).steps.filter(function (x) { return !isCoachName(x.who); }).forEach(function (x) { out.push({ text: x.text, at: at ? new Date(at).toISOString() : '', key: key, done: false, shared: false }); }); });
     return out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
   }
   // every program they've been in, oldest first
@@ -2377,8 +2488,11 @@
   function coachBrief(c, all, d, upTo, tasks) {
     if (c.is_admin || c.tier !== 'private') return null;
     var first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0], co = coach(c), g = ((all['cmn-1to1-dashboard'] || {}).goals) || null;
-    var ses = co.sessions || {}, keys = Object.keys(ses).filter(function (k) { return ses[k] && ses[k].summary; }).sort(function (a, b) { return String((ses[b] || {}).at || '').localeCompare(String((ses[a] || {}).at || '')); });
-    var newest = keys.reduce(function (m, k) { return Math.max(m, Number(ses[k].recapAt || 0) || Date.parse(ses[k].at || 0) || 0); }, 0);
+    // the latest 1:1 call first (by when it happened), group calls left out
+    var grpEv = {}; ((S.cal || {}).events || []).forEach(function (e) { if (isGroupEv(e)) grpEv[e.id] = 1; });
+    var ses = co.sessions || {}, keys = Object.keys(ses).filter(function (k) { return ses[k] && ses[k].summary && !grpEv[k] && sesAt(c, k) <= Date.now() + 864e5; }).sort(function (a, b) { return sesAt(c, b) - sesAt(c, a); });
+    var newest = keys.reduce(function (m, k) { return Math.max(m, Number(ses[k].recapAt || 0) || sesAt(c, k) || 0); }, 0);
+    var lastAt = keys[0] ? sesAt(c, keys[0]) : 0, calReady = S.cal && !S.cal.loading;
     var tDone = tasks.filter(function (x) { return x.done; }).length;
     var facts = { goals: g, upTo: upTo, tasking: tDone + ' of ' + tasks.length + ' tasks ticked off' + (tasks.length ? ' (still open: ' + tasks.filter(function (x) { return !x.done; }).slice(0, 4).map(function (x) { return x.text; }).join('; ') + ')' : ''), hours: (function () { var p = sessionPlan(c); return (p.used || 0) + ' of ' + p.total + ' hours used'; })() };
     var br = co.brief || null, box = h('div', { class: 'ad-card ad3-brief' });
@@ -2398,28 +2512,37 @@
       var mineT = R ? R.steps.filter(function (x) { return isCoachName(x.who); }).map(function (x) { return x.text; }) : [];
       var plain = function () { var ov = R && R.overview ? (String(R.overview).match(/[^.!?]+[.!?]+/g) || [String(R.overview)]).slice(0, 2).join(' ').trim() : '';
         return { v: 2, recap: ov || (keys[0] ? 'See your last call summary on this page.' : 'No call yet: use the first call to set their goals and plan.'), accountable: openT.slice(0, 4), mine: mineT.slice(0, 3), focus: g ? '' : 'Ask them to fill in “Tell me about your goals” in their app.' }; };
-      if (isPlay() || (window.BT_CONFIG || {}).aiEnabled === false) { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true }) }); return; }
+      if (isPlay() || (window.BT_CONFIG || {}).aiEnabled === false) { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true, call: keys[0] || '' }) }); return; }
       if (btn) { btn.disabled = true; btn.textContent = 'Thinking…'; }
       var prevOpen = (br && br.v === 2 ? (br.accountable || []).concat(br.mine || []) : []).filter(function (t) { return !tickOf(c, t); });
       var prompt = 'You are helping Savannah, an NLP coach, pick up where she left off with her 1:1 client ' + first + '. Write to Savannah in plain, direct Australian English, short like a note to herself. Leave out anything about health, diagnoses or trauma. Reply with ONLY JSON: {"recap": "a quick memory jog of the last call, only what she needs to pick up where she left off: the thread they were on, the breakthrough or block, what was agreed. 2 to 3 short sentences.", "accountable": ["up to 4 things ' + first + ' committed to doing this week that Sav should check in on and hold them accountable to, short"], "mine": ["up to 3 things Sav said she would do or follow up on for them, short"], "focus": "one sentence: where to take the next call", "done": ["copy, word for word, any of the OPEN ITEMS FROM BEFORE that the last call summary says are now done"]}.\n\nOPEN ITEMS FROM BEFORE: ' + JSON.stringify(prevOpen) + '\n\nTHEIR GOALS:\n' + JSON.stringify(g || 'not filled in yet') + '\n\nTHEIR TASKS NOT TICKED OFF YET: ' + JSON.stringify(openT.slice(0, 8)) + '\nTASKS TICKED OFF: ' + tDone + '\n\nLAST CALL SUMMARY:\n' + (keys[0] ? String(ses[keys[0]].summary).slice(0, 8000) : 'none yet') + (keys[1] ? '\n\nTHE CALL BEFORE THAT (for context only):\n' + String(ses[keys[1]].summary).slice(0, 2500) : '');
       sb.auth.getSession().then(function (r) { var tok = r.data && r.data.session && r.data.session.access_token; return fetch('/.netlify/functions/ai', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ json: true, prompt: prompt }) }); })
         .then(function (x) { return x.json(); }).then(function (dd) { var J = (dd && dd.json) || {}, A = function (a) { return (Array.isArray(a) ? a : []).map(function (x) { return String(x || '').trim(); }).filter(Boolean); };
           var tk = Object.assign({}, coach(c).ticks || {}); A(J.done).forEach(function (t) { if (prevOpen.some(function (p) { return tickKey(p) === tickKey(t); })) tk[tickKey(t)] = { at: Date.now(), auto: true, call: keys[0] }; });
-          saveCoach(c, { ticks: tk, brief: J.recap ? { v: 2, recap: String(J.recap), accountable: A(J.accountable).slice(0, 4), mine: A(J.mine).slice(0, 3), focus: String(J.focus || ''), at: Date.now() } : Object.assign(plain(), { at: Date.now() }) }); })
-        .catch(function () { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true }) }); });
+          saveCoach(c, { ticks: tk, brief: J.recap ? { v: 2, recap: String(J.recap), accountable: A(J.accountable).slice(0, 4), mine: A(J.mine).slice(0, 3), focus: String(J.focus || ''), at: Date.now(), call: keys[0] || '' } : Object.assign(plain(), { at: Date.now(), call: keys[0] || '' }) }); })
+        .catch(function () { saveCoach(c, { brief: Object.assign(plain(), { at: Date.now(), plain: true, call: keys[0] || '' }) }); });
     };
     S.briefTried = S.briefTried || {};
-    if ((!br || br.v !== 2 || (newest && newest > br.at)) && !S.briefTried[c.id]) { S.briefTried[c.id] = 1; setTimeout(function () { gen(null); }, 50); }
+    if (calReady && (!br || br.v !== 2 || (newest && newest > br.at) || (keys[0] && br.call !== keys[0])) && !S.briefTried[c.id]) { S.briefTried[c.id] = 1; setTimeout(function () { gen(null); }, 50); }
     var rb = h('button', { class: 'ad3-link', type: 'button', text: '↻ Refresh', onclick: function (e) { gen(e.target); } });
     box.appendChild(h('div', { class: 'ad-ct-top' }, [h('span', { class: 'ad3-k', text: '🧭 Before your next call with ' + first }), rb]));
     var row = function (ic, k, t) { return t ? h('div', { class: 'ad3-br' }, [h('span', { class: 'ad3-br-ic', 'aria-hidden': 'true', text: ic }), h('div', null, [h('b', { text: k }), h('p', { text: t })])]) : null; };
     var lrow = function (ic, k, arr, empty) { return h('div', { class: 'ad3-br' }, [h('span', { class: 'ad3-br-ic', 'aria-hidden': 'true', text: ic }), h('div', null, [h('b', { text: k }), arr && arr.length ? h('ul', { class: 'ad3-br-l ad-ticks' }, arr.map(function (t) { return tickItem(c, t); })) : h('p', { class: 'ad-muted', text: empty })])]); };
-    var ok = br && br.v === 2;
+    var ok = br && br.v === 2 && (!keys[0] || br.call === keys[0] || !calReady);
+    var lastLbl = lastAt ? 'Last call · ' + new Date(lastAt).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ', in a nutshell' : 'Last call, in a nutshell';
+    // still open from earlier calls: their tasks and your follow-ups from before the last call, not ticked yet
+    var shown = {}; (ok ? (br.accountable || []).concat(br.mine || []) : []).forEach(function (t) { shown[tickKey(t)] = 1; });
+    var earlier = [], seenE = {};
+    tasks.forEach(function (x) { var k = tickKey(x.text); if (x.done || tickOf(c, x.text) || shown[k] || seenE[k] || x.key === keys[0] || (lastAt && Date.parse(x.at || 0) >= lastAt - 36e5)) return; seenE[k] = 1; earlier.push({ text: x.text, who: first, at: x.at }); });
+    loopsOf(c).forEach(function (l) { var k = tickKey(l.text); if (l.done || shown[k] || seenE[k] || l.src === keys[0]) return; seenE[k] = 1; earlier.push({ text: l.text, who: 'You', at: l.at ? new Date(l.at).toISOString() : '' }); });
+    var earlierBox = earlier.length ? h('div', { class: 'ad3-br ad3-br-earlier' }, [h('span', { class: 'ad3-br-ic', 'aria-hidden': 'true', text: '🧵' }), h('div', null, [h('b', { text: 'Still open from earlier calls' }),
+      h('ul', { class: 'ad3-br-l ad-ticks' }, earlier.slice(0, 10).map(function (x) { var li = tickItem(c, x.text); var sp = li.querySelector('span'); if (sp) sp.insertBefore(h('em', { class: 'ad3-br-who', text: x.who + (x.at ? ' · ' + new Date(x.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '') + ' · ' }), sp.firstChild); return li; })),
+      earlier.length > 10 ? h('p', { class: 'ad-muted small', text: '+ ' + (earlier.length - 10) + ' more in Open loops' }) : null])]) : null;
     box.appendChild(h('div', { class: 'ad3-brs' }, ok ? [
-      row('🧠', 'Last call, in a nutshell', br.recap),
+      row('🧠', lastLbl, br.recap),
       lrow('✅', 'Keep ' + first + ' accountable to', br.accountable, 'Nothing open from last call.'),
       lrow('📌', 'You said you’d', br.mine, 'Nothing on your list for them.'),
-      br.focus ? row('💡', 'Take the next call here', br.focus) : null] : [h('p', { class: 'ad-muted', text: 'Putting it together…' })]));
+      br.focus ? row('💡', 'Take the next call here', br.focus) : null, earlierBox] : [h('p', { class: 'ad-muted', text: 'Putting it together from your last call…' })]));
     box.appendChild(h('p', { class: 'ad-muted small', text: (br ? 'Updated ' + when(new Date(br.at).toISOString()) + ' · ' : '') + tDone + ' of ' + tasks.length + ' tasks ticked off in their app · ' + facts.hours }));
     return box;
   }
@@ -2428,9 +2551,10 @@
   function clientDash(c, d, all, rowBy, back, viewHref, sections) {
     var first = (c.full_name || c.email).replace(/^Example:\s*/i, '').split(' ')[0], tz = tzOf(c);
     S.cx = S.cx || {}; var ox = S.cx[c.id] = S.cx[c.id] || {};
+    if (ox.pay === undefined) ox.pay = true; // their payments (paid + scheduled) show on their page by default
     var toggle = function (k) { return function () { ox[k] = !ox[k]; page(); }; };
     // money, visual
-    var pays = paySchedule(true).filter(function (p) { return p.c && p.c.id === c.id && !p.void; }), today = ymd(new Date());
+    var pays = paySchedule(true).filter(function (p) { var o = p.c || p.cl; return o && o.id === c.id && !p.void; }), today = ymd(new Date());
     var paid = pays.filter(function (p) { return p.paid; }).reduce(function (a, p) { return a + p.amount; }, 0), tot = pays.reduce(function (a, p) { return a + p.amount; }, 0), left = Math.max(0, tot - paid);
     var late = pays.filter(function (p) { return !p.paid && (p.key < today || (p.flag && /failed|overdue/.test(p.flag.status))); }), nextP = pays.filter(function (p) { return !p.paid && p.key >= today; })[0];
     var viaStripe = pays.filter(function (p) { return p.paid && p.auto; }).slice(-1)[0], pct = tot ? Math.round(100 * paid / tot) : 0;
@@ -2725,7 +2849,7 @@
     // tap a package and the whole agreement fills itself in (sessions, length, payment options and prices)
     if (C.PRESET_ORDER) card.appendChild(h('div', { class: 'ad-ct-presets' }, [h('span', { class: 'ad-fk', text: 'Start from a package' })].concat(C.PRESET_ORDER.map(function (k) {
       var P = C.PRESETS[k];
-      return h('button', { class: 'ad-ct-pre' + (t.preset === k ? ' on' : ''), type: 'button', 'aria-pressed': t.preset === k ? 'true' : 'false', onclick: function () { S.ctDraft[c.id] = C.applyPreset(read(), k); page(); } }, [h('b', { text: P.label }), h('span', { text: P.full ? '$' + P.full.toLocaleString('en-AU') + ' or 4 × $' + P.each.toLocaleString('en-AU') : P.monthly ? '$' + P.monthly + ' a month' : 'Breakthrough prices' })]);
+      return h('button', { class: 'ad-ct-pre' + (t.preset === k ? ' on' : ''), type: 'button', 'aria-pressed': t.preset === k ? 'true' : 'false', onclick: function () { S.ctDraft[c.id] = C.applyPreset(read(), k); page(); } }, [h('b', { text: P.label }), h('span', { text: P.full ? '$' + P.full.toLocaleString('en-AU') + ' or 4 × $' + P.each.toLocaleString('en-AU') : P.monthly ? '$' + P.monthly + ' a month' : P.weekly ? P.payments + ' × $' + P.weekly + ' weekly' : 'Breakthrough prices' })]);
     }))));
     card.appendChild(h('div', { class: 'ad-ct-form' }, [
       h('label', { class: 'ad-field' }, ['Package', pkg]),

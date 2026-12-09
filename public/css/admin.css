@@ -1199,3 +1199,16 @@ ul.ad-ticks{list-style:none;padding-left:0!important;margin:4px 0 0}
 .ad-tk.done .ad-tk-b{background:#5BA86B;border-color:#5BA86B}
 .ad-tk.done>span{text-decoration:line-through;color:#8A7A77}
 .ad-tk-auto{font-style:normal;font-size:11.5px;color:#2D6A22;display:inline-block;text-decoration:none}
+
+/* scheduled payments: dashed, so they read as still to come */
+.ad-fin-pay.sched{background:#fff;border:1.5px dashed #4E0C08;color:#4E0C08}
+.ad-fin-pay.sched.stripe,.ad-fin-pay.sched.paypal,.ad-fin-pay.sched.shopify{box-shadow:none}
+.ad-sch .ad-fin-row{padding:8px 0}
+.ad-paycard .ad-fk{margin:14px 0 4px}
+.ad-cancel-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+.ad-cancel-plan{border-color:#A8231F!important;color:#A8231F!important}
+
+.ad3-br-earlier{grid-column:1/-1}
+.ad3-br-who{font-style:normal;font-weight:600;color:#A8231F;font-size:12.5px}
+.ad-grp-h{margin-top:22px}
+.ad-badge.group{background:#CDEBB8;color:#1F1412}

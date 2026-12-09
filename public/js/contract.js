@@ -27,9 +27,10 @@
     group: { label: 'Group', package: 'Group', ongoing: true, months: 0, group: { n: 2, per: 'Week' }, one: { n: 0, per: 'Week' }, plans: ['monthly', 'bespoke'], monthly: 799 },
     starter: { label: 'Starter · 4 hours', package: 'Starter', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 4, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 4800, each: 1200 },
     momentum: { label: 'Momentum · 8 hours', package: 'Momentum', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 8, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 6800, each: 1700 },
-    allin: { label: 'All in · 12 hours', package: 'All in', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 12, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 8800, each: 2200 }
+    allin: { label: 'All in · 12 hours', package: 'All in', months: 4, weeks: 17, group: { n: 2, per: 'Week' }, one: { n: 12, per: '4 months' }, plans: ['full', 'in4', 'bespoke'], full: 8800, each: 2200 },
+    private6: { label: 'Private · 6 months weekly', package: 'Private 6 months', months: 6, weeks: 26, noGroup: true, group: { n: 0, per: 'Week' }, one: { n: 1, per: 'Week' }, plans: ['weekly', 'bespoke'], weekly: 577, payments: 26 }
   };
-  var PRESET_ORDER = ['breakthrough', 'group', 'starter', 'momentum', 'allin'];
+  var PRESET_ORDER = ['breakthrough', 'group', 'starter', 'momentum', 'allin', 'private6'];
   // what booking the 1:1 hours looks like when they're spread across the package
   var FLEX_NOTE = 'Book your 1:1 hours whenever you like across the package. A call can be up to 2 hours. Please book at least 24 hours ahead (a week ahead is preferred), and short-notice bookings can’t always be honoured.';
   function presetOf(t) { return PRESETS[(t || {}).preset] || null; }
@@ -42,6 +43,7 @@
       out.full = { label: 'Pay in full', line: 'Pay in full: ' + money(p.full), desc: 'One payment. Total: ' + money(p.full) + '.', total: p.full };
       out.in4 = { label: 'Pay in 4', line: 'Pay in 4: ' + money(p.each) + ' per month', desc: '4 monthly payments over 4 months, then they stop. Total: ' + money(p.each * 4) + '.', total: p.each * 4 };
     }
+    if (p.weekly) out.weekly = { label: 'Weekly', line: 'Weekly: ' + money(p.weekly) + ' per week', desc: p.payments + ' weekly payments over ' + (p.months || 6) + ' months, then they stop. Total: ' + money(p.weekly * p.payments) + '.', total: p.weekly * p.payments };
     if (p.monthly) out.monthly = { label: 'Monthly', line: 'Monthly: ' + money(p.monthly) + ' per month', desc: 'Month to month until either party ends it in writing.', total: 0 };
     return out;
   }
@@ -227,9 +229,9 @@
   function applyPreset(t, k) {
     var p = PRESETS[k]; if (!p) return t;
     var o = Object.assign({}, t, { preset: k, package: p.package, programs: ['Breakthrough'], group: Object.assign({}, p.group), one: Object.assign({}, p.one), weeks: p.weeks || t.weeks || 8, months: p.months || 0, ongoing: !!p.ongoing });
-    var PL = plansFor(o); if (!PL[o.plan]) o.plan = p.plans[0] === 'monthly' ? 'monthly' : 'in4';
+    var PL = plansFor(o); if (!PL[o.plan]) o.plan = p.plans[0] === 'monthly' ? 'monthly' : p.plans[0] === 'weekly' ? 'weekly' : 'in4';
     o.amount = (PL[o.plan] && PL[o.plan].total) || (p.monthly ? 0 : o.amount);
-    o.inclusions = Object.assign({}, o.inclusions || {}, { privateChat: !!Number(p.one.n), groupChats: true, modules: true });
+    o.inclusions = Object.assign({}, o.inclusions || {}, { privateChat: !!Number(p.one.n), groupChats: !p.noGroup, modules: true });
     return o;
   }
   window.BT_CONTRACT = { PRESETS: PRESETS, PRESET_ORDER: PRESET_ORDER, plansFor: plansFor, applyPreset: applyPreset, isFlex: isFlex, FLEX_NOTE: FLEX_NOTE, PLANS: PLANS, PROGRAMS: PROGRAMS, INCL: INCL, CONSENTS: CONSENTS, defaults: defaults, render: render, money: money, fmtDate: fmtDate, planLines: planLines };

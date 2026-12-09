@@ -147,7 +147,7 @@ exports.handler = async () => {
     for (const job of preps) {
       const n = past.filter(c => c.kind === '1:1' && c.who.some(p => p.id === job.p.id)).length;
       job.skip = !n;
-      if (!job.skip) job.pace = await paceFor(job.p.id, n).catch(() => null);
+      if (!job.skip) { const ct = (contracts || []).filter(c => c.user_id === job.p.id)[0]; job.pace = await paceFor(job.p.id, n, null, (ct && ct.terms && ct.terms.call) || null).catch(() => null); }
       if (!job.pace) job.skip = true;
     }
   }

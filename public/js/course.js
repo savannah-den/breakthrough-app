@@ -422,7 +422,7 @@
     }
     // Coming Home: the few-times-a-month ones ("you wanted to go to pilates this month, book it in"), every 3 days until they've done it once this month
     try { var sdT = chSched().d[chDK(new Date())] || {}, AT = chActs(); Object.keys(sdT).forEach(function (id) { if (!AT[id] || sdT[id] === 1) return; out.push({ id: 'chday-' + id + '-' + chDK(new Date()), kind: 'chm', title: 'Today’s the day: ' + AT[id][0].toLowerCase(), text: 'You booked it in for today. Enjoy it, and tick it off in Your day when you’re done.', img: AT[id][3], acts: [{ t: '✓ Done it', fn: function () { chSchedSet(chDK(new Date()), id, 1); chMonthBox(id, true, id + '|s' + chDK(new Date())); APP.toast('Ticked off for this month. Counted in today’s reps.'); APP.reload(); } }] }); }); } catch (e) {}
-    try { chMonthly().forEach(function (m) { if (m.done || m.booked) return; out.push({ id: 'chm-' + m.id + '-' + m.mk + '-' + Math.floor(Date.now() / (3 * DAY)), kind: 'chm', title: 'You wanted to do ' + m.name.toLowerCase() + ' this month', text: 'It’s on your Coming Home plan for a few times a month. Have you booked it in? Pick a day on your month calendar so future you doesn’t have to remember.', img: m.img, acts: [{ t: '📅 Pick a day', fn: function () { calView = 'month'; calMOff = 0; calMSel = null; var el = document.querySelector('.bt-day'); if (el && window.BT_REPS_CHANGED) { window.BT_REPS_CHANGED(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, { t: '✓ Done it', fn: function () { chMonthTick(m.id); } }] }); }); } catch (e) {}
+    try { chMonthly().forEach(function (m) { if (m.done || m.booked || sgOn()) return; out.push({ id: 'chm-' + m.id + '-' + m.mk + '-' + Math.floor(Date.now() / (3 * DAY)), kind: 'chm', title: 'You wanted to do ' + m.name.toLowerCase() + ' this month', text: 'It’s on your Coming Home plan for a few times a month. Have you booked it in? Pick a day on your month calendar so future you doesn’t have to remember.', img: m.img, acts: [{ t: '📅 Pick a day', fn: function () { calView = 'month'; calMOff = 0; calMSel = null; var el = document.querySelector('.bt-day'); if (el && window.BT_REPS_CHANGED) { window.BT_REPS_CHANGED(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, { t: '✓ Done it', fn: function () { chMonthTick(m.id); } }] }); }); } catch (e) {}
     // a For What Purpose or Exit Plan they started and didn't finish
     try { if (window.BT_SAVES && window.BT_SAVES.unfinished) window.BT_SAVES.unfinished().forEach(function (x) { if (Date.now() - x.at < 3600000) return; var T = window.BT_SAVES.tools[x.tool] || {};
       out.push({ id: 'unfin-' + x.id + '-' + Math.floor(Date.now() / (2 * DAY)), kind: 'nudge', title: 'You didn’t finish your ' + (T.name || 'activity'), text: 'It’s saved in your Becoming Book. Pick up where you left off, or open it in your book and void it if you don’t need it.', href: T.href || '#Book', cta: 'Finish it' }); }); } catch (e) {}
@@ -644,21 +644,59 @@
   function paceInfo() {
     if (APP.state.tier !== 'private') return null;
     var call = (((APP.state.contract || {}).terms || {}).call) || {}, now = Date.now(), p = prog();
-    var doneCalls = (call.done || []).filter(function (x) { return x && x.start && Date.parse(x.start) < now; }).length;
+    var doneCalls = Math.max((call.done || []).filter(function (x) { return x && x.start && Date.parse(x.start) < now; }).length,
+      Object.keys(call.notes || {}).filter(function (k) { var n = call.notes[k]; return n && n.start && Date.parse(n.start) < now; }).length);
     var next = (call.sessions || []).filter(function (x) { return x && x.start && Date.parse(x.start) > now; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })[0] || null;
     var weeks = course().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isActivityCard(l) && !l.optional; }); });
     if (!weeks.length) return null;
     var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isActivityCard(l) && !l.optional && !/^bonus/i.test(l.title || '') && !/^embodiment/i.test(l.title || ''); }); };
-    var target = Math.min(weeks.length, doneCalls + 1), doneWeeks = 0;
+    var doneWeeks = 0;
     // a week counts as done when its videos are watched; Week 1 (set-up) needs every step
     for (var i = 0; i < weeks.length; i++) { var wd = weeks[i].week === 0 ? (function (it) { return it.dn >= it.n; })(weekItems(weeks[i])) : vids(weeks[i]).every(function (l) { return p.done[l.id]; }); if (wd) doneWeeks = i + 1; else break; }
+    // where to be by the next call: from Sav, or what the last call said to work on (see aimFrom)
+    var aim = aimFrom(weeks, course().weeks, call, doneCalls, now);
+    var target = aim.side ? Math.max(1, Math.min(weeks.length, doneWeeks)) : Math.max(1, Math.min(weeks.length, aim.target));
     var cur = weeks[Math.min(doneWeeks, weeks.length - 1)];
     // what's left to get to where they should be: videos (good), + activities (better), + journal entries (best). Set-up steps count one by one.
     var v = 0, a = 0, jn = 0, nV = 0;
     weeks.slice(0, target).forEach(function (w) { var wp = weekPlan(w); v += wp.v * wp.left; a += wp.a * wp.left; jn += wp.j * wp.left; if (wp.left) nV++; });
     v = Math.round(v); a = Math.round(a); jn = Math.round(jn);
     var good = v, better = v + a, best = v + a + jn, todo = new Array(nV);
-    return { calls: doneCalls, weeks: weeks, targetLabel: weeks[target - 1].week === 0 ? 'Week 1' : wkL(weeks[target - 1].week), target: target, doneWeeks: doneWeeks, cur: cur, behind: Math.max(0, target - doneWeeks), next: next, days: next ? Math.max(0, Math.ceil((Date.parse(next.start) - now) / 864e5)) : null, good: good, better: better, best: best, vidsLeft: nV };
+    return { calls: doneCalls, weeks: weeks, targetLabel: aim.side ? aim.label : weeks[target - 1].week === 0 ? 'Week 1' : wkL(weeks[target - 1].week), target: target, side: !!aim.side, aimFrom: aim.from, doneWeeks: doneWeeks, cur: cur, behind: Math.max(0, target - doneWeeks), next: next, days: next ? Math.max(0, Math.ceil((Date.parse(next.start) - now) / 864e5)) : null, good: good, better: better, best: best, vidsLeft: nV };
+  }
+  // "by our next call": what Sav set in the coach dashboard, else what the last call's notes say to work on
+  // (a week, a module or a lesson by name), else one more week per call. Keep in step with netlify/lib/pace.js
+  function aimFrom(weeks, all, call, callsDone, now) {
+    call = call || {}; now = now || Date.now();
+    var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+    var appNo = function (w) { return Number(w.week) === 0 ? 1 : Number(w.week) + 1; };
+    var low = function (t) { return String(t || '').toLowerCase(); };
+    var notes = Object.keys(call.notes || {}).map(function (k) { return call.notes[k]; }).filter(function (n) { return n && n.start && Date.parse(n.start) < now; })
+      .sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); });
+    var last = notes[0] || null, coach = call.aim && call.aim.week != null && call.aim.week !== '' ? call.aim : null;
+    var pick = function (wk, from) {
+      if (Number(wk) === 99) { var mw = (all || []).filter(function (w) { return Number(w.week) === 99; })[0]; return { target: 0, label: (mw && mw.title) || 'Money Magic', side: true, from: from }; }
+      var i = -1; weeks.forEach(function (w, k) { if (Number(w.week) === Number(wk)) i = k; });
+      return i < 0 ? null : { target: i + 1, from: from };
+    };
+    // 1. Sav chose it (and no newer call since)
+    if (coach && (!last || !coach.at || coach.at >= Date.parse(last.start))) { var c1 = pick(coach.week, 'coach'); if (c1) return c1; }
+    // 2. the last call's notes
+    if (last) {
+      if (last.aim && last.aim.week != null) { var c2 = pick(last.aim.week, 'call'); if (c2) return c2; }
+      var txt = low([].concat(last.todo || [], last.points || [], last.next || []).join(' \n ')), tasks = low([].concat(last.todo || [], last.next || []).join(' \n ')); // names of lessons only count in their tasking
+      var best = 0, side = null, m, re = /week\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b/g;
+      while ((m = re.exec(txt))) { var no = NUM[m[1]] || Number(m[1]); weeks.forEach(function (w, k) { if (appNo(w) === no) best = Math.max(best, k + 1); }); }
+      weeks.forEach(function (w, k) {
+        if (w.title && w.title.length >= 6 && !/coming soon/i.test(w.title) && tasks.indexOf(low(w.title)) >= 0) best = Math.max(best, k + 1);
+        (w.lessons || []).forEach(function (l) { var t = low(l.title).replace(/^(lesson|step|activity|embodiment)\s*\d*\s*[:·.-]?\s*/, '').trim(); if (t.length >= 10 && tasks.indexOf(t) >= 0) best = Math.max(best, k + 1); });
+      });
+      (all || []).forEach(function (w) { if (Number(w.week) === 99 && (/\bmoney\b/.test(txt) || (w.title && txt.indexOf(low(w.title)) >= 0))) side = w.title || 'Money Magic'; });
+      if (best) return { target: best, from: 'call' };
+      if (side) return { target: 0, label: side, side: true, from: 'call' };
+    }
+    // 3. one week per call
+    return { target: Math.min(weeks.length, callsDone + 1), from: 'auto' };
   }
   function minsTxt(m) { m = Math.round(m / 5) * 5; return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : Math.max(5, m) + ' min'; }
   // the course as a thermometer (same as Sav sees it): a notch per week, the fill + dot is where you are, the arrow is where to be by our next call
@@ -668,7 +706,8 @@
     // how far through each week (Week 1 counts its set-up steps one by one)
     var frac = function (w) { var it = weekItems(w); return it.n ? it.dn / it.n : 1; };
     var wi = 0; while (wi < n && frac(P.weeks[wi]) >= 1) wi++;
-    var posPct = wi >= n ? 100 : (wi + frac(P.weeks[wi])) * W, aimPct = P.target * W, behind = posPct < aimPct - 0.01;
+    var tot = 0; P.weeks.forEach(function (w) { tot += Math.min(1, frac(w)); });
+    var posPct = Math.min(100, tot * W), aimPct = P.side ? posPct : P.target * W, behind = posPct < aimPct - 0.01;
     var tube = h('div', { class: 'bt-th-tube', role: 'img', 'aria-label': 'You’re in Week ' + (wi >= n ? n : wkN(P.weeks[wi].week) || 1) + '. Aim: ' + P.targetLabel + ' done by our next call.' }, [
       h('div', { class: 'bt-th-fill', style: 'width:' + posPct + '%' }),
       behind ? h('div', { class: 'bt-th-gap', style: 'left:' + posPct + '%;width:' + (aimPct - posPct) + '%' }) : null]
@@ -679,7 +718,7 @@
     var nx = L.filter(function (x) { return !p.done[x.l.id]; })[0], where = nx ? (nx.w.week === 0 ? 'Week 1' : wkL(nx.w.week)) + ' · ' + String(nx.l.title || '') : 'All done 🎉';
     return h('div', { class: 'bt-th' }, [
       h('div', { class: 'bt-th-top' }, [h('span', { class: 'bt-th-k', text: 'You’re up to' }), nx ? h('a', { class: 'bt-th-where', href: lessonHref(nx.l), text: where + ' →' }) : h('b', { class: 'bt-th-where', text: where })]),
-      h('div', { class: 'bt-th-arrows' }, [h('span', { class: 'bt-th-arrow', style: 'left:' + aimPct + '%' }, [h('b', { text: '▼' }), h('em', { text: 'by our next call' })])]),
+      h('div', { class: 'bt-th-arrows' }, [h('span', { class: 'bt-th-arrow', style: 'left:' + aimPct + '%' }, [h('b', { text: '▼' }), h('em', { text: P.side ? 'by our next call: ' + P.targetLabel : 'by our next call' })])]),
       tube,
       h('div', { class: 'bt-th-wks' }, P.weeks.map(function (x, k) { return h('span', { class: 'bt-th-wk' + (k < wi ? ' done' : k === wi ? ' cur' : ''), style: 'left:' + (k * W) + '%;width:' + W + '%', text: x.week === 0 ? '1' : String(wkN(x.week)) }); }))]);
   }
@@ -807,7 +846,7 @@
     var today = (new Date().getDay() + 6) % 7, vd = (rd('bt-vwork') || {}).days || {};
     for (var i = 0; i <= today; i++) {
       var k = chDayKey(i);
-      chDayItems(s, i).forEach(function (it) { if (!s.ticks[it.key]) return; var pt = chPart(it.id), cur = (vd[k] || {})[pt] || {}; if ((cur.ch || []).indexOf(it.id) < 0) V.calRep(k, pt, it.id, true); });
+      chDayItems(s, i).forEach(function (it) { if (!s.ticks[it.key]) return; var pt = chPart(it.id), cur = (vd[k] || {})[pt] || {}; if ((cur.ch || []).indexOf(it.id) < 0) { V.calRep(k, pt, it.id, true); if (i === today) chLog(it.id, true, it.id); } });
     }
   }
   // Coming Home: when they've scheduled their few-times-a-month ones (from the month view on Home). { d: { 'Y-M-D': { id: 0 | 1 done } } }
@@ -824,6 +863,44 @@
     if (window.BT_VAGAL && window.BT_VAGAL.calRep) window.BT_VAGAL.calRep(dayKey(Date.now()), chPart(id), src || id, on);
   }
   function chSchedSet(dk, id, val) { var x = chSched(); if (val === null) { if (x.d[dk]) { delete x.d[dk][id]; if (!Object.keys(x.d[dk]).length) delete x.d[dk]; } } else { x.d[dk] = x.d[dk] || {}; x.d[dk][id] = val; } wr(CHS_K, x); }
+  // With "Suggest my best balance" on, their few-times-a-month Coming Home things are spread through the month by themselves:
+  // the times still to do, on weekend days from today on (one on Saturdays, the next on Sundays, and so on), unless they've booked days themselves.
+  function chAutoMonth(dt) {
+    var s = chState(), A = chActs(); if (!s || !sgOn()) return [];
+    var d = new Date(dt); d.setHours(12, 0, 0, 0); var y = d.getFullYear(), mo = d.getMonth(), mk = y + '-' + (mo + 1), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var thisM = mk === chMonthK(), last = new Date(y, mo + 1, 0).getDate(), out = [];
+    ((s.plan || {}).monthly || []).filter(function (id) { return A[id]; }).forEach(function (id, j) {
+      var x = chSched().d, booked = Object.keys(x).some(function (k) { return k.indexOf(mk + '-') === 0 && x[k] && (id in x[k]); }); if (booked) return;
+      var doneN = thisM ? [0, 1, 2].filter(function (n) { return s.ticks['m|' + mk + '|' + id + '|' + n]; }).length : 0, left = 3 - doneN; if (left <= 0) return;
+      var cand = []; for (var dd = 1; dd <= last; dd++) { var c = new Date(y, mo, dd); if (c < t0) continue; if (c.getDay() === (j % 2 ? 0 : 6)) cand.push(dd); }
+      if (cand.length < left) { cand = []; for (var d2 = 1; d2 <= last; d2++) { var c2 = new Date(y, mo, d2); if (c2 >= t0 && (c2.getDay() === 0 || c2.getDay() === 6)) cand.push(d2); } }
+      if (!cand.length) return;
+      var pick = []; for (var r = 0; r < Math.min(left, cand.length); r++) pick.push(cand[Math.floor((r + 0.5) * cand.length / Math.min(left, cand.length))]);
+      if (pick.indexOf(d.getDate()) >= 0) out.push(id);
+    });
+    return out;
+  }
+  // ticking a Coming Home practice done puts it in today's calendar as its own green block ("Coming Home: Physiological sigh"),
+  // like any other activity, and its rep (breathe, move or pause) ticks too: a two for one. A planned one becomes the done one.
+  function chLog(id, on, tag) {
+    var a = chActs()[id]; if (!a) return; tag = tag || id;
+    var d = eaData(), k = eaKey(new Date()), day = d.days[k] = d.days[k] || { blocks: [] }; day.blocks = day.blocks || [];
+    if (!on) { day.blocks = day.blocks.filter(function (b) { return b.chLog !== tag; }); eaSave(d); return; }
+    if (day.blocks.some(function (b) { return b.chLog === tag; })) return;
+    var n = new Date(), nowM = Math.round((n.getHours() * 60 + n.getMinutes()) / 5) * 5, hm = function (m) { m = Math.max(0, Math.min(24 * 60 - 5, m)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+    var planned = day.blocks.filter(function (b) { return b.rep === 'ch:' + id && !b.chLog; })[0];
+    if (planned) { delete planned.plan; delete planned.at; planned.chLog = tag; planned.kind = 'green'; planned.what = 'Coming Home: ' + a[0]; }
+    else day.blocks.push({ id: String(Date.now()), start: hm(nowM - 15), end: hm(Math.max(nowM, 15)), what: 'Coming Home: ' + a[0], kind: 'green', rate: null, ns: null, rep: 'ch:' + id, chLog: tag });
+    d.setup = true; eaSave(d);
+  }
+  // tick (or untick) one of today's Coming Home practices, wherever it was ticked from
+  function chTickToday(id, on) {
+    var V = window.BT_VAGAL, s2 = chState(); if (!s2 || !V) return; var wd = (new Date().getDay() + 6) % 7, k = dayKey(Date.now()), pt = chPart(id), dk0 = chDK(new Date());
+    var it = chDayItems(s2, wd).filter(function (x) { return x.id === id; })[0];
+    if (it) { if (on) s2.ticks[it.key] = true; else delete s2.ticks[it.key]; wr(CH_K, s2); V.calRep(k, pt, id, on); chLog(id, on, id); return; }
+    var sd = chSched().d[dk0] || {}; if (id in sd) { chSchedSet(dk0, id, on ? 1 : 0); chMonthBox(id, on, id + '|s' + dk0); chLog(id, on, id + '|s' + dk0); return; }
+    chMonthBox(id, on, id + '|a' + dk0); chLog(id, on, id + '|a' + dk0);
+  }
   // Coming Home's few-times-a-month list for this month: { id, name, img, done (times ticked this month) }
   function chMonthly() {
     var s = chState(), A = chActs(); if (!s) return [];
@@ -845,7 +922,7 @@
   }
   // Home: "Your day" = the week calendar + Today's reps + your Energy Audit plan + your Coming Home plan, as one card.
   // Every tick on the calendar is a rep, and every rep shows on the calendar.
-  var calWinOpen = false, calDoseOpen = false, eaAddOpen = false;
+  var calWinOpen = false, calDoseOpen = false, calChOpen = false, eaAddOpen = false;
   /* ================= One master calendar =================
      Their own Google / Apple / Outlook calendar, read-only and one way in: it shows in the app, nothing from the app
      goes back out. Stored once in bt-mcal and every calendar in the app (Home, the Energy Audit, the Becoming Book)
@@ -961,11 +1038,25 @@
     var k = eaKey(dt), ea = eaData(), bl = eaBlocks(ea.days[k]), used = {}; bl.forEach(function (b) { if (b.calId) used[b.calId] = 1; });
     var mn = function (d) { return d.getHours() * 60 + d.getMinutes(); };
     var ev = mcalOn(dt).filter(function (e) { return !used[e.id]; }).map(function (e) { var s = new Date(e.start), en = new Date(e.end || Date.parse(e.start) + 3600e3), a = mn(s); return { t: 'cal', s: a, e: Math.max(a + 15, eaKey(en) === eaKey(s) ? mn(en) : DT1), title: e.title || 'Busy', ev: e }; });
-    var logs = bl.map(function (b) { return { t: 'ea', s: eaMins(b.start), e: Math.max(eaMins(b.start) + 15, eaMins(b.end)), title: b.what, b: b, k: eaKind(b.kind) }; });
+    var logs = bl.map(function (b) { return { t: 'ea', s: eaMins(b.start), e: Math.max(eaMins(b.start) + 15, eaMins(b.end)), title: b.what, b: b, k: b.rep ? rsKind(b.rep) : eaKind(b.kind) }; });
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     var nowM = eaKey(dt) === eaKey(new Date()) ? new Date().getHours() * 60 + new Date().getMinutes() : 0;
-    var plan = new Date(dt) >= t0 ? eaPlanBlocks(ea, eaWd(new Date(dt).getTime())).filter(function (b) { var a = eaMins(b.start), z = eaMins(b.end); return !b.cal && z > nowM && !bl.some(function (x) { return eaMins(x.start) < z && eaMins(x.end) > a; }); }).map(function (b) { return { t: 'plan', s: eaMins(b.start), e: eaMins(b.end), title: b.what, k: eaKind(b.kind), b: b }; }) : [];
-    return ev.concat(logs, plan);
+    var plan = new Date(dt) >= t0 ? eaPlanBlocks(ea, eaWd(new Date(dt).getTime())).filter(function (b) { var a = eaMins(b.start), z = eaMins(b.end); return !b.cal && z > nowM && !bl.some(function (x) { return eaMins(x.start) < z && eaMins(x.end) > a; }); }).map(function (b) { return { t: 'plan', s: eaMins(b.start), e: eaMins(b.end), title: b.what, k: b.rep ? rsKind(b.rep) : eaKind(b.kind), b: b }; }) : [];
+    // their Breakthrough lessons sit in the same calendar, in pink: placeholders they can tap to start or drag to move
+    var btI = []; try { if (csReady()) csOccur().forEach(function (x) { if (x.day !== k) return; var n = x.past ? (x.ids || []).length : x.cov.length;
+      btI.push({ t: 'bt', s: x.s, e: Math.max(x.s + 15, x.e), title: '📚 Breakthrough' + (x.past ? '' : ': ' + (n === 1 ? String(x.cov[0].t || '').replace(/^Lesson \d+:\s*/i, '').replace(/^Activity:\s*/i, '') : n + ' to do')), occ: x, k: BT_PINK }); }); } catch (e) {}
+    return ev.concat(logs, plan, btI);
+  }
+  var BT_PINK = { k: 'bt', name: 'Breakthrough', c: '#E8338A', light: '#FBDDEB' };
+  // tap a Breakthrough block: the lessons in it, and a new time if they want to move it
+  function btForm(dt, it, done) {
+    var x = it.occ, k = eaKey(dt), st = eaTimePick(it.s, 'Start time');
+    var L = x.past ? [h('p', { class: 'ea-q', text: 'This Breakthrough time has passed. Anything you didn’t get to has moved along to your next spot.' })]
+      : [h('ul', { class: 'bt-sbl' }, x.cov.map(function (c) { return h('li', null, [h('a', { class: 'rp-link', href: '#Lesson-' + c.id, text: String(c.t || 'Lesson') + ' →' })]); }))];
+    return h('div', { class: 'dt-form sg-form' }, [h('div', { class: 'dt-form-h' }, [h('b', { text: '📚 Your Breakthrough time' }), h('button', { class: 'dt-x', type: 'button', 'aria-label': 'Close', text: '×', onclick: function () { done(false); } })])].concat(L,
+      x.past ? [] : [h('div', { class: 'dt-times' }, [h('label', null, ['Move it to ', st])]), h('div', { class: 'bt-row' }, [
+        h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Move it', onclick: function () { if (csMoveOcc(x, k, +st.value)) done(true); } }),
+        h('a', { class: 'bt-btn ghost sm', href: '#CalSetup', text: 'Change my Breakthrough times' })])]));
   }
   function dtDone(dt) {
     var out = [], V = window.BT_VAGAL, vk = dtKeyV(dt), a0 = new Date(dt).setHours(0, 0, 0, 0), a1 = a0 + DAY;
@@ -987,18 +1078,19 @@
     var grid = h('div', { class: 'dt-grid', style: 'height:' + H + 'px' });
     for (var hr = 0; hr <= 24; hr++) { var y = Math.round((hr * 60 - DT0) * PX); grid.appendChild(h('span', { class: 'dt-ln', style: 'top:' + y + 'px' })); if (hr > 0 && hr < 24 && !o.mini) grid.appendChild(h('span', { class: 'dt-hr', style: 'top:' + y + 'px', text: eaTime(hr * 60) })); }
     var lane = h('div', { class: 'dt-lane' }), side = h('div', { class: 'dt-side' }); grid.appendChild(lane); grid.appendChild(side);
-    var items = dtItems(dt).concat(!o.readOnly && !o.mini && sgOn() ? sgFor(dt) : []).filter(function (x) { return x.e > DT0 && x.s < DT1; }).sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+    var rsS = []; if (!o.readOnly && !o.mini && sgOn()) { try { rsS = rsFor(dt).map(function (r) { return { t: 'sug', rs: r, id: 'rs:' + r.id, s: r.s, e: r.e, title: r.label, ic: r.ic, why: r.why, k: rsKind(r.part === 'water' ? 'water' : r.id) }; }); } catch (e) {} }
+    var items = dtItems(dt).concat(!o.readOnly && !o.mini && sgOn() ? sgFor(dt) : [], rsS).filter(function (x) { return x.e > DT0 && x.s < DT1; }).sort(function (a, b) { return a.s - b.s || b.e - a.e; });
     var cols = []; items.forEach(function (it) { var c = 0; while (cols[c] != null && cols[c] > it.s) c++; cols[c] = it.e; it.col = c; });
     items.forEach(function (it) { it.n = 1 + Math.max.apply(null, items.filter(function (x) { return x.s < it.e && x.e > it.s; }).map(function (x) { return x.col; })); });
     var form = h('div', { class: 'dt-form-slot' });
-    function openForm(it) { form.innerHTML = ''; var fin = function (changed) { form.innerHTML = ''; if (changed && o.onChange) o.onChange(); }; form.appendChild(it.t === 'sug' || it.t === 'plan' ? sgForm(dt, it, fin) : dtForm(dt, it, fin)); setTimeout(function () { try { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (x) {} }, 30); }
+    function openForm(it) { form.innerHTML = ''; var fin = function (changed) { form.innerHTML = ''; if (changed && o.onChange) o.onChange(); }; form.appendChild(it.t === 'bt' ? btForm(dt, it, fin) : it.rs ? rsForm(dt, it, fin) : it.t === 'sug' || it.t === 'plan' ? sgForm(dt, it, fin) : dtForm(dt, it, fin)); setTimeout(function () { try { form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (x) {} }, 30); }
     items.forEach(function (it) {
       var a = Math.max(DT0, it.s), e = Math.min(DT1, it.e), top = Math.round((a - DT0) * PX), ht = Math.max(o.mini ? 6 : 20, Math.round((e - a) * PX) - 2);
       var st = 'top:' + top + 'px;height:' + ht + 'px;left:calc(' + (it.col * 100 / it.n) + '% + 1px);width:calc(' + (100 / it.n) + '% - 3px)' + (it.k ? ';--c:' + it.k.c + ';--l:' + it.k.light : '');
-      var kids = o.mini ? [] : [h('b', { text: (it.t === 'cal' ? '📅 ' : '') + it.title }), ht >= 34 ? h('span', { text: eaTime(it.s) + '–' + eaTime(it.e) + (it.t === 'plan' ? ' · planned' : it.t === 'cal' ? ' · tap to add how it felt' : '') }) : null];
-      if (it.t === 'sug' && !o.mini) kids = [h('b', { text: '✨ ' + it.title }), ht >= 34 ? h('span', { text: eaTime(it.s) + '–' + eaTime(it.e) + ' · suggested' }) : null];
+      var kids = o.mini ? [] : [h('b', { text: (it.t === 'cal' ? '📅 ' : '') + it.title }), ht >= 34 ? h('span', { text: eaTime(it.s) + '–' + eaTime(it.e) + (it.t === 'plan' ? ' · planned' : it.t === 'cal' ? ' · tap to add how it felt' : it.t === 'bt' ? (it.occ.past ? ' · done or moved on' : ' · tap to start, drag to move') : '') }) : null];
+      if (it.t === 'sug' && !o.mini) kids = [h('b', { text: (it.rs ? it.ic + ' ' : '✨ ') + it.title }), ht >= 34 ? h('span', { text: eaTime(it.s) + '–' + eaTime(it.e) + ' · suggested' }) : null];
       var evEl = h(o.readOnly ? 'div' : 'button', { class: 'dt-ev ' + it.t + (ht < 34 ? ' short' : ''), type: o.readOnly ? null : 'button', style: st, title: eaTime(it.s) + ' ' + it.title + (it.k ? ' · ' + it.k.name : ''), 'aria-label': o.readOnly ? null : eaTime(it.s) + ', ' + it.title, onclick: o.readOnly ? null : function (ev) { ev.stopPropagation(); if (evEl.__dragged) return; openForm(it); } }, kids);
-      if (!o.readOnly && (it.t === 'sug' || it.t === 'plan')) dtDrag(evEl, it, dt, PX, o.onChange);
+      if (!o.readOnly && (it.t === 'sug' || it.t === 'plan' || (it.t === 'bt' && !it.occ.past))) dtDrag(evEl, it, dt, PX, o.onChange);
       lane.appendChild(evEl);
     });
     if (!o.noDone) {
@@ -1082,7 +1174,9 @@
   }
   function sgSave(dt, id, val) { var x = sgX(), k = eaKey(dt); x[k] = x[k] || {}; x[k][id] = val; wr(SG_X, x); }
   function planAdd(dt, it) { var d = eaData(), p = eaPlan(d), wd = eaWd(new Date(dt).getTime()); p.days[wd] = (p.days[wd] || []).concat([{ id: 'pl' + Date.now() + Math.floor(Math.random() * 999), start: eaT24(it.s), end: eaT24(it.e), what: it.title, kind: 'green' }]); eaSave(d); }
-  function sgAddDay(dt) { var n = 0; sgFor(dt).forEach(function (it) { planAdd(dt, it); sgSave(dt, it.id, 0); n++; }); return n; }
+  function sgAddDay(dt) { var n = 0; sgFor(dt).forEach(function (it) { planAdd(dt, it); sgSave(dt, it.id, 0); n++; });
+    try { var k = eaKey(dt); rsFor(dt).filter(function (it) { return it.ch; }).forEach(function (it) { rsPlan(k, it, it.s, it.e); n++; }); } catch (e) {}
+    return n; }
   function sgBar(dt, onChange) {
     var on = sgOn(), mon = new Date(dt); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
     return h('div', { class: 'sg-bar' + (on ? ' on' : '') }, [
@@ -1107,6 +1201,20 @@
         h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save changes', onclick: function () { var c = cur(); sgSave(dt, it.id, { s: c.s, e: c.e, what: c.title }); done(true); } }),
         h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Not for me', onclick: function () { sgSave(dt, it.id, 0); done(true); } })])]);
   }
+  // tap a suggested rep or Coming Home practice: plan it (at a time that suits), or not today
+  function isTodayK(k) { return k === eaKey(new Date()); }
+  function rsForm(dt, it, done) {
+    var st = eaTimePick(it.s, 'Start time'), en = eaTimePick(it.e, 'End time'), r = it.rs, k = eaKey(dt);
+    return h('div', { class: 'dt-form sg-form' }, [h('div', { class: 'dt-form-h' }, [h('b', { text: r.ic + ' ' + r.label + (r.ch ? ' · Coming Home' : '') }), h('button', { class: 'dt-x', type: 'button', 'aria-label': 'Close', text: '×', onclick: function () { done(false); } })]),
+      h('p', { class: 'ea-q', text: r.why }), h('div', { class: 'dt-times' }, [h('label', null, ['From ', st]), h('label', null, ['To ', en])]),
+      h('div', { class: 'bt-row' }, [
+        h('button', { class: 'bt-btn lime sm', type: 'button', text: 'Add to my day', onclick: function (e) { var a = +st.value, b = Math.max(a + 5, +en.value); rsPlan(k, r, a, b); try { sparkleBurst(e.currentTarget); } catch (x) {} APP.toast('Added. It’s on your plan now. Drag it to move it.'); setTimeout(function () { done(true); }, 200); } }),
+        isTodayK(k) ? h('button', { class: 'bt-btn ghost sm', type: 'button', text: '✓ I did it', onclick: function (e) { try { sparkleBurst(e.currentTarget); } catch (x) {}
+          if (r.ch) { chTickToday(r.ch, true); APP.toast('Added to your calendar as Coming Home, and your ' + ({ breathe: 'Breathe', move: 'Move', pause: 'Pause' }[r.part] || 'rep') + ' rep ticked too. Two for one!'); }
+          else { var V = window.BT_VAGAL; if (V && V.calSet && r.part && r.part !== 'course') V.calSet(dayKey(Date.now()), r.part, true); APP.toast('Ticked off. Counted in your reps.'); }
+          try { if (window.BT_REPS_CHANGED) window.BT_REPS_CHANGED(); } catch (x) {} setTimeout(function () { done(true); }, 200); } }) : null,
+        h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Not today', onclick: function () { rsSkip(k, r); done(true); } })])]);
+  }
   // drag a suggestion or a planned block up and down to move it (snaps to 15 minutes)
   function dtDrag(el, it, dt, PX, onChange) {
     el.style.touchAction = 'none';
@@ -1117,7 +1225,9 @@
       var up = function () { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag');
         if (!moved || it._ns == null) return; el.__dragged = true; setTimeout(function () { el.__dragged = false; }, 50);
         var ns = it._ns, ne = ns + len;
-        if (it.t === 'sug') sgSave(dt, it.id, { s: ns, e: ne, what: it.title });
+        if (it.t === 'bt') { if (!csMoveOcc(it.occ, eaKey(dt), ns)) { if (onChange) onChange(); return; } if (onChange) onChange(); return; }
+        if (it.rs) rsPlan(eaKey(dt), it.rs, ns, ne);
+        else if (it.t === 'sug') sgSave(dt, it.id, { s: ns, e: ne, what: it.title });
         else { var d = eaData(), p = eaPlan(d), wd = eaWd(new Date(dt).getTime()); p.days[wd] = (p.days[wd] || []).map(function (b) { return b.id === it.b.id ? Object.assign({}, b, { start: eaT24(ns), end: eaT24(ne) }) : b; }); eaSave(d); }
         APP.toast('Moved to ' + eaTime(ns) + '.'); if (onChange) onChange(); };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -1520,11 +1630,14 @@
       var P = (s && s.plan) || {}, hasDosePlan = !!(dd && dd.plan && dd.plan.length), mon = chMon(), NM = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       var parts = V.calStatus(chDayKey(today)).on;
       var dayInfo = function (i) {
-        var k = chDayKey(i), cs = V.calStatus(k), its = s ? chDayItems(s, i) : [];
+        // any day, not just this week: outside this week the Coming Home ticks come from their reps (look back, plan ahead)
+        var k = chDayKey(i), cs = V.calStatus(k), ext = i < 0 || i > 6, its = s ? chDayItems(s, ((i % 7) + 7) % 7) : [];
+        if (ext) its.forEach(function (x) { x.ext = true; x.done = !!(V.calChOn && V.calChOn(k, chPart(x.id), x.id)); });
         var dd0 = new Date(mon.getTime()); dd0.setDate(mon.getDate() + i); var sk = chDK(dd0), sd = chSched().d[sk] || {};
         Object.keys(sd).forEach(function (id) { if (A[id]) its.push({ id: id, slot: 'sched', key: 's|' + sk + '|' + id, sk: sk, done: sd[id] === 1 }); });
+        chAutoMonth(dd0).forEach(function (id) { if (A[id] && !its.some(function (x) { return x.id === id; })) its.push({ id: id, slot: 'auto', key: 'a|' + sk + '|' + id, sk: sk, done: !!(V.calChOn && V.calChOn(k, chPart(id), id + '|a' + sk)) }); });
         var tot = its.length + (parts.win ? 1 : 0) + (parts.dose ? 1 : 0);
-        var dn = its.filter(function (x) { return x.slot === 'sched' ? x.done : s && s.ticks[x.key]; }).length + (parts.win && cs.win ? 1 : 0) + (parts.dose && cs.dose ? 1 : 0);
+        var dn = its.filter(function (x) { return x.ext || x.slot === 'sched' || x.slot === 'auto' ? x.done : s && s.ticks[x.key]; }).length + (parts.win && cs.win ? 1 : 0) + (parts.dose && cs.dose ? 1 : 0);
         return { k: k, cs: cs, its: its, tot: tot, dn: dn };
       };
       var days = h('div', { class: 'chc-days', role: 'tablist', 'aria-label': 'Days this week' });
@@ -1534,10 +1647,16 @@
           [h('span', { class: 'chc-dn', text: i === today ? 'Today' : NM[i] }), h('b', { text: String(dt.getDate()) }), h('span', { class: 'chc-dots typed', 'aria-label': inf.dn + ' of ' + inf.tot + ' done' }, (function () { var ty = []; if (inf.cs.win) ty.push('proof'); if (inf.cs.dose) ty.push('dose'); ['breathe', 'pause', 'move', 'water'].forEach(function (p) { if (inf.cs[p]) ty.push(p); }); return ty.length ? ty.slice(0, 6).map(function (t) { return h('i', { class: 't-' + t, title: t }); }) : (i <= today ? [h('i', { class: 'none' })] : []); })())]));
       })(i);
       if (calView === 'week') { calPart.innerHTML = ''; calPart.appendChild(tabsBar()); repsSlot.hidden = true; var wbd = new Date(mon.getTime()); wbd.setDate(mon.getDate() + chCalDay); calPart.appendChild(eaHomeCal(wbd, function () { drawCal(); }, 'week')); return; } // the week looks just like the Energy Audit tracker's week
-      if (chCalDay !== today) { var vd = new Date(mon.getTime()); vd.setDate(mon.getDate() + chCalDay); calPart.appendChild(h('div', { class: 'chc-dayhd' }, [h('b', { text: vd.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) }), h('button', { class: 'eaday-today', type: 'button', text: '← Back to today', onclick: function () { chCalDay = today; drawCal(); } })])); }
+      // flick back through the days before, or ahead to the days after, and jump back to today if they get lost
+      (function () { var vd = new Date(mon.getTime()); vd.setDate(mon.getDate() + chCalDay); var go = function (n) { chCalDay += n; calWinOpen = false; calDoseOpen = false; calChOpen = false; drawCal(); };
+        var diff = chCalDay - today, rel = diff === 0 ? 'Today' : diff === -1 ? 'Yesterday' : diff === 1 ? 'Tomorrow' : vd.toLocaleDateString('en-AU', { weekday: 'long' });
+        calPart.appendChild(h('div', { class: 'chc-daynav' }, [
+          h('button', { class: 'chc-dnav', type: 'button', 'aria-label': 'The day before', text: '‹', onclick: function () { go(-1); } }),
+          h('div', { class: 'chc-dnav-t' }, [h('b', { text: rel }), h('span', { text: vd.toLocaleDateString('en-AU', { day: 'numeric', month: 'long' }) }), diff ? h('button', { class: 'chc-dnav-today', type: 'button', text: '↺ Back to today', onclick: function () { chCalDay = today; calChOpen = false; drawCal(); } }) : null]),
+          h('button', { class: 'chc-dnav', type: 'button', 'aria-label': 'The day after', text: '›', onclick: function () { go(1); } })])); })();
       var di = chCalDay, inf = dayInfo(di), k = inf.k, future = di > today, isToday = di === today, list = h('div', { class: 'chc-list' });
       // the day as a calendar first: their own calendar + Energy Audit blocks. Tap a block to colour it for the audit.
-      var auditOn = eaRepsOn() || !!mcal().url, dayDt = new Date(mon.getTime()); dayDt.setDate(mon.getDate() + di); dayDt.setHours(0, 0, 0, 0);
+      var auditOn = eaRepsOn() || !!mcal().url || (function () { try { return csReady(); } catch (e) { return false; } })(), dayDt = new Date(mon.getTime()); dayDt.setDate(mon.getDate() + di); dayDt.setHours(0, 0, 0, 0);
       if (auditOn) { var dbl = eaBlocks(eaData().days[eaKey(dayDt)]), dg = eaBalanceGame(dbl);
         calPart.appendChild(h('div', { class: 'chc-calhd' }, [h('b', { text: isToday ? 'Your day' : dayDt.toLocaleDateString('en-AU', { weekday: 'long' }) }), h('span', { class: 'chc-s', text: 'Tap a block to colour it for your Energy Audit' }), dbl.length ? h('span', { class: 'eaday-bal ' + (dg.ok ? 'ok' : 'no') }, [h('i', { 'aria-hidden': 'true', text: dg.ok ? '⚖️' : '🔋' }), dg.ok ? 'Balanced' : 'Needs ~' + (dg.short >= 60 ? (Math.round(dg.short / 30) / 2) + 'h' : dg.short + 'm') + ' more recharge']) : null]));
         calPart.appendChild(sgBar(dayDt, drawCal));
@@ -1570,7 +1689,37 @@
         }, (calDoseOpen && hasDosePlan ? ' open' : '')));
         if (calDoseOpen && hasDosePlan) { var dc = h('div', { class: 'chc-open' }); dc.appendChild(doseDrop(k, future)); list.appendChild(dc); }
       }
-      // Coming Home isn't listed here any more: it's suggested straight into their calendar (see rsWanted)
+      // Coming Home: a drop-down like DOSE. Opens the practices they picked for today (daily, a few times a week, and
+      // the few-times-a-month ones booked or planned in for today), each tickable, plus this month's few-times-a-month list.
+      var chIts = inf.its, chMo = chMonthly();
+      if (s && (chIts.length || chMo.length)) {
+        var chDone = function (it) { return it.ext || it.slot === 'sched' || it.slot === 'auto' ? it.done : !!s.ticks[it.key]; }, nCh = chIts.filter(chDone).length;
+        list.appendChild(row(emblem('comehome') || h('span', { class: 'chc-glyph', text: '🏡' }), 'Coming Home', chIts.length ? nCh + ' of ' + chIts.length + (isToday ? ' today' : '') + ' · tap to see your plan' : 'Your few-times-a-month things · tap to see', chIts.length > 0 && nCh === chIts.length, function () { calChOpen = !calChOpen; calDoseOpen = false; calWinOpen = false; drawCal(); }, (calChOpen ? ' open' : '')));
+        if (calChOpen) {
+          var cho = h('div', { class: 'chc-open' }), chd = h('div', { class: 'chc-dose open' + (chIts.length && nCh === chIts.length ? ' full' : '') }, [h('span', { class: 'chc-dose-k', text: chIts.length ? 'Your way back into your body. Tick each one as you do it.' : 'Nothing on your Coming Home plan for this day.' })]), cl = h('div', { class: 'chc-dl' });
+          chIts.forEach(function (it) {
+            var a = A[it.id]; if (!a) return; var on = chDone(it), pt = chPart(it.id);
+            cl.appendChild(h('button', { class: 'chc-di' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on ? 'true' : 'false', disabled: future || it.ext ? true : null, onclick: function (e) {
+              if (!on) sparkleBurst(e.currentTarget);
+              var two = 'Added to your calendar as Coming Home, and ' + (pt === 'breathe' ? 'your Breathe' : pt === 'move' ? 'your Move' : 'your Pause') + ' rep ticked too. Two for one!';
+              if (it.slot === 'sched') { chSchedSet(it.sk, it.id, !on ? 1 : 0); chMonthBox(it.id, !on, it.id + '|s' + it.sk); if (isToday) chLog(it.id, !on, it.id + '|s' + it.sk); after(!on ? two : ''); return; }
+              if (it.slot === 'auto') { chMonthBox(it.id, !on, it.id + '|a' + it.sk); if (isToday) chLog(it.id, !on, it.id + '|a' + it.sk); after(!on ? two : ''); return; }
+              var s2 = chState(); if (!on) s2.ticks[it.key] = true; else delete s2.ticks[it.key]; wr(CH_K, s2); V.calRep(k, pt, it.id, !on); if (isToday) chLog(it.id, !on, it.id);
+              after(!on ? two : '');
+            } }, [h('img', { src: a[3], alt: '', class: 'chc-img sm' }), h('span', null, [h('b', { text: a[0] }), h('small', { class: 'chc-dl-s', text: it.slot === 'sched' ? 'Booked in for today' : it.slot === 'auto' ? 'A few times a month · planned in for today' : CH_SLOTN[it.slot] })]), h('span', { class: 'chc-tk sm', 'aria-hidden': 'true', text: on ? '✓' : '' })]));
+          });
+          chd.appendChild(cl);
+          if (chMo.length && isToday) {
+            chd.appendChild(h('span', { class: 'chc-dose-k', text: 'A few times a month · ' + new Date().toLocaleDateString('en-AU', { month: 'long' }) }));
+            var ml = h('div', { class: 'chc-dl' });
+            chMo.forEach(function (m) { var full = m.done >= 3; ml.appendChild(h('button', { class: 'chc-di' + (full ? ' on' : ''), type: 'button', disabled: full ? true : null, 'aria-label': 'Tick off ' + m.name + ' for this month', onclick: function (e) { sparkleBurst(e.currentTarget); var tg = m.id + '|m' + Date.now(); chMonthBox(m.id, true, tg); chLog(m.id, true, tg); after('Ticked off for this month, added to your calendar as Coming Home, and counted in today’s reps.'); } },
+              [h('img', { src: m.img, alt: '', class: 'chc-img sm' }), h('span', null, [h('b', { text: m.name }), h('small', { class: 'chc-dl-s', text: m.done + ' of 3 this month' + (full ? ' 🎉' : ' · tap when you’ve done one') })]), h('span', { class: 'chc-tk sm', 'aria-hidden': 'true', text: full ? '✓' : '+' })])); });
+            chd.appendChild(ml);
+          }
+          chd.appendChild(h('a', { class: 'rp-link sm', href: '/tools/coming-home.html?tab=plan', text: 'My Coming Home plan →' }));
+          cho.appendChild(chd); list.appendChild(cho);
+        }
+      }
       if (future) list.appendChild(h('p', { class: 'chc-none', text: 'Coming up. You can tick these off on the day.' }));
       calPart.appendChild(list);
       if (isToday) calPart.appendChild(repsSlot); // breathe, pause, move, water: a list running on under Coming Home
@@ -1603,7 +1752,9 @@
     try { var ed = eaData(), el = eaLoggedDays(ed).length; if (el >= 3 && (ed.patSeen || 0) < el) slot.appendChild(h('a', { class: 'ea-home-pat', href: '#Energy', onclick: function () { try { sessionStorage.setItem('bt-ea-tab', 'audit'); } catch (x) {} } }, [emblem('energy') || h('span', { text: '🔋' }), h('span', null, [h('b', { text: 'I’ve found patterns in your energy 👀' }), h('span', { text: 'Your Energy Audit has something to show you. Take a look →' })])])); } catch (e) {}
     // Sunday afternoon: their week at a glance (they can minimise it), then look back and plan the next one
     try { eaSundayHome(slot); } catch (e) {}
-    try { var csH = csHomeCard(); if (csH) slot.appendChild(csH); } catch (e) {}
+    // the Breakthrough calendar lives inside the day calendar, in pink (see dtItems). Until their daily reps switch on
+    // (no day calendar yet), it still shows on its own so they can see their lessons.
+    try { var V0 = window.BT_VAGAL, dayOn = V0 && V0.repsCard && V0.calStatus && !V0.repsCard({ compact: true }).classList.contains('rp-locked'); if (!dayOn) { var csH = csHomeCard(); if (csH) slot.appendChild(csH); } } catch (e) {}
     try { if (!csGet().setupAt && (suDone()[2] || prog().done.i3 || Object.keys(prog().done || {}).length > 2)) slot.appendChild(h('a', { class: 'ea-home-pat cs-nudge', href: '#CalSetup' }, [h('span', { 'aria-hidden': 'true', text: '🗓️' }), h('span', null, [h('b', { text: 'Let me plan your weeks for you' }), h('span', { text: '5 quick questions, then every lesson, journal and activity is planned into your week →' })])])); } catch (e) {}
     setTimeout(rsCheck, 1500); // their daily reps: anything that moved or is still waiting
     // once the 1:1 setup is done it's tucked away (the tests and agreement live in the profile)
@@ -4206,7 +4357,7 @@
     return d;
   }
   var suInst = null;
-  function suDone() { return Object.assign({}, comp().su || {}); }
+  function suDone() { var d = Object.assign({}, comp().su || {}); if (coachCall().wk1Done) { try { suCourse().lessons.forEach(function (l) { d[l.n] = d[l.n] || 1; }); } catch (e) {} } return d; }
   function suStats() { var L = suCourse().lessons, d = suDone(), n = L.filter(function (l) { return d[l.n]; }).length; return { done: n, total: L.length, all: L.length > 0 && n === L.length }; }
   function suMark(n, on) {
     var d = suDone(); if (on) d[n] = d[n] || Date.now(); else delete d[n];
@@ -4533,7 +4684,7 @@
       { route: '#Dashboard', sel: '.bt-wa', title: 'Message me', text: 'Your direct line to me on WhatsApp, between calls.' },
       { route: '#Dashboard', sel: '.bt-nextcall', title: 'Your next call', text: 'The day and time of our next call (in your time zone), with the Zoom button right there.' },
       { route: '#Dashboard', sel: '.bt-fold-lastcall', title: 'Your tasking', text: 'What you said you’d do after our last call. Tap to open it and tick things off as you go. I can see your ticks too.' },
-      { route: '#Dashboard', sel: '.cs-home', title: 'Your Breakthrough calendar', text: 'The weeks you planned in your set-up. Each lesson sits in its own spot. Tap one to start it, or hold and drag it to move it. Miss one and everything moves along for you.' },
+      { route: '#Dashboard', sel: '.chc-cal', title: 'Your calendar', text: 'Your Breakthrough lessons sit in here in pink, beside your reps and Coming Home in green. Tap a pink one to start it, or drag it to move it. Miss one and everything moves along for you.' },
       { route: '#Dashboard', sel: '.rp', title: 'Today’s reps', text: reps },
       { route: '#Dashboard', sel: '.bt-fold-notes', title: 'My notes', text: 'A quick place to jot down a thought or a lightbulb moment. It all lands in My Book.' },
       { route: '#Dashboard', sel: '.bt-fold-proof', title: 'Your proof portfolio', text: 'Proof that you’re changing (wins, joy, things you did differently). It opens in Week 3 and builds up in My Book.' },
@@ -4715,7 +4866,8 @@
         tow ? h('div', { class: 'bt-ns-b' }, [h('span', { class: 'bt-ns-l', text: 'My North Star · who I’m becoming' }), h('h1', { id: 'bt-ns-h', class: 'bt-ns-t', text: tow })]) : null,
         away ? h('p', { class: 'bt-ns-away' }, [h('span', { text: 'Who I’m not anymore: ' }), h('s', { text: away })]) : null,
         why ? h('div', { class: 'bt-ns-b why' }, [h('span', { class: 'bt-ns-l', text: 'My why' }), tow ? h('p', { class: 'bt-ns-w', text: why }) : h('h1', { id: 'bt-ns-h', class: 'bt-ns-w', text: why })]) : null,
-        tick, go
+        tick, go,
+        h('button', { class: 'bt-ns-skip', type: 'button', text: 'Not now', onclick: function () { try { sessionStorage.setItem('bt-ns-ok', '1'); } catch (x) {} ov.classList.add('out'); document.body.classList.remove('bt-ns-on'); setTimeout(function () { ov.remove(); }, 650); } })
       ])
     ]);
     document.body.appendChild(ov); document.body.classList.add('bt-ns-on');
@@ -6578,9 +6730,35 @@
   var EA_BATT = ['Empty', 'Low', 'Okay', 'Good', 'Full'];
   var EA_BATTC = ['#E5534B', '#F2994A', '#F2C94C', '#A5D88F', '#3DAA4A'];
   var EA_QUICK = ['Work', 'Meeting', 'Deep focus work', 'School run', 'Lunch', 'Lunch at my desk', 'Scrolling my phone', 'Walk', 'Exercise', 'Cooking', 'Kids bedtime', 'TV', 'Reading', 'Socialising', 'Housework', 'Ruminating', 'Breathing', 'Music + dancing'];
+  var RS_WATER_K = { k: 'green', name: 'Water', c: '#3B82C4', light: '#DCEBFA' };
+  function rsKind(rep) { return rep === 'water' ? RS_WATER_K : eaKind('green'); }
   function eaKind(k) { return EA_KINDS.filter(function (x) { return x.k === k; })[0] || EA_KINDS[0]; }
   function eaData() { var d = rd(EA_K) || {}; d.days = d.days || {}; return d; }
-  function eaSave(d) { wr(EA_K, d); }
+  // sleep is never logged as recharging: it's neutral, with a note on why (it keeps you alive and rests you,
+  // but it won't bring you out of fight or flight on its own; that's what you do with your waking hours)
+  // a nap (under 2 hours) can be a reset; a block of sleep (or a 2-hour-plus "nap") is the bare minimum, so neutral
+  var EA_SLEEP = /\b(sleep|sleeping|slept|asleep|bedtime)\b/i, EA_NAP = /\b(nap|naps|napping|power nap)\b/i;
+  function eaIsSleep(b) { var t = String((b && b.what) || ''); if (EA_NAP.test(t) && !/\bsleep/i.test(t)) { var m = eaMins(b.end) - eaMins(b.start); if (m < 0) m += 1440; return m >= 120; } return EA_SLEEP.test(t); }
+  function eaSave(d) {
+    var moved = false;
+    try { Object.keys(d.days || {}).forEach(function (k) { ((d.days[k] || {}).blocks || []).forEach(function (b) { if (b && b.start && b.end && eaIsSleep(b) && b.kind && b.kind !== 'pink') { if (b.kind === 'green' && !b.plan) moved = true; b.kind = 'pink'; } }); });
+      var L = d.lists; if (L && Array.isArray(L.fills)) { var f0 = L.fills.length; L.fills = L.fills.filter(function (x) { return !EA_SLEEP.test(String(x || '')); }); if (L.fills.length !== f0) moved = true; } } catch (e) {}
+    // the first time, old sleep blocks are fixed quietly; after that, the note shows when they log sleep as a recharge
+    var first = !d.sleepFix; d.sleepFix = 1;
+    wr(EA_K, d);
+    if (moved && !first) eaSleepNote();
+  }
+  function eaSleepNote() {
+    if (document.getElementById('ea-sleep-pop')) return;
+    var close = function () { pop.remove(); };
+    var pop = h('div', { id: 'ea-sleep-pop', class: 'ea-sleep-pop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ea-sleep-h', onclick: function (e) { if (e.target === pop) close(); } }, [h('div', { class: 'ea-sleep-in' }, [
+      h('span', { class: 'ea-sleep-ic', 'aria-hidden': 'true', text: '😴' }),
+      h('h3', { id: 'ea-sleep-h', text: 'Sleep goes in as neutral' }),
+      h('p', { text: 'Sleep is the bare minimum to keep you alive. While it does rest your nervous system, it won’t support you leaving fight or flight on its own. What you do in your waking hours is what matters most.' }),
+      h('p', { text: 'Rest needs to be done consciously too: a slow walk, breathwork, lying in the sun with no phone, or a short nap. Those are the ones that go in green.' }),
+      h('button', { class: 'bt-btn lime', type: 'button', text: 'Got it', onclick: close })])]);
+    document.body.appendChild(pop); setTimeout(function () { try { pop.querySelector('button').focus(); } catch (e) {} }, 50);
+  }
   function eaKey(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function eaMins(s) { var m = /^(\d+):(\d+)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : 0; }
   function eaTime(mn) { var hh = Math.floor(mn / 60), mm = mn % 60, ap = hh >= 12 ? 'pm' : 'am', h12 = hh % 12 || 12; return h12 + (mm ? ':' + String(mm).padStart(2, '0') : '') + ap; }
@@ -6781,12 +6959,15 @@
       var body = h('div', { class: 'ea-wk-col' + (dragH ? ' dz' : ''), 'data-key': k, 'data-t0': T0, 'data-px': PX, style: 'height:' + Math.round((T1 - T0) * PX) + 'px' });
       for (var hr2 = T0 / 60; hr2 <= T1 / 60 - 1; hr2 += 2) body.appendChild(h('span', { class: 'ea-wk-ln', style: 'top:' + Math.round((hr2 * 60 - T0) * PX) + 'px' }));
       bl.forEach(function (b) {
-        var k2 = eaKind(b.kind), a = Math.max(T0, eaMins(b.start)), e = Math.min(T1, eaMins(b.end)); if (e <= a) return;
+        var k2 = b.rep ? rsKind(b.rep) : eaKind(b.kind), a = Math.max(T0, eaMins(b.start)), e = Math.min(T1, eaMins(b.end)); if (e <= a) return;
         var ht = Math.max(10, (e - a) * PX - 2);
         body.appendChild(h(onEdit && !dragH ? 'button' : 'div', { class: 'ea-wk-b' + (ht < 22 ? ' tiny' : '') + (onEdit ? ' ed' : '') + (eaAhead(b) ? ' plan' : ''), type: onEdit && !dragH ? 'button' : null, 'data-id': b.id, 'data-key': k, 'data-a': eaMins(b.start), 'data-b': eaMins(b.end), role: dragH ? 'button' : null, tabindex: dragH ? '0' : null, style: 'top:' + Math.round((a - T0) * PX) + 'px;height:' + Math.round(ht) + 'px;--c:' + k2.c + ';--l:' + k2.light, title: eaTime(eaMins(b.start)) + ' ' + b.what + ' · ' + k2.name + (onEdit ? ' · tap to edit' : ''), 'aria-label': onEdit ? 'Edit ' + b.what + ', ' + eaTime(eaMins(b.start)) : null, onclick: onEdit && !dragH ? (function (kk, id) { return function () { onEdit(kk, id); }; })(k, b.id) : null, onkeydown: dragH ? (function (kk, id) { return function (e) { if (e.key === 'Enter') onEdit(kk, id); }; })(k, b.id) : null }, [h('span', { text: b.what }), dragH ? h('i', { class: 'ea-wk-rs', 'aria-hidden': 'true' }) : null]));
       });
       if (dragH && dragH.rs) { rsFor(t, d).forEach(function (it) { var a = Math.max(T0, it.s), z = Math.min(T1, it.e); if (z <= a) return;
-          body.appendChild(h('div', { class: 'ea-wk-b rs', role: 'button', tabindex: '0', 'data-id': 'rs:' + it.id, 'data-key': k, 'data-a': it.s, 'data-b': it.e, style: 'top:' + Math.round((a - T0) * PX) + 'px;height:' + Math.max(16, Math.round((z - a) * PX) - 2) + 'px', title: 'Suggested: ' + it.label + ' · tap for more, or drag it somewhere else' }, [h('span', { text: it.ic + ' ' + it.label })])); }); }
+          var rk = rsKind(it.part === 'water' ? 'water' : it.id);
+          body.appendChild(h('div', { class: 'ea-wk-b rs', role: 'button', tabindex: '0', 'data-id': 'rs:' + it.id, 'data-key': k, 'data-a': it.s, 'data-b': it.e, style: 'top:' + Math.round((a - T0) * PX) + 'px;height:' + Math.max(16, Math.round((z - a) * PX) - 2) + 'px;--c:' + rk.c + ';--l:' + rk.light, title: 'Suggested: ' + it.label + ' · tap for more, or drag it somewhere else' }, [h('span', { text: it.ic + ' ' + it.label })])); }); }
+      if (dragH) { try { if (csReady()) csOccur().forEach(function (o) { if (o.day !== k) return; var a = Math.max(T0, o.s), z = Math.min(T1, o.e); if (z <= a) return;
+          body.appendChild(h('a', { class: 'ea-wk-b btp' + (o.past ? ' past' : ''), href: o.past || !o.cov.length ? '#CalSetup' : '#Lesson-' + o.cov[0].id, style: 'top:' + Math.round((a - T0) * PX) + 'px;height:' + Math.max(16, Math.round((z - a) * PX) - 2) + 'px;--c:#E8338A;--l:#FBDDEB', title: 'Breakthrough' + (o.cov.length ? ': ' + o.cov.map(function (c) { return c.t; }).join(', ') : '') }, [h('span', { text: '📚 Breakthrough' })])); }); } catch (e) {} }
       if (dragH && dragH.ev && typeof mcalOn === 'function') { try { var used = {}; BL(d.days[k]).forEach(function (b) { if (b.calId) used[b.calId] = 1; });
         mcalOn(t).filter(function (ev) { return !used[ev.id] && !ev.allDay; }).forEach(function (ev) { var s0 = new Date(ev.start), e0 = new Date(ev.end || Date.parse(ev.start) + 3600e3), a = s0.getHours() * 60 + s0.getMinutes(), z = eaKey(e0) === eaKey(s0) ? e0.getHours() * 60 + e0.getMinutes() : 24 * 60;
           a = Math.max(T0, a); z = Math.min(T1, Math.max(a + 15, z)); if (z <= a) return;
@@ -6915,7 +7096,9 @@
   // how long the doing takes (on top of any video): the big, deep ones get a full hour
   // rough minutes per activity (until real times come in from how long clients actually take: prog().took)
   var CS_ACT = { box: 30, ub: 30, rewind: 30, energy: 30, blueprint: 25, fwp: 20, exitthink: 20, ladder: 20, reframe: 20, intent: 15, proof: 10, comehome: 15, whatif: 15, vagal: 10, dose: 10, pause: 5, move: 5, breathe: 5 };
-  function csGet() { return (eaData().focus) || {}; }
+  // set-up counts as done when they've planned their weeks, said they use a paper calendar, or Sav ticked it off for them
+  function coachCall() { return (((APP.state.contract || {}).terms || {}).call) || {}; }
+  function csGet() { var f = (eaData().focus) || {}; if (!f.setupAt && (f.paper || coachCall().wk1Done)) f = Object.assign({}, f, { setupAt: f.paper || 1, paper: true }); return f; }
   function csSet(patch) { var d = eaData(); d.focus = Object.assign({}, d.focus || {}, patch); eaSave(d); rsCPcache = null; }
   function csGridHours(g) { var t = 0; Object.keys(g || {}).forEach(function (k) { if (!g[k]) return; var sl = CS_SLOTS.filter(function (x) { return x[0] === k.split('|')[1]; })[0]; if (sl) t += sl[3] / 60; }); return t; }
   function csHrs(m) { var hh = Math.round(m / 30) / 2; return hh + (hh === 1 ? ' hour' : ' hours'); }
@@ -7122,6 +7305,14 @@
   // moving one lesson: everything after it flows on from it
   function csMoveItem(id, day, s) { var p = Object.assign({}, csGet().pins || {}), plan = csGet().plan || [], i = plan.map(function (x) { return x.id; }).indexOf(id);
     plan.slice(i + 1).forEach(function (x) { delete p[x.id]; }); p[id] = { day: day, s: Math.round(s / 5) * 5 }; csSet({ pins: p }); }
+  // move a Breakthrough block (from the day calendar): its lessons go to the new spot, the ones after flow on
+  function csMoveOcc(x, day, s) {
+    if (!x || x.past || !x.cov.length) return false;
+    if (csAbs(day, s) < Date.now()) { APP.toast('Pick a time that hasn’t happened yet'); return false; }
+    var plan = csGet().plan || [], pos = plan.map(function (q) { return q.id; }).indexOf(x.cov[0].id), p = Object.assign({}, csGet().pins || {}), m = Math.round(s / 5) * 5;
+    plan.slice(Math.max(0, pos)).forEach(function (q) { delete p[q.id]; }); x.cov.forEach(function (c) { p[c.id] = { day: day, s: m }; m += Math.max(5, (c.e && c.e.all) || (c.en - c.s) || 15); });
+    csSet({ pins: p }); APP.toast('Moved. Everything after it follows on.'); return true;
+  }
   function csUnpin() { csSet({ pins: {} }); }
   // drag a session to another day or time (long-press first on a phone, so the page still scrolls)
   function csDrag(root, o) {
@@ -7319,6 +7510,9 @@
         h('span', { class: 'cs-banner-sp a', 'aria-hidden': 'true', text: '✦' }), h('span', { class: 'cs-banner-sp b', 'aria-hidden': 'true', text: '✧' }), h('span', { class: 'cs-banner-sp c', 'aria-hidden': 'true', text: '✦' })]));
       var step = function (n, title, sub, kids, done) { return h('section', { class: 'bt-card2 cs-q cs-step' + (done ? ' done' : '') }, [h('div', { class: 'cs-q-hd' }, [h('span', { class: 'cs-n', text: done ? '✓' : n }), h('h2', { text: title })]), sub ? h('p', { class: 'bt-sub', text: sub }) : null].concat(kids)); };
       var chips = function (opts, cur, onPick) { return h('div', { class: 'cs-opts' }, opts.map(function (o) { var on = cur === o[0]; return h('button', { class: 'cs-opt' + (on ? ' on' : ''), type: 'button', 'aria-pressed': on ? 'true' : 'false', onclick: function () { onPick(o[0]); } }, [h('b', { text: o[1] }), o[2] ? h('span', { text: o[2] }) : null]); })); };
+      // paper planners: skip it, it still counts as done
+      wrap.appendChild(h('div', { class: 'bt-card2 cs-paper' }, [h('p', { class: 'bt-sub', text: f.paper ? '📒 You’re using a paper calendar, so this step is ticked off. You can still plan here any time.' : 'Prefer pen and paper? That’s completely fine.' }),
+        f.paper ? null : h('button', { class: 'bt-btn ghost sm', type: 'button', text: '📒 I use a paper calendar, skip this', onclick: function () { csSet({ paper: Date.now(), setupAt: csGet().setupAt || Date.now() }); if (oneOne) { var d6 = profileData(); d6.startDone = d6.startDone || Date.now(); wr(K.prof, d6); } APP.toast('Ticked off. Write your Breakthrough time into your planner each week ✍️'); goHref(oneOne ? '#Course' : '#Setup-3'); } })]));
       // 1. link
       var linked = !!(mcal().url);
       wrap.appendChild(step(1, 'Link your calendar', 'So I only plan into time that’s actually free. 🔒 It only reads it. Sav can’t see it.', [mcalLink(function () { draw(true); }, false)], linked));
@@ -7373,7 +7567,8 @@
     ['breathe', 'dose', 'water', 'move', 'pause'].forEach(function (p) { if (!on[p] && !on.all) return; if (p === 'dose') { var dd = null; try { dd = V.doseData(); } catch (e) {} if (!(dd && dd.plan && dd.plan.length)) return; }
       var D = RS_DEF[p]; out.push({ id: p, part: p, label: D[0], ic: D[1], dur: D[2], pref: D[3], why: D[4], done: !!cs[p] }); });
     try { var s0 = chState(); if (s0) { var A = chActs(), wd = eaWd(new Date(dt)), mon = chMon(), d0 = new Date(dt); d0.setHours(0, 0, 0, 0); var inWeek = d0 >= mon && (d0 - mon) < 7 * DAY;
-      (inWeek ? chDayItems(s0, wd) : []).forEach(function (x, i) { var a = A[x.id]; if (!a) return; var part = chPart(x.id); out.push({ id: 'ch:' + x.id, part: part, ch: x.id, label: a[0], ic: '🏡', dur: 15, pref: 19 * 60 + i * 20, why: 'This is one of your Coming Home practices: a way back into your body when your head’s taken over.', done: !!s0.ticks[x.key] || (V.calChOn && V.calChOn(vk, part, x.id)) }); }); } } catch (e) {}
+      chDayItems(s0, wd).forEach(function (x, i) { var a = A[x.id]; if (!a) return; var part = chPart(x.id); out.push({ id: 'ch:' + x.id, part: part, ch: x.id, label: a[0], ic: '🏡', dur: 15, pref: 19 * 60 + i * 20, why: 'This is one of your Coming Home practices (' + CH_SLOTN[x.slot].toLowerCase() + '): a way back into your body when your head’s taken over.', done: inWeek && (!!s0.ticks[x.key] || (V.calChOn && V.calChOn(vk, part, x.id))) }); }); } } catch (e) {}
+    try { var dd3 = new Date(dt), sk3 = chDK(dd3), A3 = chActs(); chAutoMonth(dt).forEach(function (id, i) { if (!A3[id] || out.some(function (x) { return x.ch === id; })) return; var part = chPart(id); out.push({ id: 'ch:' + id, part: part, ch: id, label: A3[id][0], ic: '🏡', dur: 30, pref: 10 * 60 + i * 45, why: 'One of your few-times-a-month Coming Home things, planned in for you. Move it if another day suits better.', done: !!(V.calChOn && V.calChOn(vk, part, id + '|a' + sk3)) }); }); } catch (e) {}
     try { var dd2 = new Date(dt), sk = chDK(dd2), sd = chSched().d[sk] || {}, A2 = chActs(); Object.keys(sd).forEach(function (id) { if (!A2[id] || out.some(function (x) { return x.ch === id; })) return; out.push({ id: 'ch:' + id, part: chPart(id), ch: id, label: A2[id][0], ic: '🏡', dur: 15, pref: 18 * 60 + 30, why: 'You booked this Coming Home practice in for today: a way back into your body when your head’s taken over.', done: sd[id] === 1 }); }); } catch (e) {}
     (rsCoursePlan()[eaKey(dt)] || []).forEach(function (x) { out.push(x); });
     return out;
@@ -7386,6 +7581,7 @@
     var nowM = k === eaKey() ? new Date().getHours() * 60 + new Date().getMinutes() : 0;
     var busy = all.map(function (b) { return [eaMins(b.start), eaMins(b.end)]; });
     try { mcalOn(dt).forEach(function (ev) { var s1 = new Date(ev.start), e1 = new Date(ev.end || Date.parse(ev.start) + 3600e3); if (ev.allDay) return; busy.push([s1.getHours() * 60 + s1.getMinutes(), eaKey(e1) === eaKey(s1) ? e1.getHours() * 60 + e1.getMinutes() : 24 * 60]); }); } catch (e) {}
+    try { if (csReady()) csOccur().forEach(function (o) { if (o.day === k && !o.past) busy.push([o.s, o.e]); }); } catch (e) {}
     var free = function (a, b) { return a >= Math.max(7 * 60, nowM + 5) && b <= 22 * 60 && !busy.some(function (z) { return z[0] < b && z[1] > a; }); };
     var out = [];
     rsWanted(dt).forEach(function (it) {
@@ -8071,8 +8267,17 @@
     var card = h('section', { class: 'ea-sun' }), bw = eaBattWeek(d, keys), art = h('div', { class: 'ea-sun-g' }); art.innerHTML = bw.svg;
     card.appendChild(h('span', { class: 'ea-sun-k', text: 'Sunday reset 🗓️' }));
     card.appendChild(h('h2', { text: 'Your week at a glance' }));
-    if (bw.n) card.appendChild(art);
-    var ns = eaNsShare(wb), topNs = ns.all ? ns.rung.indexOf(Math.max.apply(null, ns.rung)) : -1;
+    // the nervous system graph first (the wheel + the week's dots), with the balance info underneath; the battery graph if there's no nervous system info yet
+    var ns = eaNsShare(wb);
+    if (ns.all) { try {
+      var rows = EA_RUNGS.map(function (r, i) { return { id: i === 2 ? 'good' : 'ns' + i, c: EA_NSC[i], name: r, pct: ns.rung[i] }; }), mx = Math.max.apply(null, rows.map(function (r) { return r.pct; }).concat([1]));
+      var sc = rows.map(function (r) { return { a: { id: r.id, c: r.c, name: r.name, full: r.name }, pct: r.pct, fill: r.pct / mx }; });
+      var wh = svgEl(boxWheel(sc, true, { vb: '-140 -10 680 400', label: 'Where your nervous system spent the week' })); wh.classList.add('bx-wheel', 'ea-nswheel');
+      var nw = eaNsWeek(d, keys), nwEl = h('div', { class: 'ea-gl-batt' }); nwEl.innerHTML = nw.svg;
+      card.appendChild(h('div', { class: 'ea-sun-ns' }, [h('h3', { class: 'ea-dh', text: '🌡️ Where your nervous system spent the week' }), h('div', { class: 'bx-wheelwrap ea-nswrap' }, [wh]), nwEl]));
+    } catch (e) { if (bw.n) card.appendChild(art); } }
+    else if (bw.n) card.appendChild(art);
+    var topNs = ns.all ? ns.rung.indexOf(Math.max.apply(null, ns.rung)) : -1;
     var tm = {}, all = 0; wb.forEach(function (b) { var m = Math.max(15, eaMins(b.end) - eaMins(b.start)); tm[b.kind] = (tm[b.kind] || 0) + m; all += m; });
     var topK = EA_KINDS.slice().sort(function (a, b) { return (tm[b.k] || 0) - (tm[a.k] || 0); })[0], g = eaBalanceGame(wb);
     var chips = [];
@@ -8086,11 +8291,17 @@
   }
   function eaSundayHome(slot) {
     var due = eaSundayDue(); if (!due) return;
-    var box = h('div', { class: 'ea-sun-wrap' }), seen = due.d.sunSeen === due.wk, open = !seen;
+    var box = h('div', { class: 'ea-sun-wrap' }), seen = due.d.sunSeen === due.wk, open = !seen, woff = 0;
+    // arrows to flick back through past weeks (and forward again), plus a jump back to this week
+    var weekKeys = function () { if (!woff) return due.keys; return due.keys.map(function (k) { var t = new Date(k + 'T12:00:00'); t.setDate(t.getDate() + woff * 7); return eaKey(t); }); };
+    var navRow = function () { var ks = weekKeys(), a = new Date(ks[0] + 'T12:00:00'), z = new Date(ks[6] + 'T12:00:00'), f = function (d) { return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
+      return h('div', { class: 'ea-sun-nav' }, [h('button', { class: 'chc-dnav', type: 'button', 'aria-label': 'The week before', text: '‹', onclick: function () { woff--; draw(); } }),
+        h('div', { class: 'chc-dnav-t' }, [h('b', { text: woff === 0 ? 'The week just gone' : woff === -1 ? 'The week before' : Math.abs(woff) + ' weeks before' }), h('span', { text: f(a) + ' – ' + f(z) }), woff ? h('button', { class: 'chc-dnav-today', type: 'button', text: '↺ Back to the latest week', onclick: function () { woff = 0; draw(); } }) : null]),
+        h('button', { class: 'chc-dnav', type: 'button', 'aria-label': 'The week after', text: '›', disabled: woff >= 0 ? true : null, onclick: function () { if (woff < 0) { woff++; draw(); } } })]); };
     var markSeen = function () { var d2 = eaData(); if (d2.sunSeen !== due.wk) { d2.sunSeen = due.wk; eaSave(d2); } };
     var draw = function () {
       box.innerHTML = '';
-      if (open) { var c = eaSundayCard(due.d, due.keys, markSeen); c.insertBefore(h('button', { class: 'ea-sun-min', type: 'button', 'aria-label': 'Minimise your week at a glance', title: 'Minimise', text: '–', onclick: function () { open = false; markSeen(); seen = true; draw(); } }), c.firstChild); box.appendChild(c); return; }
+      if (open) { var c = eaSundayCard(eaData(), weekKeys(), markSeen); c.insertBefore(navRow(), c.children[2] || null); c.insertBefore(h('button', { class: 'ea-sun-min', type: 'button', 'aria-label': 'Minimise your week at a glance', title: 'Minimise', text: '–', onclick: function () { open = false; markSeen(); seen = true; draw(); } }), c.firstChild); box.appendChild(c); return; }
       box.appendChild(h('button', { class: 'ea-sun-bar', type: 'button', 'aria-expanded': 'false', onclick: function () { open = true; draw(); } }, [h('span', { 'aria-hidden': 'true', text: '🗓️' }), h('span', null, [h('b', { text: 'Your week at a glance' }), h('span', { text: 'Sunday reset · tap to open' })]), h('i', { 'aria-hidden': 'true', text: '▾' })]));
     };
     draw();
@@ -8816,7 +9027,8 @@
     coachBook: coachBook,
     isCoach: function () { return !!(APP && APP.state && APP.state.isAdmin && !asClient() && !coachAsClient()); },
     afterShow: function (route) {
-      ensureFooter();
+      try { renderTopNav(route); } catch (e) {} // the menu first, so nothing further down can leave a page without it
+      try { ensureFooter(); } catch (e) {}
       try { refreshContract(false); } catch (e) {}
       if (route !== 'Welcome' && route !== 'Start' && !(route === 'Contract' && needsContract())) document.body.classList.remove('bt-welcoming');
       document.body.classList.toggle('bt-intro', introStage());
@@ -8829,6 +9041,16 @@
       if (route === 'Contract' && needsContract()) document.body.classList.add('bt-welcoming');
       if (route !== 'Welcome' && route !== 'Contract' && route !== 'Start' && !needsWelcome() && !needsContract() && !needsStart()) { try { nsSplash(); } catch (e) {} try { maybeTour(route); } catch (e) {} }
       renderTopNav(route); curRoute = route; if (!/^Proof/.test(route)) PP_FROM_BOX = false;
+      // the menu is only hidden on the welcome / start / agreement screens: if anything left it hidden on another page
+      // (e.g. a tool opened straight from a link), bring it back so nobody gets stuck without a menu or a way back
+      var welcomeish = route === 'Welcome' || route === 'Start' || (route === 'Contract' && needsContract());
+      if (!welcomeish) [0, 400, 1200].forEach(function (ms) { setTimeout(function () { if (curRoute === route) document.body.classList.remove('bt-welcoming'); }, ms); });
+      if (!window.__btNavGuard) { window.__btNavGuard = setInterval(function () { try {
+        // the menu hides only while a welcome / start / agreement step is actually waiting for them
+        if (needsWelcome() || needsStart() || needsContract() || document.querySelector('#app .bt-wel-dots')) return;
+        document.body.classList.remove('bt-welcoming');
+        if (!document.getElementById('bt-top')) renderTopNav(curRoute || String(location.hash || '').replace('#', ''));
+      } catch (e) {} }, 800); }
       var lockNav = function () {
         var starting = needsStart(), intro = introStage();
         if (document.getElementById('bt-tour') || (!starting && !intro)) return;
