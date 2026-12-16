@@ -1,0 +1,436 @@
+{
+ "campaign": {
+  "brand": "Colour Me Neurospicy",
+  "title": "Turning Your To-Do List Into a Ta-Da List",
+  "description": "A 7-day ADHD challenge to go from procrastinating to taking action.",
+  "challenge_start": "2027-01-11",
+  "early_bird_through": "2026-12-30",
+  "early_bird_aud": 47,
+  "standard_aud": 67,
+  "timezone": "Australia/Brisbane",
+  "keyword": "ACTION",
+  "cta": "Comment ACTION and I’ll send you the link.",
+  "offer_assumptions": [
+   "11 Jan is treated as the challenge start date.",
+   "Tickets and the link are assumed to be available during trials.",
+   "No exact early-bird cutoff time was supplied.",
+   "The link destination was not supplied. Keep it as a configurable field in the dashboard."
+  ],
+  "caption_rollover": "If reusing an asset after 30 Dec, update both its caption and any spoken or on-screen early-bird pricing before publishing.",
+  "link_reply_template": "Hey! Here’s the link to Turning Your To-Do List Into a Ta-Da List 💛 Bring one thing you actually wanna do and keep putting off. [PASTE CHALLENGE LINK]"
+ },
+ "emails": [
+  {
+   "id": "E01",
+   "send_date": "2026-12-08",
+   "send_time": "07:00",
+   "purpose": "Announce · the pivot story",
+   "subject": "I failed again (and I’ve never been prouder)",
+   "preview": "Day 8 of 30. Then I quit. Here’s what came out of it.",
+   "body": "Hey love,\n\nI failed again.\n\nI started yet another 30-day Instagram series. And if you know me at all, you can probably guess what happened next.\n\nI got to day 8. And I quit.\n\nTwelve months ago that would’ve sent me straight into a shame spiral. More proof that I can’t follow through on anything.\n\nThis time? I feel proud. Certain. Clearer on where I’m going than I’ve ever been.\n\nBecause getting to day 8 showed me what I actually wanted to make. And it’s this:\n\nTurning Your To-Do List Into a Ta-Da List\nA 7-day ADHD challenge to go from procrastinating to taking action.\n\nI’ve spent the last 5 years falling down every ADHD, autism, neuroscience and human behaviour rabbit hole there is. Somewhere along the way I stopped putting off the things I actually wanted, and I finally worked out why. Procrastination wears 7 deadly faces, and the techniques I’d been using were quietly taking out all 7.\n\nNow I’m going to teach it to you.\n\n→ Starts Monday 11 January\n→ Early bird: $47 AUD through 30 December (then it’s $67)\n\nYou’re on my list, so you’re hearing it first. Grab your spot here:\n[PASTE CHALLENGE LINK]\n\nNext email, I’ll tell you how I worked all this out at 10,000 feet. (Yes, literally.)\n\nSav x\n\nP.S. The only entry requirement: bring one thing you actually wanna do and keep putting off.",
+   "status": "Draft"
+  },
+  {
+   "id": "E02",
+   "send_date": "2026-12-10",
+   "send_time": "07:00",
+   "purpose": "Fear · the skydive",
+   "subject": "10 years to book it. Zero seconds of fear.",
+   "preview": "What jumping out of a plane taught me about procrastination",
+   "body": "I put off skydiving for over 10 years.\n\nTen. Years. Of “one day.” Of watching other people’s videos, thinking I’d love to do that, then immediately thinking about literally anything else.\n\nThen I finally booked it. And there I was, free falling at 10,000 feet, getting washing machined by Mother Nature at 200 km an hour, wearing a human as a backpack. (Or am I a baby in a front pouch carrier thing? Either way, it’s fucking weird.)\n\nHere’s the bit that got me.\n\nI wasn’t scared. At all. The whole process. No fear. Just excitement.\n\nMy brain had spent 10 years rehearsing a fear that never showed up. The scariest part was booking it.\n\nSo let me ask you: what’s your version of the skydive?\n\nThe email you haven’t sent. The class you haven’t booked. The business idea living rent-free in your Notes app. The thing that’s been on your to-do list so long it’s basically furniture.\n\nThat’s what I want you to bring to Turning Your To-Do List Into a Ta-Da List. 7 days. One thing. We get it moving.\n\nStarts Monday 11 January. Early bird is $47 AUD through 30 Dec, then $67.\n[PASTE CHALLENGE LINK]\n\nSav x\n\nP.S. Hit reply and tell me your skydive. I want to know.",
+   "status": "Draft"
+  },
+  {
+   "id": "E03",
+   "send_date": "2026-12-14",
+   "send_time": "07:00",
+   "purpose": "Framework · what changed",
+   "subject": "It was never just “bad at following through”",
+   "preview": "The 7 deadly faces procrastination wears",
+   "body": "For years I filed everything under one label: I’m shit at following through.\n\nDidn’t book the thing. Didn’t launch the thing. Didn’t start the thing I’d been “about to start” since forever. Same verdict every time.\n\nAfter the skydive, I asked a better question. What actually changed? Because these days I take action on things easily. Things I used to put off for years.\n\nHere’s what I found.\n\nProcrastination wears 7 deadly faces. And when the whole concoction shows up at once, of course nothing moves. It’s not one problem you can push through with more willpower.\n\nThe techniques I’d picked up over the last 5 years (the mindset work, the self-love work, the brain stuff) had been quietly taking out all 7. I just hadn’t realised they all supported each other.\n\nWhat that made possible for me: 170k followers. Moving across the country. A 45k launch of my very first coaching program. And mates who sing Hilary Duff karaoke in my backyard on a random day. Big goals and weird-ass ones. Both count.\n\nIn the challenge, we’ll work on spotting the patterns that keep you stuck and actually doing something about them. 7 days, one goal, real movement.\n\nTurning Your To-Do List Into a Ta-Da List\nStarts Mon 11 Jan · $47 AUD early bird through 30 Dec, then $67\n[PASTE CHALLENGE LINK]\n\nSav x",
+   "status": "Draft"
+  },
+  {
+   "id": "E04",
+   "send_date": "2026-12-17",
+   "send_time": "07:00",
+   "purpose": "Is this for me?",
+   "subject": "Is this challenge for you? (30-second check)",
+   "preview": "If you’ve moved the same task to next week seventeen times…",
+   "body": "Quick gut check. This challenge is for you if:\n\n• You know what you want. You just keep putting off the first step.\n• You’ve moved the same task to next week’s list approximately seventeen times.\n• You’ve got a goal you genuinely want, and you still can’t make yourself start it.\n• You’re ready to ditch one thing so you can do the thing you actually want.\n• You’re over telling yourself you’re the problem.\n\nIt’s not for you if you’re after a perfect, colour-coded productivity system. (I love a colour code. That’s not what this is.)\n\nWhat can you bring? The business idea. The creative project. The trip. The tiny admin task that has somehow become a recurring character in your life. Big or tiny, if you actually want it and keep putting it off, it counts.\n\nTurning Your To-Do List Into a Ta-Da List starts Monday 11 January.\nEarly bird is $47 AUD through 30 Dec. After that it’s $67.\n[PASTE CHALLENGE LINK]\n\nSav x\n\nP.S. Can’t decide what to bring? Reply with your top three and pick the one that made your stomach flip a little when you wrote it.",
+   "status": "Draft"
+  },
+  {
+   "id": "E05",
+   "send_date": "2026-12-21",
+   "send_time": "07:00",
+   "purpose": "Permission to quit",
+   "subject": "Before you give yourself shit for quitting…",
+   "preview": "Ask yourself this one question first",
+   "body": "Before you give yourself shit for quitting something, ask yourself this:\n\nIf I follow through, am I getting closer to what I actually want?\nOr am I just proving I can finish it?\n\nI’d spent 10 years putting off something I wanted (the skydive) while forcing myself to finish something I didn’t (that 30-day series). Getting out of an actual plane made it weirdly clear which one deserved my energy.\n\nQuitting isn’t failing. It’s the point of pivot.\n\nSometimes following through on the thing is worse for you than pivoting to something that will serve you more. And the energy you stop pouring into the wrong thing? That’s exactly what the right thing needs.\n\nSo if that question just made something specific pop into your head, the thing you’d rather be doing, that’s what I want you to bring.\n\nTurning Your To-Do List Into a Ta-Da List · 7 days · starts Mon 11 Jan\n$47 AUD early bird through 30 Dec, then $67\n[PASTE CHALLENGE LINK]\n\nSav x\n\nP.S. Screenshot that question. You’ll want it next time your brain tries to guilt you into finishing something.",
+   "status": "Draft"
+  },
+  {
+   "id": "E06",
+   "send_date": "2026-12-27",
+   "send_time": "09:00",
+   "purpose": "New Year angle",
+   "subject": "Please don’t write 14 New Year’s resolutions",
+   "preview": "Pick one. Bring it to me.",
+   "body": "It’s that weird week between Christmas and New Year where nobody knows what day it is and every second post is telling you to make 2027 your year.\n\nSo here’s my unpopular take: don’t write a list of resolutions.\n\nYou know how it goes. You write 14 of them, feel incredible for a few days, and by mid-January they’re sitting on the same list as everything else you keep putting off. And your brain files it as more evidence that you can’t follow through.\n\nDo this instead:\n\n1. Pick one thing. The one you’d actually be excited to have done.\n2. Write it down in the messiest words that come out first.\n3. Bring it to Turning Your To-Do List Into a Ta-Da List, starting Monday 11 January.\n\n7 days with me to go from procrastinating to taking action, right around the time everyone else’s resolutions are running out of steam.\n\nEarly bird ($47 AUD) runs through Wednesday 30 Dec. After that it’s $67.\n[PASTE CHALLENGE LINK]\n\nSav x",
+   "status": "Draft"
+  },
+  {
+   "id": "E07",
+   "send_date": "2026-12-29",
+   "send_time": "07:00",
+   "purpose": "Early bird ends tomorrow",
+   "subject": "Early bird ends tomorrow ($47 → $67)",
+   "preview": "Your last full day before the price goes up",
+   "body": "Quick one, because I know how ADHD brains and deadlines work. (We find out the deadline was yesterday.)\n\nEarly bird for Turning Your To-Do List Into a Ta-Da List ends tomorrow, Wednesday 30 December.\n\nRight now: $47 AUD\nFrom 31 Dec: $67 AUD\n\nWhat you’re saying yes to:\n• A 7-day ADHD challenge to go from procrastinating to taking action\n• The 7 deadly faces of procrastination, and the techniques I use to get past them\n• Working on the one thing you actually wanna do, with me, starting Monday 11 January\n\nIf you’ve been meaning to sign up since my first email… I see you. This is the email where you do it.\n[PASTE CHALLENGE LINK]\n\nSav x\n\nP.S. Do it now while this tab’s open. Future you will not remember. (Said with love and from experience.)",
+   "status": "Draft"
+  },
+  {
+   "id": "E08",
+   "send_date": "2026-12-30",
+   "send_time": "07:00",
+   "purpose": "Last day for early bird",
+   "subject": "Last day for $47",
+   "preview": "Early bird ends today. Then it’s $67.",
+   "body": "Today’s the day. Early bird for Turning Your To-Do List Into a Ta-Da List ends today, 30 December.\n\nRight now it’s $47 AUD. After today it’s $67.\n\nStill deciding what you’d bring? Pick one thing that’s been following you from to-do list to to-do list. That’s it. That’s your ticket in.\n\nI put off a skydive for 10 years and the scariest part turned out to be booking it. Let this be the easiest booking you make all year.\n[PASTE CHALLENGE LINK]\n\nSee you on the 11th.\nSav x",
+   "status": "Draft"
+  },
+  {
+   "id": "E09",
+   "send_date": "2027-01-04",
+   "send_time": "07:00",
+   "purpose": "One week to go",
+   "subject": "What to bring on day one",
+   "preview": "One week to go. Here’s your only homework.",
+   "body": "One week until we start.\n\nIf you’re already in: amazing. Here’s your only prep. Pick one thing you’ve been putting off, even though you actually wanna do it. Write it down in whatever messy words come out first. That’s what you’re bringing on day one.\n\nIf you’re not in yet: tickets are still open at $67 AUD, and we start Monday 11 January.\n\nI made this because I got to day 8 of a 30-day series, quit, and finally saw what I actually wanted to teach. This is it. And I want you to have a January where the thing you’ve been putting off for months (or years) actually moves.\n\n7 days. One thing. From to-do to ta-da.\n[PASTE CHALLENGE LINK]\n\nSav x",
+   "status": "Draft"
+  },
+  {
+   "id": "E10",
+   "send_date": "2027-01-09",
+   "send_time": "08:00",
+   "purpose": "Starts Monday",
+   "subject": "We start Monday",
+   "preview": "Last call before the challenge kicks off",
+   "body": "Monday 11 January, we start.\n\nHere’s what I know about you, because I know it about me: there’s a thing. You’ve been carrying it from list to list. You’ve thought about it in the shower, at 2am, halfway through a conversation about something else entirely.\n\nAnd every time you don’t start it, it costs you something. Energy. Confidence. Another little piece of “proof” for the story that you can’t follow through.\n\nThat story isn’t true. You just haven’t had a way past the 7 faces procrastination wears.\n\nThat’s what these 7 days are for.\n\nTurning Your To-Do List Into a Ta-Da List · $67 AUD · starts Monday\n[PASTE CHALLENGE LINK]\n\nSav x",
+   "status": "Draft"
+  },
+  {
+   "id": "E11",
+   "send_date": "2027-01-11",
+   "send_time": "06:30",
+   "purpose": "Day one",
+   "subject": "It starts today",
+   "preview": "Bring one thing. That’s all I need from you.",
+   "body": "It’s here. Turning Your To-Do List Into a Ta-Da List starts today.\n\nIf you’ve been on the fence, this is the moment to jump. (If someone who put off a skydive for a decade can book it, you can click one button.)\n\nBring one thing. That’s all I need from you.\n[PASTE CHALLENGE LINK]\n\nLet’s turn it into a ta-da.\nSav x",
+   "status": "Draft"
+  }
+ ],
+ "assets": [
+  {
+   "id": "R01",
+   "title": "I failed again",
+   "format": "Micro reel",
+   "angle": "pivot",
+   "hook": "I failed again. And I’m proud of myself.",
+   "status": "Ready to film",
+   "at": "2026-12-08T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R02",
+   "title": "Human backpack",
+   "format": "Micro reel",
+   "angle": "fear",
+   "hook": "Am I the backpack or the baby?",
+   "status": "Ready to film",
+   "at": "2026-12-09T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R03",
+   "title": "The scariest part was booking it",
+   "format": "Micro reel",
+   "angle": "fear",
+   "hook": "The scariest part was booking it.",
+   "status": "Ready to film",
+   "at": "2026-12-10T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R04",
+   "title": "Following through vs pivoting",
+   "format": "Micro reel",
+   "angle": "pivot",
+   "hook": "What if finishing is the thing keeping you stuck?",
+   "status": "Ready to film",
+   "at": "2026-12-11T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R05",
+   "title": "Seven deadly faces",
+   "format": "Micro reel",
+   "angle": "framework",
+   "hook": "The 7 deadly faces of procrastination",
+   "status": "Ready to film",
+   "at": "2026-12-12T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R06",
+   "title": "Weird-ass goals",
+   "format": "Micro reel",
+   "angle": "goals",
+   "hook": "My weird-ass ADHD goals",
+   "status": "Ready to film",
+   "at": "2026-12-13T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R07",
+   "title": "I’d do it again",
+   "format": "Medium reel",
+   "angle": "pivot",
+   "hook": "I quit on day 8. I’d do it again.",
+   "status": "Ready to film",
+   "at": "2026-12-14T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R08",
+   "title": "Here’s what actually happened",
+   "format": "Medium reel",
+   "angle": "fear",
+   "hook": "I spent 10 years imagining this moment.",
+   "status": "Ready to film",
+   "at": "2026-12-15T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R09",
+   "title": "What changed?",
+   "format": "Medium reel",
+   "angle": "framework",
+   "hook": "I procrastinated on things I actually wanted.",
+   "status": "Ready to film",
+   "at": "2026-12-16T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R10",
+   "title": "My friends broke into my house",
+   "format": "Medium reel",
+   "angle": "goals",
+   "hook": "My friends basically broke into my house.",
+   "status": "Ready to film",
+   "at": "2026-12-17T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R11",
+   "title": "The same three things",
+   "format": "Medium reel",
+   "angle": "offer",
+   "hook": "Same three things on your list every week?",
+   "status": "Ready to film",
+   "at": "2026-12-18T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R12",
+   "title": "Before you give yourself shit",
+   "format": "Medium reel",
+   "angle": "pivot",
+   "hook": "Before you give yourself shit for quitting…",
+   "status": "Ready to film",
+   "at": "2026-12-19T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R13",
+   "title": "The thing I needed to quit",
+   "format": "Story reel",
+   "angle": "pivot",
+   "hook": "Wait till you see what I quit.",
+   "status": "Ready to film",
+   "at": "2026-12-20T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R14",
+   "title": "Give me a second to get out of this plane",
+   "format": "Story reel",
+   "angle": "pivot",
+   "hook": "I quit on day 8. Here’s why.",
+   "status": "Ready to film",
+   "at": "2026-12-21T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R15",
+   "title": "The skydive connected the dots",
+   "format": "Story reel",
+   "angle": "framework",
+   "hook": "A skydive made me connect the dots.",
+   "status": "Ready to film",
+   "at": "2026-12-22T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "R16",
+   "title": "I had to give myself permission to quit",
+   "format": "Story reel",
+   "angle": "pivot",
+   "hook": "The thing I actually had to give myself permission to do",
+   "status": "Ready to film",
+   "at": "2026-12-23T18:00:00+10:00",
+   "stage": "Trial Reel"
+  },
+  {
+   "id": "C01",
+   "title": "Before you give yourself shit for quitting",
+   "format": "Carousel",
+   "angle": "pivot",
+   "hook": "Before you give yourself shit for quitting…",
+   "status": "Ready to design",
+   "at": "2026-12-12T12:00:00+10:00",
+   "stage": "Feed support"
+  },
+  {
+   "id": "C02",
+   "title": "The scariest part was booking it",
+   "format": "Carousel",
+   "angle": "fear",
+   "hook": "I put off skydiving for 10 years.",
+   "status": "Ready to design",
+   "at": "2026-12-15T12:00:00+10:00",
+   "stage": "Feed support"
+  },
+  {
+   "id": "C03",
+   "title": "Same three things on your list",
+   "format": "Carousel",
+   "angle": "offer",
+   "hook": "Still moving the same three things to next week’s list?",
+   "status": "Ready to design",
+   "at": "2026-12-19T12:00:00+10:00",
+   "stage": "Feed support"
+  },
+  {
+   "id": "C04",
+   "title": "Is this for me?",
+   "format": "Carousel",
+   "angle": "offer",
+   "hook": "Is this challenge for me?",
+   "status": "Ready to design",
+   "at": "2026-12-29T12:00:00+10:00",
+   "stage": "Feed support"
+  },
+  {
+   "id": "B01",
+   "title": "Day 8 in seven seconds",
+   "format": "7-second B-roll reel",
+   "angle": "pivot",
+   "hook": "I quit my 30-day series on day 8.",
+   "status": "Ready to design",
+   "at": "2026-12-10T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "B02",
+   "title": "Ten years for one click",
+   "format": "7-second B-roll reel",
+   "angle": "fear",
+   "hook": "10 years putting it off.",
+   "status": "Ready to design",
+   "at": "2026-12-17T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "B03",
+   "title": "Backyard karaoke counts",
+   "format": "7-second B-roll reel",
+   "angle": "goals",
+   "hook": "Weird-ass ADHD goals count.",
+   "status": "Ready to design",
+   "at": "2026-12-21T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "B04",
+   "title": "A to-do becomes a ta-da",
+   "format": "7-second B-roll reel",
+   "angle": "offer",
+   "hook": "Same task. Fourth to-do list.",
+   "status": "Ready to design",
+   "at": "2026-12-24T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "T01",
+   "title": "Replayed the fear for 10 years",
+   "format": "Text-only B-roll reel",
+   "angle": "fear",
+   "hook": "I spent 10 years rehearsing how scared I’d be.",
+   "status": "Ready to design",
+   "at": "2026-12-14T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "T02",
+   "title": "One tiny first move",
+   "format": "Text-only B-roll reel",
+   "angle": "framework",
+   "hook": "The goal can stay big.",
+   "status": "Ready to design",
+   "at": "2026-12-23T12:00:00+10:00",
+   "stage": "Reserve / swap-in"
+  },
+  {
+   "id": "S01",
+   "title": "What are you putting off?",
+   "format": "Story sequence",
+   "angle": "offer",
+   "hook": "Poll · Is there something you actually want to do that’s been on your list forever? / Yep / Several, actually",
+   "status": "Ready to design",
+   "at": "2026-12-20T12:00:00+10:00",
+   "stage": "Stories"
+  },
+  {
+   "id": "S02",
+   "title": "Early bird ends today",
+   "format": "Story sequence",
+   "angle": "offer",
+   "hook": "Still deciding what you’d bring? Pick one thing that’s been following you from to-do list to to-do list.",
+   "status": "Ready to design",
+   "at": "2026-12-30T12:00:00+10:00",
+   "stage": "Stories"
+  },
+  {
+   "id": "R17",
+   "title": "Three things that could be your skydive",
+   "format": "Medium reel",
+   "angle": "offer",
+   "hook": "Your version of skydiving might be pressing send.",
+   "status": "Ready to film",
+   "at": "2026-12-28T12:00:00+10:00",
+   "stage": "Feed support"
+  },
+  {
+   "id": "R18",
+   "title": "What to bring on day one",
+   "format": "Medium reel",
+   "angle": "offer",
+   "hook": "Bring one thing you’d actually be excited to do.",
+   "status": "Ready to film",
+   "at": "2027-01-04T12:00:00+10:00",
+   "stage": "Feed support"
+  }
+ ]
+}

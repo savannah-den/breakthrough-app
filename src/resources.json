@@ -276,6 +276,32 @@
     }
   },
   {
+    "id": "flip",
+    "cover": "#FBE6FC",
+    "week": 6,
+    "title": "The Flip Side",
+    "desc": "Every “don’t want” hides a “do want”. Three columns: what you don’t want, why, and what you actually want instead.",
+    "href": "/tools/the-flip-side.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 7 · Lesson 1: Defining Your Direction",
+      "text": "You can’t take action toward something if you don’t know what it is. Start with what you don’t want, find the why underneath it, and fill the negative space with what you do want."
+    }
+  },
+  {
+    "id": "toward",
+    "cover": "#F8FCD6",
+    "week": 6,
+    "title": "Toward or Away?",
+    "desc": "Catch it, run it, choose it. Spot your choice points, run the timeline both ways, and take one small step toward: good, better or best.",
+    "href": "/tools/toward-or-away.html",
+    "target": "_self",
+    "intro": {
+      "from": "Week 7 · Lesson 2: Timelines, Toward and Away",
+      "text": "Same route, same result. Every time you’re about to do it the way you always have, catch it, run the timeline both ways, and pick one small step toward the ending you actually want."
+    }
+  },
+  {
     "id": "star",
     "cover": "#F1F9A6",
     "week": 7,

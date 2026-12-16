@@ -69,6 +69,11 @@ function pick(data, opts) {
     const todayK = (padKey(now, tz) || '').split('-').map(Number).join('-'), bookedToday = Object.keys(sd[todayK] || {}).filter(id => sd[todayK][id] !== 1);
     if (bookedToday.length) { const nm = CH_NAMES[bookedToday[0]] || 'your Coming Home treat'; return { kind: 'coming-home-today', title: 'Today’s the day: ' + nm.toLowerCase() + ' 💛', body: 'You booked it in for today. Enjoy it, then tick it off in Your day.', url: '/#Dashboard' }; }
     if (left.length && n % 3 === 0) { const nm = CH_NAMES[left[n % left.length]] || 'your Coming Home treat'; return { kind: 'coming-home', title: 'You wanted to do ' + nm.toLowerCase() + ' this month 💛', body: 'It’s on your Coming Home plan. Have you booked it in yet? Pick a day on your month calendar so future you doesn’t have to remember.', url: '/#Dashboard' }; } }
+  // Toward or Away? plans they saved: every 3rd day, one plan back into their awareness
+  { const ta = parse(data['toward-or-away-v1']) || {}, tn = ta.flipNotes || {}, keys = Object.keys(tn).filter(k => tn[k] && tn[k].saved);
+    if (keys.length && n % 3 === 1) { const k = keys[Math.floor(n / 3) % keys.length], x = tn[k], cl = v => String(v || '').trim().replace(/[.!\s]+$/, '');
+      const body = cl(x.plan) || ('Next time ' + (cl(x.trig) || 'it happens') + ', choose to ' + (cl(x.neu) || 'take the new route') + (cl(x.n2) ? '. That’s the timeline where ' + cl(x.n2).replace(/^./, c => c.toLowerCase()) : '') + '.');
+      return { kind: 'toward-plan', title: 'Choice point coming 🔁', body: body.length > 170 ? body.slice(0, 167) + '…' : body, url: '/tools/toward-or-away.html' }; } }
   const repsOn = !!(vw.repsUnlocked || (dose.plan || []).length || done.w1a4 || done.w1a3 || done.w1a5 || done.w1a6);
   const today = (vw.days || {})[dayKey(now, tz)] || {};
   const ticked = ['dose', 'breathe', 'pause', 'move', 'water', 'win'].some(p => today[p] && (today[p].done || today[p].ml || today[p].level)) || !!today.filled;

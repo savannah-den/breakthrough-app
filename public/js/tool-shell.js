@@ -127,7 +127,7 @@
     // came from the course or Resources? offer the way back (and on to the next lesson)
     try {
       if (new URLSearchParams(window.location.search).get('from')) throw 0;
-      var RES_OF = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'what-if-workout': 'whatif', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'understanding-bridge': 'ub' };
+      var RES_OF = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'toward-or-away': 'toward', 'the-flip-side': 'flip', 'what-if-workout': 'whatif', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'understanding-bridge': 'ub' };
       var rid = RES_OF[TOOL.slug], ret = JSON.parse(localStorage.getItem('bt-return') || 'null');
       if (rid && ret && ret.at && Date.now() - ret.at < 6 * 3600000 && (!ret.res || ret.res === rid) && /^#(Course|Lesson-|Resources)/.test(ret.from)) {
         var fromCourse = /^#(Course|Lesson-)/.test(ret.from);
@@ -141,7 +141,7 @@
     } catch (e) {}
     document.body.classList.add('bt-has-top');
     // why we're doing this: links the tool back to its lesson (the What If Workout has its own, inside the page)
-    try { var RID = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'emotional-blueprint-full': 'blueprint', 'understanding-bridge': 'ub' }[TOOL.slug]; var why = RID && window.BT_COURSE && window.BT_COURSE.resIntro(RID); if (why) { why.classList.add('bt-why-tool'); host.parentNode.insertBefore(why, host); } } catch (e) {}
+    try { var RID = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'toward-or-away': 'toward', 'the-flip-side': 'flip', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'emotional-blueprint-full': 'blueprint', 'understanding-bridge': 'ub' }[TOOL.slug]; var why = RID && window.BT_COURSE && window.BT_COURSE.resIntro(RID); if (why) { why.classList.add('bt-why-tool'); host.parentNode.insertBefore(why, host); } } catch (e) {}
     if (window.BT_SAVES && ['coming-home', 'emotional-blueprint', 'emotional-blueprint-full'].indexOf(TOOL.slug) < 0) window.BT_SAVES.mount(TOOL.slug); // Coming Home + Emotional Blueprint: no book bar (it covered the page)
     try { scrollTour(TOOL.slug); } catch (e) {}
   }

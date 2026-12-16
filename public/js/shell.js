@@ -323,7 +323,9 @@
     { href: '/tools/for-what-purpose.html', label: 'For What Purpose?', sub: 'Find the hidden need behind a pattern' },
     { href: '/tools/exit-overthinking.html', label: 'The Exit Plan', sub: 'Six ways out of the loop' },
     { href: '/tools/thought-ladder.html', label: 'The Thought Ladder', sub: 'Climb to a thought you can believe' },
-    { href: '/tools/reframe-generator.html', label: 'The Reframe Generator', sub: 'New angles on a stuck belief' }
+    { href: '/tools/reframe-generator.html', label: 'The Reframe Generator', sub: 'New angles on a stuck belief' },
+    { href: '/tools/the-flip-side.html', label: 'The Flip Side', sub: 'Every don’t want hides a do want' },
+    { href: '/tools/toward-or-away.html', label: 'Toward or Away?', sub: 'Catch it, run it, choose it' }
   ];
   var menuEl, menuBtn;
   function markMenu(name) { if (!menuEl) return; menuEl.querySelectorAll('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === name); }); }
