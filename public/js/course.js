@@ -426,6 +426,11 @@
     // a For What Purpose or Exit Plan they started and didn't finish
     try { if (window.BT_SAVES && window.BT_SAVES.unfinished) window.BT_SAVES.unfinished().forEach(function (x) { if (Date.now() - x.at < 3600000) return; var T = window.BT_SAVES.tools[x.tool] || {};
       out.push({ id: 'unfin-' + x.id + '-' + Math.floor(Date.now() / (2 * DAY)), kind: 'nudge', title: 'You didn’t finish your ' + (T.name || 'activity'), text: 'It’s saved in your Becoming Book. Pick up where you left off, or open it in your book and void it if you don’t need it.', href: T.href || '#Book', cta: 'Finish it' }); }); } catch (e) {}
+    // Toward or Away? plans they saved ("next time the alarm goes off…"): one at a time, rotating, so it's front of mind when the moment comes
+    try { var taD = JSON.parse(localStorage.getItem('toward-or-away-v1') || 'null'), taN = (taD && taD.flipNotes) || {}, taK = Object.keys(taN).filter(function (k) { return taN[k] && taN[k].saved; });
+      if (taK.length) { var tw = Math.floor(Date.now() / (3 * DAY)), tk = taK[tw % taK.length], tn = taN[tk];
+        var tp = tx(tn.plan) || ['Next time ' + (tx(tn.trig) || 'it happens'), tx(tn.old) ? ', instead of choosing to ' + tx(tn.old) : '', ', I will choose to ' + (tx(tn.neu) || 'take the new route'), tx(tn.n2) ? ', knowing I’ll end up ' + tx(tn.n2) : '', '.'].join('').replace(/\.\./g, '.');
+        out.push({ id: 'tplan-' + tw, kind: 'act', title: 'Your choice point: ' + tk.toLowerCase(), text: tp, href: '/tools/toward-or-away.html', cta: 'Open my plans' }); } } catch (e) {}
     // intentions
     if (!(tx(d.intention) && tx(d.nsToward))) out.push({ id: 'intent', kind: 'nudge', title: 'Set your intentions', text: 'Your North Star and your why become your lock screen.', href: '#Intentions', cta: 'Set my intentions' });
     // 1:1 setup is its own card at the top of the home page
@@ -1320,7 +1325,7 @@
      ['breathe', 'Breathe', cnt('breathe'), 'days'], ['pause', 'Pause', cnt('pause'), 'days'], ['move', 'Move', cnt('move'), 'days'], ['comehome', 'Coming Home', chDays, 'days'],
      ['energy', 'Energy Audit', Object.keys(ea.days || {}).filter(function (k) { return eaBlocks(ea.days[k]).length; }).length, 'days logged'], ['blueprint', 'Emotional Blueprint', eb.length, 'check-ins'],
      ['whatif', 'What If Workout', sv('what-if-workout'), 'workouts'], ['rewind', 'Pause and Rewind', sv('rewind'), 'rewinds'], ['ub', 'Understanding Bridge', sv('understanding-bridge'), 'bridges'],
-     ['fwp', 'For What Purpose?', sv('for-what-purpose'), 'new routes found'], ['exitthink', 'The Exit Plan', sv('exit-overthinking'), 'exits'], ['ladder', 'Thought Ladder', sv('thought-ladder'), 'ladders'], ['reframe', 'Reframe Generator', sv('reframe-generator'), 'reframes'],
+     ['fwp', 'For What Purpose?', sv('for-what-purpose'), 'new routes found'], ['exitthink', 'The Exit Plan', sv('exit-overthinking'), 'exits'], ['ladder', 'Thought Ladder', sv('thought-ladder'), 'ladders'], ['reframe', 'Reframe Generator', sv('reframe-generator'), 'reframes'], ['flip', 'The Flip Side', sv('the-flip-side'), 'pages'], ['toward', 'Toward or Away?', sv('toward-or-away'), 'weeks logged'],
      ['box', 'Breaking Out of Your Box', pk, 'beliefs mapped'], ['intent', 'Becoming Notebook', j, 'reflections']
     ].forEach(function (t) { if (t[2] > 0) out.push({ id: t[0], name: t[1], n: t[2], unit: t[3] }); });
     return out.sort(function (a, b) { return b.n - a.n; });
@@ -3498,7 +3503,7 @@
         h('summary', null, [
           h('span', { class: 'bt-wk-n', text: w.week === 0 ? '1' : Number(w.week) === 99 ? '$' : String(wkN(w.week)) }),
           h('span', { class: 'bt-wk-t' }, [h('b', { text: w.week === 0 ? (prodMode() && !owns('bt') ? WK1 : 'Week 1 · ' + WK1) : Number(w.week) === 99 && prodMode() ? (w.title || 'Money Magic') : wkL(w.week) + (w.title && w.title !== 'Coming soon' ? ' · ' + w.title : '') }),
-            h('span', { text: !open ? wl.why + (ls.length ? '' : ' · lessons coming soon') : !ls.length ? 'Lessons coming soon' : Math.min(done, nAll) + ' of ' + nAll + ' done' + (wm && Number(w.week) !== 99 ? ' · about ' + minsTxt(wm) + ' in total' : '') })]),
+            h('span', { text: !open ? wl.why + (ls.length ? '' : ' · lessons coming soon') : !ls.length ? 'Lessons coming soon' : Math.min(done, nAll) + ' of ' + nAll + ' done' + '' })]),
           !open ? icon('lock', 'bt-wk-lock') : nAll && done >= nAll ? icon('tick', 'bt-wk-done') : h('span', { class: 'bt-wk-ring', style: '--p:' + (nAll ? Math.round(100 * Math.min(done, nAll) / nAll) : 0), 'aria-hidden': 'true' })
         ])
       ]);
@@ -3585,6 +3590,8 @@
     fwp: '<circle cx="30" cy="27" r="19" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.5"/><text x="30" y="35.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#4E0C08">?</text><path d="M8 54c8-8 16 4 24-2s14-10 22-2" fill="none" stroke="#B9ADAA" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><path class="em-beat" d="M50 52c-5-3.4-6.6-6-5-8 1.2-1.7 3.5-1.4 5 .7 1.5-2.1 3.8-2.4 5-.7 1.6 2 0 4.6-5 8z" fill="#D3302B" stroke="#1F1412" stroke-width="1.2"/>',
     exitthink: '<rect x="6" y="12" width="34" height="30" rx="6" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.5"/><path class="em-steam" d="M12 27q4-8 8 0t8 0t8 0" fill="none" stroke="#D3302B" stroke-width="2.2" stroke-linecap="round"/><path d="M42 27h14m-5-5 5 5-5 5" fill="none" stroke="#1F1412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="51" r="4.5" fill="#FFF4EE" stroke="#1F1412" stroke-width="2"/><path d="M44 55.5v4M44 57l-4-2M44 57l4-2" stroke="#1F1412" stroke-width="2" stroke-linecap="round"/><path class="em-twinkle" d="M56 44l1.6 3.4 3.4.4-2.6 2.3.7 3.4-3.1-1.8-3.1 1.8.7-3.4-2.6-2.3 3.4-.4z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.2"/>',
     ladder: '<path d="M10 52h16M38 22h18" stroke="#1F1412" stroke-width="2.5" stroke-linecap="round"/><path d="M18 52L30 10M30 52L42 10" stroke="#4E0C08" stroke-width="3" stroke-linecap="round"/><path d="M21 42h11M24 32h11M27 22h11M30 13h10" stroke="#D3302B" stroke-width="3" stroke-linecap="round"/><path class="em-twinkle" d="M50 4l2 4.4 4.6.5-3.4 3.1.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.1 4.6-.5z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.4"/>',
+    flip: '<rect x="8" y="14" width="20" height="36" rx="5" fill="#EDE3DF" stroke="#1F1412" stroke-width="2.2"/><rect x="36" y="14" width="20" height="36" rx="5" fill="#F1F9A6" stroke="#1F1412" stroke-width="2.2"/><path d="M13 24 h10 M13 32 h8 M41 24 h10 M41 32 h8" stroke="#1F1412" stroke-width="2" stroke-linecap="round"/>',
+    toward: '<path d="M32 56 V36 M32 36 L16 14 M32 36 L48 14" fill="none" stroke="#1F1412" stroke-width="3" stroke-linecap="round"/><path d="M41 12 l8 1 -2 8" fill="none" stroke="#D3302B" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="36" r="5" fill="#F1F9A6" stroke="#1F1412" stroke-width="2"/>',
     reframe: '<rect x="6" y="16" width="26" height="32" rx="5" fill="#EDE3DF" stroke="#1F1412" stroke-width="2.2" transform="rotate(-12 19 32)"/><rect x="28" y="12" width="28" height="34" rx="5" fill="#F1F9A6" stroke="#1F1412" stroke-width="2.4" transform="rotate(8 42 29)"/><path d="M36 26h12M35 32h10" stroke="#4E0C08" stroke-width="2" stroke-linecap="round"/><g class="em-spin"><path d="M14 56q14 8 28 0" fill="none" stroke="#D3302B" stroke-width="3" stroke-linecap="round"/><path d="M38 52l5 4-6 3" fill="none" stroke="#D3302B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>',
     plan: '<rect x="10" y="14" width="40" height="38" rx="5" fill="#FFF4EE" stroke="#1F1412" stroke-width="2.5"/><path d="M10 24h40M20 9v9M40 9v9" stroke="#1F1412" stroke-width="2.5" stroke-linecap="round"/><rect x="15" y="29" width="12" height="8" rx="2" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.4"/><rect x="31" y="39" width="12" height="8" rx="2" fill="#E9A6EE" stroke="#1F1412" stroke-width="1.4"/><circle cx="48" cy="48" r="10" fill="#BFE3D0" stroke="#1F1412" stroke-width="2.2"/><path d="M48 42v6l4 3" stroke="#1F1412" stroke-width="2" fill="none" stroke-linecap="round"/><path class="em-twinkle" d="M56 6c.5 4 2.5 6 6 6.5-3.5.5-5.5 2.5-6 6.5-.5-4-2.5-6-6-6.5 3.5-.5 5.5-2.5 6-6.5z" fill="#D3302B"/>',
     star: '<path class="em-twinkle" d="M32 8l6.5 14.5L54 24l-11.5 10.5L46 50l-14-8-14 8 3.5-15.5L10 24l15.5-1.5z" fill="#F1F9A6" stroke="#1F1412" stroke-width="2.5" stroke-linejoin="round"/>'
@@ -4228,7 +4235,7 @@
     saveProg(function (p) { p.last = id; p.lastAt = Date.now(); });
     var direct = lessonHref(l);
     if (direct.indexOf('#Lesson-') !== 0) { setTimeout(function () { if (direct.charAt(0) === '#') location.hash = direct; else if (window.parent !== window && window.parent.BT_OPEN) window.parent.BT_OPEN(direct.replace(/^\//, '')); else location.href = direct; }, 0); return; }
-    wrap.appendChild(videoBlock(l, id));
+    if (tx(l.video) || tx(l.vimeo) || (l.res && l.res.length) || !/^(Activity|Embodiment|Week \d+ reflection)/i.test(String(l.title || ''))) wrap.appendChild(videoBlock(l, id));
     var p = prog(), nextSlot = h('span', { class: 'bt-next-slot' });
     // Beliefs and Programs lessons open Breaking Out of Your Box on the matching step
     var BOXT = { w2l4: 'audit', w2l5: 'decoder' }[id];
@@ -4447,7 +4454,7 @@
     var barSlot = h('div'); barSlot.appendChild(suBar(suStats())); wrap.appendChild(barSlot);
     var slt = lessonMins(l); wrap.appendChild(h('span', { class: 'bt-les-k', text: M.title + ' · ' + (i + 1) + ' of ' + L.length + (slt ? ' · ' + slt.m + ' min video' : '') }));
     wrap.appendChild(h('h1', { class: 'bt-les-t', text: l.title }));
-    wrap.appendChild(videoBlock(l, id));
+    if (tx(l.video) || tx(l.vimeo) || (l.res && l.res.length) || !/^(Activity|Embodiment|Week \d+ reflection)/i.test(String(l.title || ''))) wrap.appendChild(videoBlock(l, id));
     if (tx(l.desc)) wrap.appendChild(h('div', { class: 'bt-desc' }, [h('p', { text: tx(l.desc) })]));
     // this step's activity, straight from the set-up page
     var act = h('div', { class: 'bt-su-act' }); wrap.appendChild(act);
@@ -7095,7 +7102,7 @@
   var CS_HABITS = ['My morning coffee', 'School drop-off', 'My lunch break', 'After dinner', 'Before bed', 'After the gym'];
   // how long the doing takes (on top of any video): the big, deep ones get a full hour
   // rough minutes per activity (until real times come in from how long clients actually take: prog().took)
-  var CS_ACT = { box: 30, ub: 30, rewind: 30, energy: 30, blueprint: 25, fwp: 20, exitthink: 20, ladder: 20, reframe: 20, intent: 15, proof: 10, comehome: 15, whatif: 15, vagal: 10, dose: 10, pause: 5, move: 5, breathe: 5 };
+  var CS_ACT = { box: 30, ub: 30, rewind: 30, energy: 30, blueprint: 25, fwp: 20, exitthink: 20, ladder: 20, reframe: 20, toward: 15, flip: 20, intent: 15, proof: 10, comehome: 15, whatif: 15, vagal: 10, dose: 10, pause: 5, move: 5, breathe: 5 };
   // set-up counts as done when they've planned their weeks, said they use a paper calendar, or Sav ticked it off for them
   function coachCall() { return (((APP.state.contract || {}).terms || {}).call) || {}; }
   function csGet() { var f = (eaData().focus) || {}; if (!f.setupAt && (f.paper || coachCall().wk1Done)) f = Object.assign({}, f, { setupAt: f.paper || 1, paper: true }); return f; }

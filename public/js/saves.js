@@ -12,6 +12,8 @@
     'for-what-purpose': { name: 'For What Purpose?', clearOnSave: true, keys: ['for-what-purpose-v1'], href: '/tools/for-what-purpose.html' },
     'exit-overthinking': { name: 'The Exit Plan', clearOnSave: true, keys: ['exit-overthinking-v1'], href: '/tools/exit-overthinking.html' },
     'thought-ladder': { name: 'The Thought Ladder', keys: ['thought-ladder-v1'], href: '/tools/thought-ladder.html' },
+    'the-flip-side': { name: 'The Flip Side', keys: ['flip-side-v1'], href: '/tools/the-flip-side.html' },
+    'toward-or-away': { name: 'Toward or Away?', keys: ['toward-or-away-v1'], href: '/tools/toward-or-away.html' },
     'reframe-generator': { name: 'The Reframe Generator', clearOnSave: true, keys: ['reframe-generator-v1'], href: '/tools/reframe-generator.html' },
     'breaking-out': { name: 'Breaking Out of Your Box', keys: ['program-decoder-v1'], href: 'BreakingOut.dc.html' },
     'money-magic': { name: 'Money Magic', keys: [], href: '#Lesson-mm1', auto: true }

@@ -25,6 +25,9 @@ TOOLS = [
     ('exit-overthinking', 'src/canvases/exitoverthinking.dc.html', 'The Exit Plan', 'all'),
     ('thought-ladder', 'src/canvases/thoughtladder.dc.html', 'The Thought Ladder', 'all'),
     ('reframe-generator', 'src/canvases/reframegen.dc.html', 'The Reframe Generator', 'all'),
+    # Week 7 tools (source: tools/w7/*.py -> python3 tools/w7/make.py)
+    ('toward-or-away', 'src/canvases/towardaway.dc.html', 'Toward or Away?', 'all'),
+    ('the-flip-side', 'src/canvases/flipside.dc.html', 'The Flip Side', 'all'),
     # the full, in-depth version (Nov 2026), kept as a draft: a back-end link only, not in Resources
     ('emotional-blueprint-full', 'src/canvases/blueprint-full.dc.html', 'Emotional Blueprint (full version, draft)', 'all'),
 ]

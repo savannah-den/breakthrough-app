@@ -73,7 +73,7 @@ function occurrences(ics, from, to) {
     };
     const rid = get('RECURRENCE-ID');
     if (rid) { const r = parseDT(rid); (moved[ev.uid] = moved[ev.uid] || {})[r ? r.ms : 0] = ev; }
-    base.push(Object.assign(ev, { isOverride: !!rid }));
+    base.push(Object.assign(ev, { isOverride: !!rid, rawRid: rid ? val(rid) : '' }));
   });
   const out = [];
   base.forEach(ev => {
@@ -84,6 +84,8 @@ function occurrences(ics, from, to) {
   });
   return out.sort((a, b) => a.ms - b.ms);
 }
-function pack(ev, ms) { return { id: ev.uid + '@' + ms, uid: ev.uid, ms, dur: ev.dur, start: new Date(ms).toISOString(), title: ev.title, attendees: ev.attendees, zoom: ev.zoom }; }
+function pack(ev, ms) { return { id: ev.uid + '@' + ms, uid: ev.uid, ms, dur: ev.dur, start: new Date(ms).toISOString(), title: ev.title, attendees: ev.attendees, zoom: ev.zoom, recurring: !!(ev.rrule || ev.isOverride),
+  // the same id the coach dashboard's calendar uses for this call, so notes and Zoom summaries land on the right session
+  calId: ev.isOverride ? ev.uid + '_' + ev.rawRid : (!ev.rrule || ms === ev.st.ms ? ev.uid : ev.uid + '@' + ms) }; }
 
 module.exports = { occurrences, findZoom, parseDT, expand };

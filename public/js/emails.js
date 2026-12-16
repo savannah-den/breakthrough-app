@@ -514,18 +514,18 @@ function callPrepEmail(o) {
 }
 /* 9. After the call: recap (when Sav adds the session summary in the coach dashboard) */
 function recapEmail(o) {
-  const x = J(o), n = (o && o.n) || 2;
+  const x = J(o), n = (o && o.n) || 2, lab = (o && o.label) || ('Session ' + n);
   const pts = (o && o.points) || ['You noticed the “I have to earn rest” program running at work, not just at home.', 'The anger that shows up when the house gets loud is your nervous system asking for a pause, not you being a bad mum.', 'You already have proof you can say no: you did it twice this week.'];
   const todo = (o && o.todo) || ['Do the Pause activity once a day, even for 30 seconds.', 'Add 3 pieces of proof against “I’m not good enough”.', 'Watch Week 3, Lessons 1 and 2.'];
   const coach = (o && o.coach) || ['Send you the Pause and Rewind worksheet tonight.', 'Unlock Week 3 for you once you’ve finished Week 2.'];
-  const body = hero('Session ' + n + ' recap', 'What we covered today', 'Here’s the summary so you can come back to it any time. It’s saved in your app too.')
+  const body = hero(lab.charAt(0).toUpperCase() + lab.slice(1) + ' recap', 'What we covered today', 'Here’s the summary so you can come back to it any time. It’s saved in your app too.')
     + creamOpen('Your big takeaways', '') + note(x.img, 'sav-laugh', 'From today', 'You showed up and did the real work. Here’s what I want you to hold on to.') + pts.map(function (p) { return box('✦&nbsp; ' + esc(p)); }).join('')
     + '<h2 style="margin:22px 0 12px;font-family:' + SERIF + ';font-weight:800;font-size:24px;color:' + C.ink + '">Before our next call</h2>'
     + checks(todo.map(function (t) { return [false, esc(t)]; }))
     + (coach.length ? '<h2 style="margin:22px 0 12px;font-family:' + SERIF + ';font-weight:800;font-size:24px;color:' + C.ink + '">Your coach will…</h2>' + coach.map(function (t) { return box('💛&nbsp; ' + esc(t), '#FBE6FC'); }).join('') : '')
     + creamClose
     + cta(x.app + '#Book', 'Open my notes &rarr;') + signoff(x.img, 'So proud of the work you did today.');
-  return { subject: 'Your session ' + n + ' recap + what’s next 💛', html: shell({ title: 'Session recap', pre: 'What we covered, and your next steps before our next call.', pill: '1:1 client', img: x.img, body: body }) };
+  return { subject: 'Your ' + (o && o.label ? o.label : 'session ' + n) + ' recap + what’s next 💛', html: shell({ title: 'Session recap', pre: 'What we covered, and your next steps before our next call.', pill: '1:1 client', img: x.img, body: body }) };
 }
 /* 10. Week unlocked (1:1, when Sav taps Unlock) */
 function weekUnlockedEmail(o) {

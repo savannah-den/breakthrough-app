@@ -47,6 +47,7 @@ wr(OUT + '/ect.html', root_page(rd('public/ect.html')))
 shutil.copy('public/email-preview.html', OUT + '/email-preview.html')
 for f in ('email-journey.html', 'push-journey.html'):
     shutil.copy('playground-src/' + f, OUT + '/' + f)
+import sys; sys.path.insert(0, 'tools'); import build_tada_hq; build_tada_hq.build(OUT)  # Ta-Da Challenge HQ
 for f in os.listdir('public/tools'):
     if f.endswith('.html'):
         wr(f'{OUT}/tools/{f}', tool_page(rd('public/tools/' + f)))
@@ -99,7 +100,8 @@ wr(OUT + '/coaching.html', cp)
 cs = rd('public/coaching-simple.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/').replace('src="/js/ccy.js"', 'src="js/ccy.js"').replace('<a href="/">← Back to the app</a>', '<a href="index.html">← Back to the playground</a>')
 wr(OUT + '/coaching-simple.html', cs)
 # To-Do to Ta-Da challenge sign-up page (Dec 2026)
-wr(OUT + '/ta-da.html', rd('public/ta-da.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/'))
+wr(OUT + '/ta-da.html', rd('public/ta-da.html').replace('src="/js/', 'src="js/').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/'))
+wr(OUT + '/ta-da-thanks.html', rd('public/ta-da-thanks.html').replace('src="/img/', 'src="img/').replace('href="/icons/', 'href="icons/'))
 # Breakthrough landing page (the audit's shorter version, Dec 2026)
 v2 = rd('public/breakthrough.html').replace('"/img/', '"img/').replace('"/icons/', '"icons/').replace('href="/apply.html', 'href="apply.html')
 v2 = must(v2, '<script>\n(function () {', '<script>\nwindow.BT_V2_DEMO = true;\n(function () {', 'v2 demo')

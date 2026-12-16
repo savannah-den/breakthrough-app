@@ -14,7 +14,7 @@ exports.handler = async (event) => {
   if (!prof || !prof.email) return json({ ok: false, error: 'Couldn’t find that client’s email.' }, 400);
   const points = list(b.points), todo = list(b.todo), coach = list(b.coach);
   if (!points.length && !todo.length) return json({ ok: false, error: 'Add at least one takeaway or next step.' }, 400);
-  const m = recapEmail({ first: String(prof.full_name || '').split(' ')[0], n: Number(b.n) || 1, points, todo, coach, site: SITE, tier: prof.tier === 'self_paced' ? 'self' : '' });
+  const m = recapEmail({ first: String(prof.full_name || '').split(' ')[0], n: Number(b.n) || 1, label: String(b.label || '').slice(0, 60), points, todo, coach, site: SITE, tier: prof.tier === 'self_paced' ? 'self' : '' });
   const to = b.test ? (w.profile.email || w.user.email) : prof.email;
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: (b.test ? '[TEST] ' : '') + m.subject, html: m.html }) });

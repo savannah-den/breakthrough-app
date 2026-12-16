@@ -316,6 +316,16 @@ html{scroll-behavior:smooth}
 .loops li{position:relative;padding:14px 0 14px 30px;border-bottom:1px solid rgba(31,20,18,.1);font-family:'Playfair Display',Georgia,serif;font-size:clamp(19px,2.4vw,22px);line-height:1.35;color:var(--maroon)}
 .loops li:first-child{border-top:1px solid rgba(31,20,18,.1)}
 .loops li::before{content:"";position:absolute;left:4px;top:24px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.tj{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 6px 44px;margin:26px 0 34px;-webkit-overflow-scrolling:touch;text-align:left;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='120' viewBox='0 0 420 120'%3E%3Cpath d='M0 60 C70 0 140 0 210 60 S350 120 420 60' fill='none' stroke='%23E8C93A' stroke-width='4' stroke-linecap='round' stroke-dasharray='2 14'/%3E%3C/svg%3E") repeat-x left center;background-attachment:local;scrollbar-color:var(--lime) transparent}
+.tj figure{margin:0;flex:none;scroll-snap-align:start;width:min(380px,82vw);display:flex;flex-direction:column;gap:8px}
+.tj figure:nth-child(even){transform:translateY(24px)}
+.tj figure:nth-child(odd){transform:translateY(-12px)}
+.tj img{width:100%;border-radius:16px;box-shadow:0 10px 24px rgba(78,12,8,.16);background:#fff}
+.tj-step{align-self:flex-start;font-family:Poppins,sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:var(--maroon);color:#fff;padding:5px 12px;border-radius:999px}
+.tj-step.win{background:var(--red)}
+.tj-step.now{background:var(--lime);color:var(--maroon)}
+.tj-h{font-family:'Playfair Display',serif;font-size:clamp(24px,3.4vw,32px);color:var(--maroon);margin:40px 0 4px}
+.tj-src{font-size:13px;color:var(--mute);margin:0}
 </style>
 </head>
 <body>
@@ -474,6 +484,14 @@ html{scroll-behavior:smooth}
 <span class="hand" style="font-size:22px;color:var(--red)">Real messages, real ta-das</span>
 <h2>These clients felt it was worth it</h2>
 <p class="proof-note">Straight from the chats of people who’ve worked with me in Breakthrough.</p>
+<p class="tj-h">From procrastinating through anxiety to <em>taking action from calm</em></p>
+<p class="tj-src">One Breakthrough client, in her own words, in the order she wrote them · scroll →</p>
+<div class="tj" tabindex="0" aria-label="A client's story, scroll sideways">
+<figure><span class="tj-step">Before</span><img src="/img/landing/t-journey2-1.jpg" alt="Before the program: I was feeling stuck and didn’t know how to get into action. Procrastinating a lot due to anxiety." loading="lazy"></figure>
+<figure><span class="tj-step win">Through the program</span><img src="/img/landing/t-journey2-2.jpg" alt="Through the program: I learnt even more about living with my brain instead of against it. Finding out what works for me and learning that taking the step is scarier than doing the thing." loading="lazy"></figure>
+<figure><span class="tj-step now">Now</span><img src="/img/landing/t-journey2-3.jpg" alt="Now I feel: calmer, clearminded and like I know what I’m doing because I do things from a place of calm instead of stress/survival." loading="lazy"></figure>
+<figure><span class="tj-step">Her thank you</span><img src="/img/landing/t-journey2-4.jpg" alt="Thank you Sav for: giving me the tools to be able to take action towards my dreams and in general in life." loading="lazy"></figure>
+</div>
 <div class="proof">
 <figure><img src="/img/landing/tada-t-homework.jpg" alt="Client message: “Started the homework assignment for my course.”" loading="lazy"><figcaption>Started the thing they’d been avoiding</figcaption></figure>
 <figure><img src="/img/landing/tada-t-walked-in.jpg" alt="Client message: “Former me would have waited… Confident me took a deep breath and walked straight in.”" loading="lazy"><figcaption>Stopped waiting for the “right” moment</figcaption></figure>

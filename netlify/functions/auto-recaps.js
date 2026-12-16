@@ -79,13 +79,35 @@ exports.handler = async () => {
   const coachOf = {}; (coaches || []).forEach(r => { coachOf[r.client_id] = r.data || {}; });
   const ctOf = {}; (contracts || []).forEach(r => { ctOf[r.user_id] = r; });
   // the coach dashboard knows each booking by its calendar UID, so that's the key everywhere
-  list.forEach(c => { c.key = c.ev.uid || c.ev.id; });
+  // a repeating series shares one uid, so each occurrence gets its own key (uid@time); one-off events keep the plain uid they always had
+  list.forEach(c => { c.key = c.ev.recurring ? (c.ev.calId || c.ev.id) : (c.ev.uid || c.ev.id); });
   const todo = list.filter(c => { const p = c.who[0], L = logOf[p.id] || {}, notes = ((ctOf[p.id] || {}).terms || {}).call || {}; return !L[c.key] && !((notes.notes || {})[c.key]) && !(coachOf[p.id] || {}).noAutoRecap && !(((coachOf[p.id] || {}).sessions || {})[c.key] || {}).recapAt; });
   if (!todo.length) return { statusCode: 200, body: 'all done already' };
-  const z = await findZoom(todo.map(c => ({ key: c.key, start: c.ev.start, needTranscript: false })));
+  // what this call is called (Discovery call, Breakthrough call 3, ECT call 1…): counted from their past calls in the calendar,
+  // using the names Sav set in the coach dashboard (1:1 calls → Settings → Call names)
+  let hist = []; try { hist = (await calls(now - 400 * 864e5, now)).filter(h => h.kind === '1:1' && h.who.length === 1); } catch (e) {}
+  const labelOf = (c) => {
+    const p = c.who[0], cp = (coachOf[p.id] || {}).callPlan || {}, mine = hist.filter(h => h.who[0].id === p.id).sort((a, b) => a.ev.ms - b.ev.ms);
+    const i = mine.findIndex(h => h.ev.ms === c.ev.ms); if (i < 0) return '';
+    if (cp.discovery && i === 0) return 'discovery call';
+    const k = i + 1 - (cp.discovery ? 1 : 0), prog = cp.prog != null ? String(cp.prog) : 'Breakthrough call', progN = cp.progN != null ? Number(cp.progN) || 0 : 8;
+    if (prog && k <= progN) return prog + ' ' + k;
+    if (cp.after) return cp.after + ' ' + (k - (prog ? progN : 0));
+    return 'session ' + k;
+  };
+  const hist0 = () => hist;
+  // other clients' names, so a meeting that clearly belongs to someone else is never used (rule 5)
+  const allNames = Array.from(new Set(hist0().map(h => String(h.who[0].full_name || '').trim()).filter(Boolean)));
+  const z = await findZoom(todo.map(c => { const fn = String(c.who[0].full_name || '').trim(); return { key: c.key, start: c.ev.start, zoom: c.ev.zoom || c.zoom || '', email: c.who[0].email || '', names: [fn, fn.split(' ')[0]], others: allNames.filter(n => n !== fn).flatMap(n => [n, n.split(' ')[0]]), needTranscript: false }; }));
   let sent = 0;
   for (const c of todo) {
     const p = c.who[0], rec = (z.found || {})[c.key];
+    if (rec && rec.unsure) { // rule 7: couldn't be sure which Zoom meeting was theirs, so nothing is sent. Flag it for Sav
+      const cd0 = Object.assign({}, coachOf[p.id] || {}); cd0.sessions = Object.assign({}, cd0.sessions || {});
+      if (!(cd0.sessions[c.key] || {}).needsCheck) { cd0.sessions[c.key] = Object.assign({}, cd0.sessions[c.key] || {}, { needsCheck: rec.why || 'Couldn’t tell which Zoom meeting was this call', checkAt: now });
+        await push.svc('coach_clients?on_conflict=client_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ client_id: p.id, data: cd0, updated_at: new Date().toISOString() }]) }); }
+      continue;
+    }
     if (!rec || !rec.summary) continue; // Zoom hasn't finished it yet: try again next hour
     const first = String(p.full_name || '').split(' ')[0];
     const R = await aiRecap(first, rec.summary, await weeksText());
@@ -117,7 +139,7 @@ exports.handler = async () => {
     await push.svc('coach_clients?on_conflict=client_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ client_id: p.id, data: cd, updated_at: new Date().toISOString() }]) });
     // the email
     const n = Object.keys(((ct || {}).terms || {}).call && ct.terms.call.notes || {}).length + 1;
-    const m = recapEmail({ first, n, points: R.points, todo: R.todo, coach: R.coach, site: SITE, tier: p.tier === 'self_paced' ? 'self' : '' });
+    const m = recapEmail({ first, n, label: labelOf(c), points: R.points, todo: R.todo, coach: R.coach, site: SITE, tier: p.tier === 'self_paced' ? 'self' : '' });
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
       body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [p.email], bcc: [SAV], reply_to: SAV, subject: m.subject, html: m.html }) });
     if (r.ok) sent++;

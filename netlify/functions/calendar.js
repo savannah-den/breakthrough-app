@@ -3,7 +3,7 @@
 // Netlify → Site configuration → Environment variables as GCAL_ICS_URL. (Never paste it anywhere else.)
 // Only logged-in admins can call this.
 const PUB = require('./supabase-public.json');
-const { findZoom } = require('../lib/ics');
+const { findZoom, expand, parseDT: parseW } = require('../lib/ics');
 const SB_URL = process.env.SUPABASE_URL || PUB.url;
 const SB_ANON = process.env.SUPABASE_ANON_KEY || PUB.anonKey;
 
@@ -43,20 +43,38 @@ exports.handler = async (event) => {
   const r = await fetch(url);
   if (!r.ok) return { statusCode: 502, body: 'Couldn’t read the calendar' };
   const text = unfold(await r.text());
-  const now = Date.now(), from = now - 120 * 864e5, to = now + 200 * 864e5, out = [];
+  const now = Date.now(), from = now - 120 * 864e5, to = now + 200 * 864e5, out = [], moved = {}, masters = [];
+  const val = l => l ? unesc(l.slice(l.indexOf(':') + 1)) : '';
   text.split('BEGIN:VEVENT').slice(1).forEach(block => {
     const body = block.split('END:VEVENT')[0], lines = body.split(/\r?\n/);
     const get = k => lines.find(l => l.startsWith(k + ':') || l.startsWith(k + ';'));
-    if (/^STATUS:CANCELLED/m.test(body)) return;
     const ds = get('DTSTART'), de = get('DTEND'); if (!ds) return;
-    const st = parseDT(ds); if (!st || st.ms < from || st.ms > to) return;
-    const en = de ? parseDT(de) : null;
+    const st = parseDT(ds); if (!st) return;
+    const en = de ? parseDT(de) : null, uid = val(get('UID')), recId = get('RECURRENCE-ID'), cancelled = /^STATUS:CANCELLED/m.test(body);
     const att = lines.filter(l => /^ATTENDEE/.test(l)).map(l => ((/mailto:([^\s;]+)/i.exec(l) || [])[1] || '').toLowerCase()).filter(Boolean);
-    const val = l => l ? unesc(l.slice(l.indexOf(':') + 1)) : '';
-    const recId = get('RECURRENCE-ID');
-    out.push({ id: val(get('UID')) + (recId ? '_' + val(recId) : ''), start: new Date(st.ms).toISOString(), end: en ? new Date(en.ms).toISOString() : null, allDay: !!st.allDay,
-      title: val(get('SUMMARY')).slice(0, 200), attendees: att, location: val(get('LOCATION')).slice(0, 200), desc: val(get('DESCRIPTION')).slice(0, 400), recurring: !!get('RRULE'),
-      zoom: findZoom(val(get('LOCATION')), lines.filter(l => /^(CONFERENCE|X-GOOGLE-CONFERENCE)/.test(l)).map(val).join(' '), val(get('DESCRIPTION'))) || '' });
+    const ev = { title: val(get('SUMMARY')).slice(0, 200), attendees: att, location: val(get('LOCATION')).slice(0, 200), desc: val(get('DESCRIPTION')).slice(0, 400),
+      zoom: findZoom(val(get('LOCATION')), lines.filter(l => /^(CONFERENCE|X-GOOGLE-CONFERENCE)/.test(l)).map(val).join(' '), val(get('DESCRIPTION'))) || '' };
+    const dur = en ? en.ms - st.ms : 3600e3;
+    // one moved or cancelled occurrence of a repeating event
+    if (recId) {
+      const rw = parseW(recId); (moved[uid] = moved[uid] || {})[rw ? rw.ms : 0] = true;
+      if (!cancelled && st.ms >= from && st.ms <= to) out.push(Object.assign({ id: uid + '_' + val(recId), start: new Date(st.ms).toISOString(), end: new Date(st.ms + dur).toISOString(), allDay: !!st.allDay, recurring: true }, ev));
+      return;
+    }
+    if (cancelled) return;
+    const rrule = val(get('RRULE'));
+    if (!rrule) { if (st.ms >= from && st.ms <= to) out.push(Object.assign({ id: uid, start: new Date(st.ms).toISOString(), end: en ? new Date(en.ms).toISOString() : null, allDay: !!st.allDay, recurring: false }, ev)); return; }
+    const exd = lines.filter(l => /^EXDATE/.test(l)).flatMap(l => { const pre = l.slice(0, l.indexOf(':')); return l.slice(l.indexOf(':') + 1).split(',').map(v => (parseW(pre + ':' + v) || {}).ms); });
+    masters.push({ uid, st: parseW(ds), dur, rrule, exd, ev, allDay: !!st.allDay });
+  });
+  // repeating events (e.g. a weekly prebooked client call): every occurrence in the window, not just the first one.
+  // the first occurrence keeps the plain id it always had, so notes already saved against it stay attached
+  masters.forEach(m => {
+    let starts = []; try { starts = expand(m.st, m.rrule, from, to); } catch (e) { starts = m.st.ms >= from && m.st.ms <= to ? [m.st.ms] : []; }
+    starts.forEach(ms => {
+      if (m.exd.indexOf(ms) >= 0 || (moved[m.uid] && moved[m.uid][ms])) return;
+      out.push(Object.assign({ id: ms === m.st.ms ? m.uid : m.uid + '@' + ms, start: new Date(ms).toISOString(), end: new Date(ms + m.dur).toISOString(), allDay: m.allDay, recurring: true }, m.ev));
+    });
   });
   out.sort((a, b) => a.start.localeCompare(b.start));
   return { statusCode: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify({ events: out }) };
