@@ -84,7 +84,7 @@ class Component extends DCLogic {
       })(),
       anchorTypes: w6multi(self, 'anchorTypes', TA_ANCH),
       tlPick: w6pick(self, 'tl', [['same', '✕ The old loop'], ['new', '★ The new route']]), pickedNew: s.tl === 'new', pickedOld: s.tl === 'same',
-      seg: { good: 'seg' + (li === 0 ? ' on' : li > 0 ? ' done' : ''), better: 'seg' + (li === 1 ? ' on' : li > 1 ? ' done' : ''), best: 'seg' + (li === 2 ? ' on' : '') },
+      seg: { good: 'seg g' + (li === 0 ? ' on' : li > 0 ? ' done' : ''), better: 'seg b' + (li === 1 ? ' on' : li > 1 ? ' done' : ''), best: 'seg bst' + (li === 2 ? ' on' : '') },
       hereR: li >= 0 ? 9 : 0, hasHere: li >= 0, hereX: li >= 0 ? HERE[s.level][0] : 0, hereY: li >= 0 ? HERE[s.level][1] : 0,
       levelPick: w6pick(self, 'level', [['good', 'Good'], ['better', 'Better'], ['best', 'Best']]),
       levelNote: s.level === 'good' ? 'Good is still toward. Do it every time you catch it, and you’ll know when you’re ready for better.' : s.level === 'better' ? 'Look at you. When better feels normal, best is waiting.' : s.level === 'best' ? 'All in. This is where time collapses.' : '',

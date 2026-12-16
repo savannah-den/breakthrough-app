@@ -45,9 +45,12 @@
 .ta-st span{font-size:14.5px;line-height:1.55;color:#463A38}
 .ta-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ta-tlsvg,.ta-curve{width:100%;height:auto;display:block;background:#FAF7F5;border-radius:20px;padding:8px;box-sizing:border-box}
-.ta-curve path.seg{fill:none;stroke:#E6C3E8;stroke-width:5;stroke-linecap:round}
-.ta-curve path.seg.on{stroke:#D3302B;stroke-width:6}
-.ta-curve path.seg.done{stroke:#4E0C08}
+.ta-curve path.area{stroke:none}
+.ta-curve path.area.g{fill:#FBE6FC}.ta-curve path.area.b{fill:#F4C2F7}.ta-curve path.area.bst{fill:#F1F9A6}
+.ta-curve path.seg{fill:none;stroke-width:6;stroke-linecap:round}
+.ta-curve path.seg.g{stroke:#E0A3E5}.ta-curve path.seg.b{stroke:#B455BE}.ta-curve path.seg.bst{stroke:#4E0C08}
+.ta-curve path.seg.on{stroke-width:9}
+.ta-lvl.g{border-top:6px solid #E0A3E5}.ta-lvl.b{border-top:6px solid #B455BE}.ta-lvl.bst{border-top:6px solid #4E0C08}
 .w6-fig figcaption b{color:#4E0C08}
 @media (max-width:640px){.ta-two{grid-template-columns:1fr}}
 
