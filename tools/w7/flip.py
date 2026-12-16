@@ -55,13 +55,13 @@ def ex_row(d, ws, ys):
             '<div class="fs-branch want">' + ''.join(f'<div class="fs-leaf want"><span>{y}</span></div>' for y in ys) + '</div></div>')
 EXAMPLE = ('<details class="w6-ex"><summary>See how I filled mine in</summary><div class="w6-exb">'
            '<span>A few rows from my own map. Notice “Starting the day calm” comes up twice. That’s an umbrella theme.</span>'
-           '<div class="fs-map">' + MAP_HEAD + '<div class="fs-rows">' + ''.join(ex_row(*r) for r in EXAMPLE_ROWS) + '</div></div></div></details>')
+           '<span class="fs-swipe">Swipe across to see your whys and wants <i>→</i></span><div class="fs-map">' + MAP_HEAD + '<div class="fs-rows">' + ''.join(ex_row(*r) for r in EXAMPLE_ROWS) + '</div></div></div></details>')
 
 S_MAP = ('<p class="w6-sub">Start with what you don’t want. Each one gets its own row, and a new empty row pops up as you go. Then add as many whys as you like, and flip them into what you do want. One want can cover lots of whys, or one why can need a few wants.</p>'
          '<div class="fs-timer"><span class="fs-time">{{timeLeft}}</span><button class="{{timerCls}}" onClick="{{timerBtn}}">{{timerLabel}}</button><span class="w6-sub">{{timerNote}}</span></div>' +
          callout('Same why for lots of them? Repeat it. The things that keep coming up are your umbrella themes, the big stuff sitting over everything.', 'lime') +
          EXAMPLE +
-         '<div class="fs-map">' + MAP_HEAD +
+         '<span class="fs-swipe">Swipe across to see your whys and wants <i>→</i></span><div class="fs-map">' + MAP_HEAD +
          '<div class="fs-rows"><sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div class="{{r.cls}}">'
          '<div class="fs-root"><span class="fs-k">I don’t want…</span><textarea class="fs-d" value="{{r.d}}" onChange="{{r.onD}}" placeholder="{{r.ph}}" aria-label="I don’t want"></textarea><sc-if value="{{r.real}}" hint-placeholder-val="{{ true }}"><button class="fs-x" aria-label="Remove this row" onClick="{{r.remove}}">×</button></sc-if></div>'
          '<sc-if value="{{r.real}}" hint-placeholder-val="{{ true }}">'
