@@ -92,7 +92,9 @@ exports.handler = async () => {
     if (cp.discovery && i === 0) return 'discovery call';
     const k = i + 1 - (cp.discovery ? 1 : 0), prog = cp.prog != null ? String(cp.prog) : 'Breakthrough call', progN = cp.progN != null ? Number(cp.progN) || 0 : 8;
     if (prog && k <= progN) return prog + ' ' + k;
-    if (cp.after) return cp.after + ' ' + (k - (prog ? progN : 0));
+    const pn = prog ? progN : 0, bn = Number(cp.bonus) || 0;
+    if (bn && k <= pn + bn) { const b = /call$/i.test(prog || 'Call') ? (prog || 'Call').replace(/\s*call$/i, ' bonus call') : prog + ' bonus call'; return b + (bn > 1 ? ' ' + (k - pn) : ''); }
+    if (cp.after) return cp.after + ' ' + (k - pn - bn);
     return 'session ' + k;
   };
   const hist0 = () => hist;
@@ -109,6 +111,14 @@ exports.handler = async () => {
       continue;
     }
     if (!rec || !rec.summary) continue; // Zoom hasn't finished it yet: try again next hour
+    // never write over a different call's notes (on 10 Dec a moved repeat call landed on the first call's record and replaced its summary)
+    { const ex = ((coachOf[p.id] || {}).sessions || {})[c.key] || {}, day = x => new Date(x).toDateString();
+      if (ex.summary && ((ex.start && day(ex.start) !== day(c.ev.start)) || (typeof ex.zoom === 'number' && ex.zoom < c.ev.ms - 864e5))) {
+        const cd1 = Object.assign({}, coachOf[p.id] || {}); cd1.sessions = Object.assign({}, cd1.sessions || {});
+        if (!(cd1.sessions[c.key] || {}).needsCheck) { cd1.sessions[c.key] = Object.assign({}, cd1.sessions[c.key], { needsCheck: 'This call shares a record with an earlier call, so nothing was sent. Re-pull it from Zoom.', checkAt: now });
+          await push.svc('coach_clients?on_conflict=client_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ client_id: p.id, data: cd1, updated_at: new Date().toISOString() }]) }); }
+        continue;
+      } }
     const first = String(p.full_name || '').split(' ')[0];
     const R = await aiRecap(first, rec.summary, await weeksText());
     if (!R.points.length && !R.todo.length) continue;
@@ -135,7 +145,7 @@ exports.handler = async () => {
       done.forEach(t => { ticks[tickKey(t)] = { at: now, auto: true, call: c.key }; loops.forEach(l => { if (!l.done && tickKey(l.text) === tickKey(t)) { l.done = now; l.auto = 'Done, from your call on ' + new Date(c.ev.start).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); } }); });
       if (done.length) { cd.ticks = ticks; cd.loops = loops; }
     } catch (e) {}
-    cd.sessions[c.key] = Object.assign({}, cd.sessions[c.key] || {}, { summary: rec.summary, video: rec.video || (cd.sessions[c.key] || {}).video || '', zoom: true, recapAt: now, autoRecap: true });
+    cd.sessions[c.key] = Object.assign({}, cd.sessions[c.key] || {}, { summary: rec.summary, video: rec.video || (cd.sessions[c.key] || {}).video || '', zoom: true, recapAt: now, autoRecap: true, start: c.ev.start });
     await push.svc('coach_clients?on_conflict=client_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify([{ client_id: p.id, data: cd, updated_at: new Date().toISOString() }]) });
     // the email
     const n = Object.keys(((ct || {}).terms || {}).call && ct.terms.call.notes || {}).length + 1;

@@ -545,13 +545,34 @@
   }
   function zoomBtn(url, big) { return url ? h('a', { class: 'bt-btn ' + (big ? 'lime' : 'lime sm') + ' bt-zoom', href: url, target: '_blank', rel: 'noopener', text: '🎥 Join on Zoom' }) : null; }
   // Home: your next call, with the Zoom button right there
+  /* What each 1:1 call is called, exactly as Sav's coach dashboard names it (1:1 calls → Settings → Call names).
+     The plan and their discovery call copy across onto their agreement (terms.call.plan / terms.call.disc). */
+  function callPlanC() { return ((((APP.state.contract || {}).terms || {}).call || {}).plan) || null; }
+  function callNameC(k) {
+    var cp = callPlanC(); if (!cp) return 'Call ' + k;
+    var prog = cp.prog || '', pn = prog ? Number(cp.progN) || 0 : 0, bn = Number(cp.bonus) || 0;
+    if (prog && k <= pn) return prog + ' ' + k;
+    if (bn && k <= pn + bn) { var p0 = prog || 'Call'; return (/call$/i.test(p0) ? p0.replace(/\s*call$/i, ' bonus call') : p0 + ' bonus call') + (bn > 1 ? ' ' + (k - pn) : ''); }
+    if (cp.after) return cp.after + ' ' + (k - pn - bn);
+    return 'Call ' + k;
+  }
+  function callBadgeC(label) { if (/^discovery/i.test(label)) return '★'; if (/bonus/i.test(label)) return '+'; var m = /^(.*?)\s*(\d+)$/.exec(label || ''); return m ? (m[1] && !/^call$/i.test(m[1]) ? m[1].charAt(0).toUpperCase() : '') + m[2] : '•'; }
+  // every call in order, named: discovery first, then the program calls (a 2-hour call is one call)
+  function namedCalls() {
+    var call = ((APP.state.contract || {}).terms || {}).call || {}, out = [];
+    (call.disc || []).forEach(function (x) { if (x && x.start) out.push({ x: x, label: 'Discovery call', st: 'used', disc: true }); });
+    var o = oneHours(), k = 0;
+    o.slots.forEach(function (sl) { if (sl.part) return; k++; out.push({ x: sl.x, label: callNameC(k), st: sl.st, hrs: sl.hrs || 1 }); });
+    return out;
+  }
+  function callLabelFor(start) { var d = new Date(start).toDateString(), m = namedCalls().filter(function (c) { return c.x && new Date(c.x.start).toDateString() === d; })[0]; return m ? m.label : ''; }
   function nextCallCard() {
     if (APP.state.tier !== 'private') return null;
     var ci = callInfo(), nx = ci.list[0]; if (!nx) return null;
     var w = callWhen(nx.start), ms = new Date(nx.start).getTime() - Date.now(), live = ms < 15 * 60000;
     var when = live ? (ms > 0 ? 'Starting in ' + Math.max(1, Math.round(ms / 60000)) + ' min' : 'On now') : ms < 864e5 && w.day === callWhen(Date.now()).day ? 'Today' : w.day;
     return h('section', { class: 'bt-nextcall' + (live ? ' live' : '') }, [
-      h('span', { class: 'bt-cont-k', text: 'Your next call with Sav' }),
+      h('span', { class: 'bt-cont-k', text: (callLabelFor(nx.start) || 'Your next call') + ' with Sav' }),
       h('div', { class: 'bt-nextcall-row' }, [h('div', null, [h('b', { class: 'bt-nextcall-d', text: when }), h('span', { class: 'bt-nextcall-t', text: w.time + ' your time' })]),
         nx.zoom ? zoomBtn(nx.zoom, true) : h('span', { class: 'bt-sub small', text: 'Your Zoom link will show up here.' })])
     ]);
@@ -606,40 +627,55 @@
       var li = h('li', { class: done[id] ? 'done' : '' }, [h('label', null, [cb, h('span', { text: t })])]); return li;
     }));
   }
-  function noteBody(note) {
+  function noteBody(note, noTasks) {
     return h('div', { class: 'bt-cn-b' }, [
       (note.points || []).length ? h('div', null, [h('b', { class: 'bt-cn-k', text: 'Your big takeaways' }), h('ul', { class: 'bt-cn-pts' }, note.points.map(function (t) { return h('li', { text: t }); }))]) : null,
-      (note.todo || []).length ? h('div', null, [h('b', { class: 'bt-cn-k', text: 'Your tasking before our next call' }), taskList(note)]) : null,
+      !noTasks && (note.todo || []).length ? h('div', null, [h('b', { class: 'bt-cn-k', text: 'Your tasking before our next call' }), taskList(note)]) : null,
       (note.coach || []).length ? h('div', null, [h('b', { class: 'bt-cn-k', text: 'What Sav is doing for you' }), h('ul', { class: 'bt-cn-pts' }, note.coach.map(function (t) { return h('li', { text: t }); }))]) : null
     ]);
   }
-  function lastCallCard(inProfile) {
+  function lastCallCard(inProfile) { return taskFeed(inProfile); }
+  function taskFeed(inProfile) {
     if (APP.state.tier !== 'private') return null;
-    var n = callNotes()[0]; if (!n) return null;
-    var o = rd(K.one) || {}, done = o.tasksDone || {}, left = (n.todo || []).filter(function (t, i) { return !done[n.key + '-' + i]; }).length, w = callWhen(n.start);
-    return h('section', { class: 'bt-lastcall' }, [
-      h('div', { class: 'bt-lc-top' }, [h('span', { class: 'bt-cont-k', text: 'Your tasking from our last call' }), h('span', { class: 'bt-lc-d', text: w.day })]),
-      (n.todo || []).length ? taskList(n, true) : h('p', { class: 'bt-sub small', text: 'No tasking this time. Just keep doing your reps.' }),
-      h('details', { class: 'bt-lc-more' }, [h('summary', { text: 'Read the call notes' + (left ? '' : ' · all tasks done 🎉') }), noteBody(n)]),
+    var notes = callNotes(); if (!notes.length) return null;
+    var done = (rd(K.one) || {}).tasksDone || {}, leftOf = function (n) { return (n.todo || []).filter(function (t, i) { return !done[n.key + '-' + i]; }).length; };
+    var n0 = notes[0], left0 = leftOf(n0), cnt = h('b', { class: 'bt-tf-n' });
+    var setCnt = function () { var d2 = (rd(K.one) || {}).tasksDone || {}, l = (n0.todo || []).filter(function (t, i) { return !d2[n0.key + '-' + i]; }).length; cnt.textContent = !(n0.todo || []).length ? 'No tasking this week' : l ? l + ' to do this week' : 'All done this week 🎉'; };
+    setCnt();
+    var cols = notes.map(function (n, i) {
+      var w = callWhen(n.start), lab = callLabelFor(n.start), list = (n.todo || []).length ? taskList(n, true) : h('p', { class: 'bt-sub small', text: 'No tasking this time. Just keep doing your reps.' });
+      if (i === 0) list.addEventListener('change', setCnt);
+      var l = leftOf(n), tot = (n.todo || []).length;
+      return h('article', { class: 'bt-tf-col' + (i === 0 ? ' now' : '') }, [
+        h('div', { class: 'bt-tf-h' }, [h('span', { class: 'bt-tf-wk', text: i === 0 ? 'This week' : i === 1 ? 'Last week' : w.day.replace(/^(\w{3})\w*day/, '$1') }), h('b', { text: (lab || 'Our call') + ' · ' + w.day.replace(/^\w+day,?\s*/, '') }),
+          tot ? h('span', { class: 'bt-tf-c', text: (tot - l) + ' of ' + tot + ' done' }) : null]),
+        list,
+        ((n.points || []).length || (n.coach || []).length) ? h('details', { class: 'bt-lc-more' }, [h('summary', { text: 'Read the call notes' }), noteBody(n, true)]) : null
+      ]);
+    });
+    var track = h('div', { class: 'bt-tf-track', role: 'list' }, cols);
+    return h('section', { class: 'bt-lastcall bt-tf', id: 'tasking' }, [
+      h('div', { class: 'bt-tf-top' }, [h('span', { class: 'bt-cont-k', text: 'Your tasking' }), cnt]),
+      notes.length > 1 ? h('span', { class: 'bt-tf-swipe', text: 'Swipe across for every week before this →' }) : null,
+      track,
       inProfile ? null : h('a', { class: 'bt-lc-all', href: '#Profile', onclick: function () { try { sessionStorage.setItem('bt-focus-el', 'calls'); } catch (e) {} }, text: 'All my calls + notes →' })
     ]);
   }
   function callsProfileCard() {
     if (APP.state.tier !== 'private') return null;
-    var notes = callNotes(), o = oneHours(), dayK = function (d) { return new Date(d).toDateString(); };
+    var notes = callNotes(), dayK = function (d) { return new Date(d).toDateString(); };
     var noteFor = function (x) { return notes.filter(function (n) { return dayK(n.start) === dayK(x.start); })[0] || null; };
-    var rows = [], n = 0;
-    o.slots.forEach(function (sl, i) {
-      if (sl.part) return; n++;
-      var lab = sl.hrs > 1 ? (i + 1) + '–' + (i + sl.hrs) : String(i + 1);
-      if (!sl.x) { rows.push(h('li', { class: 'bt-cl open' }, [h('span', { class: 'bt-hrs-n', text: lab }), h('a', { class: 'bt-btn lime sm bt-cl-book', href: calendlyUrl(), target: '_blank', rel: 'noopener', text: 'Book your next call →' })])); return; }
-      var w = callWhen(sl.x.start), nt = noteFor(sl.x), body = h('div', { class: 'bt-cl-notes', hidden: true });
-      var btn = nt ? h('button', { class: 'bt-btn sm bt-cl-nb', type: 'button', text: '📝 See call notes', onclick: function () { body.hidden = !body.hidden; if (!body.firstChild) body.appendChild(noteBody(nt)); btn.textContent = body.hidden ? '📝 See call notes' : 'Hide notes'; } }) : null;
-      rows.push(h('li', { class: 'bt-cl ' + sl.st }, [h('span', { class: 'bt-hrs-n', text: lab }), h('span', { class: 'bt-cl-t' }, [h('b', { text: w.day }), h('span', { text: w.time + (sl.hrs > 1 ? ' · ' + sl.hrs + ' hrs' : '') + (sl.st === 'used' ? ' · done' : ' · booked') })]),
-        sl.st === 'booked' && sl.x.zoom ? zoomBtn(sl.x.zoom) : btn || (sl.st === 'used' ? h('span', { class: 'bt-sub small', text: 'Notes coming soon' }) : null), body]));
+    var rows = [], all = namedCalls();
+    all.forEach(function (c) {
+      var badge = h('span', { class: 'bt-hrs-n', text: callBadgeC(c.label) });
+      if (!c.x) { rows.push(h('li', { class: 'bt-cl open' }, [badge, h('span', { class: 'bt-cl-t' }, [h('b', { text: c.label }), h('span', { text: 'To be booked' })]), h('a', { class: 'bt-btn lime sm bt-cl-book', href: calendlyUrl(), target: '_blank', rel: 'noopener', text: 'Book →' })])); return; }
+      var w = callWhen(c.x.start), nt = noteFor(c.x), body = h('div', { class: 'bt-cl-notes', hidden: true });
+      var btn = nt ? h('button', { class: 'bt-btn sm bt-cl-nb', type: 'button', text: '📝 Call summary', onclick: function () { body.hidden = !body.hidden; if (!body.firstChild) body.appendChild(noteBody(nt)); btn.textContent = body.hidden ? '📝 Call summary' : 'Hide summary'; } }) : null;
+      rows.push(h('li', { class: 'bt-cl ' + c.st }, [badge, h('span', { class: 'bt-cl-t' }, [h('b', { text: c.label }), h('span', { text: w.day + ' · ' + w.time + (c.hrs > 1 ? ' · ' + c.hrs + ' hrs' : '') + (c.disc ? '' : c.st === 'used' ? ' · done' : ' · booked') })]),
+        c.st === 'booked' && c.x.zoom ? zoomBtn(c.x.zoom) : btn || (c.st === 'used' ? h('span', { class: 'bt-sub small', text: 'Summary coming soon' }) : null), body]));
     });
-    // older call notes that aren't in this package's hours
-    notes.filter(function (nt) { return !o.slots.some(function (sl) { return sl.x && dayK(sl.x.start) === dayK(nt.start); }); }).forEach(function (nt) { var w = callWhen(nt.start); rows.push(h('li', { class: 'bt-cl used' }, [h('span', { class: 'bt-hrs-n', text: '✓' }), h('details', { class: 'bt-cl-old' }, [h('summary', { text: w.day + ' · see call notes' }), noteBody(nt)])])); });
+    // older call notes that aren't in this package
+    notes.filter(function (nt) { return !all.some(function (c) { return c.x && dayK(c.x.start) === dayK(nt.start); }); }).forEach(function (nt) { var w = callWhen(nt.start); rows.push(h('li', { class: 'bt-cl used' }, [h('span', { class: 'bt-hrs-n', text: '✓' }), h('details', { class: 'bt-cl-old' }, [h('summary', { text: w.day + ' · call summary' }), noteBody(nt)])])); });
     return h('section', { class: 'bt-card bt-calls', id: 'calls' }, [h('h2', { class: 'bt-h2', text: 'Your calls with Sav' }),
       rows.length ? h('ol', { class: 'bt-cl-l' }, rows) : h('p', { class: 'bt-sub', text: 'Your calls and call notes show up here.' }),
       h('p', { class: 'bt-hrs-note', text: 'Book at least 24 hours ahead (a week ahead is best). A call can be up to 2 hours, which uses 2 of your hours.' })]);
@@ -787,6 +823,7 @@
     var now = Date.now(), slots = [];
     (call.done || []).concat(call.sessions || []).filter(function (x) { return x && x.start; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })
       .forEach(function (x) { var n = hrs(x); for (var j = 0; j < n; j++) slots.push({ x: x, part: j, hrs: n, st: new Date(x.end || x.start).getTime() < now ? 'used' : 'booked' }); });
+    total += Number((call.plan || {}).bonus) || 0; // bonus calls are on top of the hours they paid for
     for (var i = slots.length; i < total; i++) slots.push({ x: null, st: 'open' });
     return { total: total, slots: slots, used: slots.filter(function (s) { return s.st === 'used'; }).length, booked: slots.filter(function (s) { return s.st === 'booked'; }).length, flex: one.per === '4 months', months: t.months || 4 };
   }
@@ -1748,7 +1785,7 @@
     try { if (APP.live !== false && !profileData().photo && !coachAsClient() && !peek() && profileData().onboarded) slot.appendChild(h('a', { class: 'ea-home-pat bt-photo-nudge', href: '#Profile' }, [h('span', { 'aria-hidden': 'true', text: '📸' }), h('span', null, [h('b', { text: 'Add a photo of you' }), h('span', { text: 'So Sav can put a face to your name. Tap to add one in your profile.' })])])); } catch (e) {}
     // where you are vs where to be by our next call, folded with a mini thermometer on the front
     // (where you are vs our next call now lives in the Up next card at the top)
-    try { var lc = lastCallCard(); if (lc) { var cb = lc.querySelectorAll('input[type=checkbox]'), cd0 = Array.prototype.filter.call(cb, function (x) { return x.checked; }).length; slot.appendChild(homeFold(lc, 'lastcall', '📝', 'Your tasking from our last call', cb.length ? cd0 + ' of ' + cb.length + ' done' + (cd0 < cb.length ? ' · tap to tick them off' : ' 🎉') : 'Your notes from our last call', cb.length ? h('span', { class: 'bt-fold-dots' }, Array.prototype.map.call(cb, function (x) { return h('i', { class: x.checked ? 'on' : '' }); })) : null)); } } catch (e) {}
+    try { var tf = taskFeed(); if (tf) slot.insertBefore(tf, slot.firstChild); } catch (e) {}
     // 1:1 hours aren't on Home any more: a reminder sits up top only when it's time to book their next session, until they do
     try { var bk1 = bookNudge(); if (bk1) slot.insertBefore(bk1, slot.children[1] || null); } catch (e) {}
     // (their goals are one of the must-do 1:1 start steps, and live in their Profile, so they're not on Home)
@@ -5801,7 +5838,7 @@
     wrap.appendChild(card('Terms + privacy', [h('p', { class: 'bt-sub', text: profileData().termsAt ? 'You agreed on ' + new Date(profileData().termsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'How the app works and how your information is looked after.' }), h('button', { class: 'bt-btn ghost', type: 'button', text: 'Read the terms + privacy', onclick: showTerms })]));
     wrap.appendChild(card('The app tour', [h('p', { class: 'bt-sub', text: 'A walk through every page and how it all connects, any time you want it.' }), h('button', { class: 'bt-btn', type: 'button', text: 'Take the tour →', onclick: function () { goHref('#Dashboard'); setTimeout(appTour, 900); } })]));
     // 1:1 calls: times, Zoom link and booked dates (set by Sav in the coach dashboard)
-    if (S.tier === 'private') {
+    if (S.tier === 'private' && !callsProfileCard()) {
       var ci = callInfo(), ups = ci.list.slice(0, 6);
       wrap.appendChild(card('Your calls with Sav', [
         ci.times ? h('p', { class: 'bt-calls-times', text: ci.times }) : null,
