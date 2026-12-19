@@ -259,7 +259,14 @@
   function coach(c) { return (S.coach || {})[c.id] || {}; }
   function saveCoach(c, patch, redraw) {
     var d = Object.assign({}, coach(c), patch); S.coach = S.coach || {}; S.coach[c.id] = d;
-    return sb.from('coach_clients').upsert({ client_id: c.id, data: d, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) console.warn(r.error); if (redraw !== false) page(); });
+    // merge onto the latest saved copy first: the hourly recaps may have saved a call summary since this page loaded,
+    // and an older copy of their sessions must never write over it
+    return sb.from('coach_clients').select('data').eq('client_id', c.id).maybeSingle().then(function (cur) {
+      var fresh = (cur && cur.data && cur.data.data) || {}, out = Object.assign({}, fresh, d);
+      if (fresh.sessions || d.sessions) { out.sessions = Object.assign({}, fresh.sessions || {}, d.sessions || {}); Object.keys(fresh.sessions || {}).forEach(function (k) { var f = fresh.sessions[k] || {}, m = out.sessions[k] || {}; if (f.summary && !m.summary) out.sessions[k] = Object.assign({}, m, { summary: f.summary, zoom: f.zoom, recapAt: m.recapAt || f.recapAt, autoRecap: m.autoRecap || f.autoRecap, start: m.start || f.start }); }); }
+      S.coach[c.id] = out;
+      return sb.from('coach_clients').upsert({ client_id: c.id, data: out, updated_at: new Date().toISOString() });
+    }).then(function (r) { if (r && r.error) console.warn(r.error); if (redraw !== false) page(); });
   }
   function squarePhoto(file) {
     return new Promise(function (res, rej) {
@@ -331,6 +338,7 @@
     var past = ev.filter(function (e) { return new Date(e.start).getTime() < now; }), fut = ev.filter(function (e) { return new Date(e.start).getTime() >= now; });
     // slots are hours: a 2-hour call fills two of them, so the count always matches the hours they paid for
     var slots = [], used = 0; ev.forEach(function (e) { var hrs = evHours(e); for (var j = 0; j < hrs; j++) { slots.push({ n: slots.length + 1, ev: e, part: j, hrs: hrs, state: new Date(e.start).getTime() < now ? 'done' : 'booked', extra: slots.length >= total }); } used += hrs; });
+    total += cp.bonus || 0; // bonus calls are extra to the hours they paid for
     for (var i = slots.length; i < total; i++) slots.push({ n: i + 1, ev: null, state: 'empty', extra: false });
     var k = 0; slots.forEach(function (s) { if (s.part) return; k++; s.label = callName(cp, k); });
     return { total: total, slots: slots, past: past, fut: fut, left: Math.max(0, total - used), used: used, disc: disc };
@@ -339,12 +347,15 @@
   // (e.g. a discovery call first, Breakthrough call 1–8, then ECT call 1, 2, 3…)
   function callPlanOf(c) {
     var p = coach(c).callPlan || {};
-    return { discovery: !!p.discovery, prog: p.prog != null ? String(p.prog) : 'Breakthrough call', progN: p.progN != null ? Number(p.progN) || 0 : 8, after: p.after != null ? String(p.after) : '' };
+    return { discovery: !!p.discovery, prog: p.prog != null ? String(p.prog) : 'Breakthrough call', progN: p.progN != null ? Number(p.progN) || 0 : 8, bonus: Number(p.bonus) || 0, after: p.after != null ? String(p.after) : '' };
   }
+  function bonusName(cp) { var p = cp.prog || 'Call'; return /call$/i.test(p) ? p.replace(/\s*call$/i, ' bonus call') : p + ' bonus call'; }
   function callBadge(label) { var m = /^(.*?)\s*(\d+)$/.exec(label || ''); return m ? (m[1] && m[1] !== 'Call' ? m[1].charAt(0).toUpperCase() : '') + m[2] : '•'; }
   function callName(cp, k) {
     if (cp.prog && k <= cp.progN) return cp.prog + ' ' + k;
-    if (cp.after) return cp.after + ' ' + (k - (cp.prog ? cp.progN : 0));
+    var pn = cp.prog ? cp.progN : 0, bn = cp.bonus || 0;
+    if (bn && k <= pn + bn) return bonusName(cp) + (bn > 1 ? ' ' + (k - pn) : '');
+    if (cp.after) return cp.after + ' ' + (k - pn - bn);
     return 'Call ' + k;
   }
   function bookingAlert(c) {
@@ -549,7 +560,7 @@
         var all = Object.assign({}, coach(c).sessions || {}), n = 0;
         Object.keys(d.found || {}).forEach(function (k) { var f = d.found[k], cur = Object.assign({}, all[k] || {}), ch = false;
           ['summary', 'transcript', 'video'].forEach(function (x) { if (f[x] && !cur[x]) { cur[x] = f[x]; ch = true; } });
-          if (ch) { cur.zoom = Date.now(); all[k] = cur; n++; } });
+          if (ch) { cur.zoom = Date.now(); cur.start = cur.start || (want.filter(function (w) { return w.key === k; })[0] || {}).start || ''; all[k] = cur; n++; } });
         S.zoom[c.id] = { done: true, n: n };
         if (n) saveCoach(c, { sessions: all }); else page();
       }).catch(function () { S.zoom[c.id] = { error: 'Couldn’t reach Zoom just now' }; page(); });
@@ -985,9 +996,11 @@
     // booked dates + each one's own Zoom link (from the calendar invite) copy across to their app
     var upISO = p.fut.map(function (e) { return e.start; }), upS = p.fut.map(function (e) { return { start: e.start, end: e.end || null, zoom: e.zoom || '' }; });
     var doneS = p.past.map(function (e) { return { start: e.start, end: e.end || null }; });
-    if (S.cal && !S.cal.loading && !S.cal.error && !S.cal.setup && (JSON.stringify(upISO) !== JSON.stringify(call0.upcoming || []) || JSON.stringify(upS) !== JSON.stringify(call0.sessions || []) || JSON.stringify(doneS) !== JSON.stringify(call0.done || []) || p.total !== call0.hours)) {
+    // the call names (Discovery call, Breakthrough call 1…, bonus, ECT call 1…) go across too, so their app lists them exactly as this page does
+    var planS = callPlanOf(c), discS = (p.disc || []).map(function (e) { return { start: e.start, end: e.end || null }; }), hrsPaid = p.total - (planS.bonus || 0);
+    if (S.cal && !S.cal.loading && !S.cal.error && !S.cal.setup && (JSON.stringify(upISO) !== JSON.stringify(call0.upcoming || []) || JSON.stringify(upS) !== JSON.stringify(call0.sessions || []) || JSON.stringify(doneS) !== JSON.stringify(call0.done || []) || hrsPaid !== call0.hours || JSON.stringify(planS) !== JSON.stringify(call0.plan || null) || JSON.stringify(discS) !== JSON.stringify(call0.disc || []))) {
       var lastZ = upS.filter(function (x) { return x.zoom; })[0];
-      saveCall(Object.assign({ upcoming: upISO, sessions: upS, done: doneS, hours: p.total }, !call0.zoom && lastZ ? { zoom: lastZ.zoom } : {}), true);
+      saveCall(Object.assign({ upcoming: upISO, sessions: upS, done: doneS, hours: hrsPaid, plan: planS, disc: discS }, !call0.zoom && lastZ ? { zoom: lastZ.zoom } : {}), true);
     }
     // a back-up Zoom link + call times for their profile (only needed if a calendar invite has no Zoom link): tucked away
     card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Back-up Zoom link + call times (optional)' }), h('p', { class: 'ad-muted', text: 'Each booked call already brings its own Zoom link from your calendar. Only fill this in if one doesn’t.' }),
@@ -1008,12 +1021,12 @@
     card.appendChild(h('label', { class: 'ad-field' }, [h('span', null, ['By our next call, ' + first + ' should have finished ', h('span', { class: 'ad-muted', text: '(your pick holds until the next call’s notes come in)' })]), aimSel]));
     card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Matching + number of sessions' }), h('p', { class: 'ad-muted', text: 'Sessions are found in your calendar by ' + first + '’s email in the invite or their name in the title. If yours are named differently, type what to look for.' }),
       h('div', { class: 'ad-ct-inline' }, [mInp, tInp, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save', onclick: function () { saveCoach(c, { cal: { match: mInp.value.trim() }, sessionsTotal: Number(tInp.value) || 0 }); } })])]));
-    var cp = callPlanOf(c), dIn = h('input', { type: 'checkbox' }), pIn = h('input', { class: 'bt-in sm', value: cp.prog, placeholder: 'e.g. Breakthrough call' }), nIn = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: String(cp.progN) }), aIn = h('input', { class: 'bt-in sm', value: cp.after, placeholder: 'e.g. ECT call (blank = Call 9, 10…)' });
+    var cp = callPlanOf(c), dIn = h('input', { type: 'checkbox' }), pIn = h('input', { class: 'bt-in sm', value: cp.prog, placeholder: 'e.g. Breakthrough call' }), nIn = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: String(cp.progN) }), bIn = h('input', { class: 'bt-in sm', type: 'number', min: '0', value: String(cp.bonus || 0), 'aria-label': 'Bonus calls' }), aIn = h('input', { class: 'bt-in sm', value: cp.after, placeholder: 'e.g. ECT call (blank = Call 9, 10…)' });
     dIn.checked = cp.discovery;
     card.appendChild(h('details', { class: 'ad-sess-set' }, [h('summary', { text: 'Call names' }), h('p', { class: 'ad-muted', text: 'How ' + first + '’s calls are named in this list. A discovery call isn’t counted in their hours.' }),
       h('label', { class: 'cb-check ad-auto-recap' }, [dIn, h('span', null, [h('b', { text: 'Their first call was a discovery call' })])]),
-      h('div', { class: 'ad-ct-inline' }, [pIn, nIn, aIn, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save', onclick: function () { saveCoach(c, { callPlan: { discovery: dIn.checked, prog: pIn.value.trim(), progN: Number(nIn.value) || 0, after: aIn.value.trim() } }); toastA('Saved. ' + first + '’s calls are renamed.'); } })]),
-      h('p', { class: 'ad-muted', text: 'Name for the program calls · how many · what the calls after that are called' })]));
+      h('div', { class: 'ad-ct-inline' }, [pIn, nIn, bIn, aIn, h('button', { class: 'bt-btn ghost sm', type: 'button', text: 'Save', onclick: function () { saveCoach(c, { callPlan: { discovery: dIn.checked, prog: pIn.value.trim(), progN: Number(nIn.value) || 0, bonus: Number(bIn.value) || 0, after: aIn.value.trim() } }); toastA('Saved. ' + first + '’s calls are renamed.'); } })]),
+      h('p', { class: 'ad-muted', text: 'Name for the program calls · how many · bonus calls (free, on top of their hours, e.g. Breakthrough bonus call) · what the calls after that are called' })]));
     var list = h('ol', { class: 'ad-sess-list' });
     var fc = firstCallsOf(c); // a discovery call already shown under “Before the program” isn’t listed twice
     (p.disc || []).filter(function (e) { return !fc.some(function (x) { return Math.abs(new Date(x.at) - new Date(e.start)) < 864e5; }); }).forEach(function (e) { var rec = notes[e.id] || {};

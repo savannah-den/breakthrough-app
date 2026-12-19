@@ -4532,3 +4532,15 @@ a.bt-th-where{color:#4E0C08;font-weight:700;text-decoration:underline;text-under
 .ea-sleep-ic{font-size:34px}
 .ea-sleep-in h3{margin:0;font:700 22px 'Playfair Display',Georgia,serif;color:#4E0C08}
 .ea-sleep-in p{margin:0;font-size:15px;color:#3A2A27;line-height:1.5}
+/* Your tasking: this week first, swipe across for every week before it */
+.bt-tf-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bt-tf-n{font-size:15px;color:#A8231F}
+.bt-tf-swipe{font-family:'Patrick Hand',cursive;font-size:15px;color:#A8231F}
+.bt-tf-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;margin:0 -2px}
+.bt-tf-col{flex:0 0 min(420px,88%);scroll-snap-align:start;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:#FAF7F5;border:1.5px solid #EDE3DF}
+.bt-tf-col.now{background:#F7FBE3;border-color:#1F1412}
+.bt-tf-h{display:flex;flex-direction:column;gap:2px}
+.bt-tf-wk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A8231F}
+.bt-tf-h b{font-size:15px}
+.bt-tf-c{font-size:12.5px;color:#6A5A57}
+.bt-tf-track::-webkit-scrollbar{height:6px}.bt-tf-track::-webkit-scrollbar-thumb{background:#E4B9B3;border-radius:6px}
