@@ -1,6 +1,6 @@
 # Privacy: how it fits together
 
-- `public/js/privacy.js` is the only place the policy is written. The app pop-up, `/privacy` and the website copy all come from it.
+- `public/js/privacy.js` is the only place the policy is written. The `/privacy` page (which every link opens, including inside the app) and the website copy (`website-copy-page.html`) come from it.
 - `register.json` lists every outside service and database table the policy covers.
 - `tools/check_privacy.js` compares the code with that list and checks that the main public pages link to the policy.
 - Clients say yes at welcome. When `version` changes, a pop-up asks existing clients again. The answer is saved in `bt-profile` (`privV`, `privAt`, `sensAt`).

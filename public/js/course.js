@@ -367,7 +367,8 @@
     f.innerHTML = '<img class="bt-foot-logo" src="' + LOGO + '" alt="Colour Me Neurospicy"><span class="bt-foot-n">Colour Me Neurospicy</span>' +
       '<div class="bt-foot-l"><a class="bt-foot-b" href="https://www.instagram.com/colour_me_neurospicy/" target="_blank" rel="noopener">' + IG + 'Instagram</a>' +
       '<a class="bt-foot-b" href="mailto:savannah@colourmeneurospicy.com.au">' + EM + 'Email Sav</a></div>' +
-      '<span class="bt-foot-e">savannah@colourmeneurospicy.com.au</span>';
+      '<span class="bt-foot-e">savannah@colourmeneurospicy.com.au</span><a class="bt-foot-p" href="' + privUrl() + '">Privacy policy</a>';
+    f.querySelector('.bt-foot-p').addEventListener('click', function (e) { e.preventDefault(); showPrivacy(); });
     app.parentNode.insertBefore(f, app.nextSibling);
   }
   function renderTopNav(route) {
@@ -5516,31 +5517,33 @@
     pointAt(el, firstOne ? 'Start here: watch this first 👇' : 'Next up 👇', firstOne ? 'Your welcome video. Then “Set yourself up for success” and “Setting Intentions”.' : nx.l.title.replace(/^Activity:\s*/, ''));
   }
   var wState = { step: 0 };
-  // Terms of Use + Privacy (public/js/terms.js), shown in a pop-up
-  function privText(s) { // [text](url) → a real link
-    var out = [], re = /\[([^\]]+)\]\((https?:[^)]+)\)/g, i = 0, m;
-    while ((m = re.exec(s))) { out.push(s.slice(i, m.index), h('a', { href: m[2], target: '_blank', rel: 'noopener', text: m[1] })); i = m.index + m[0].length; }
-    out.push(s.slice(i)); return out.filter(Boolean);
+  // Terms of use (public/js/terms.js) show in a pop-up. The privacy policy has its own page (/privacy, built by tools/build_privacy.js):
+  // every privacy link in the app opens that page full screen over the top, so they never lose their place.
+  function termsNode() { var T0 = window.BT_TERMS || { sections: [] }; return h('div', { class: 'bt-terms' }, T0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] }), h('p', { text: x[1] })]); })); }
+  function privUrl() { return (playground() ? '' : '/') + 'privacy.html'; }
+  function showPrivacy() {
+    if (document.querySelector('.bt-privpage')) return;
+    var was = document.activeElement, box, key = function (e) { if (e.key === 'Escape') close(); };
+    var close = function () { box.remove(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('bt-privopen'); try { was.focus(); } catch (e) {} };
+    var x = h('button', { class: 'bt-privpage-x', type: 'button', text: '← Back to the app', onclick: close });
+    box = h('div', { class: 'bt-privpage', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Privacy policy' }, [h('div', { class: 'bt-privpage-b' }, [x]), h('iframe', { src: privUrl() + '?in=app', title: 'Privacy policy' })]);
+    document.body.appendChild(box); document.documentElement.classList.add('bt-privopen'); document.addEventListener('keydown', key); x.focus();
   }
-  function termsNode() {
-    var T0 = window.BT_TERMS || { sections: [] }, P0 = window.BT_PRIVACY || { short: [], sections: [] };
-    return h('div', { class: 'bt-terms' }, T0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] }), h('p', { text: x[1] })]); })
-      .concat([h('h2', { id: 'bt-privacy', text: 'Privacy policy' }), h('p', { text: 'Last updated ' + (P0.updated || '') })])
-      .concat(P0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] })].concat(x[1].map(function (y) { return typeof y === 'string' ? h('p', null, privText(y)) : h('ul', null, y.ul.map(function (z) { return h('li', null, privText(z)); })); }))); })));
-  }
+  function privLink(text) { return h('a', { href: privUrl(), text: text || 'privacy policy', onclick: function (e) { e.preventDefault(); showPrivacy(); } }); }
+  function termsLink() { return h('a', { href: '#', text: 'terms of use', onclick: function (e) { e.preventDefault(); showTerms(); } }); }
   /* The privacy record: which version they said yes to, and when. A new version (privacy.js) asks in a pop-up until they answer. */
   var PRIV_OK = 'I’m okay with Colour Me Neurospicy collecting the health and other sensitive information I choose to share, and using it (including with the AI tools described) as the privacy policy explains.';
   function privV() { return (window.BT_PRIVACY || {}).version || ''; }
-  function privCheck(id, text, link) {
+  function privCheck(id, kids) {
     var box = h('input', { type: 'checkbox', id: id });
-    return { box: box, node: h('label', { class: 'bt-ct-check bt-wel-terms', for: id }, [box, h('span', null, link ? [text + ' ', h('a', { href: '#', text: link, onclick: function (e) { e.preventDefault(); showTerms(); } }), '.'] : [text])]) };
+    return { box: box, node: h('label', { class: 'bt-ct-check bt-wel-terms', for: id }, [box, h('span', null, kids)]) };
   }
   var privAsked = false; // once per visit: "Later" brings it back next time they open the app
   function privacyAsk() {
     if (privAsked || !APP || !APP.state || document.querySelector('.bt-party')) return;
     var pd = profileData(); if (!pd.onboarded || pd.privV === privV() || coachAsClient() || (peek() && !playground()) || APP.state.viewAs || APP.state.trial) return;
     privAsked = true;
-    var a = privCheck('pv-terms', 'I agree to the updated', 'terms of use and privacy policy'), b = privCheck('pv-sens', PRIV_OK), msg = h('p', { class: 'bt-msg', role: 'status' });
+    var a = privCheck('pv-terms', ['I agree to the updated ', termsLink(), ' and ', privLink(), '.']), b = privCheck('pv-sens', [PRIV_OK]), msg = h('p', { class: 'bt-msg', role: 'status' });
     var bg, card = h('div', { class: 'bt-party-card bt-terms-card bt-privcard' }, [h('b', { text: 'We’ve updated our privacy policy' }),
       h('p', { class: 'bt-sub', text: 'It now spells out what we collect, who we share it with and how we use AI, including for call recaps and coaching notes. Have a read, then tick both. Not okay with something? Email savannah@colourmeneurospicy.com.au and we’ll sort it out.' }),
       a.node, b.node, msg,
@@ -5554,9 +5557,10 @@
   }
   function showTerms() {
     var bg, close = function () { bg.remove(); };
-    bg = h('div', { class: 'bt-party', role: 'dialog', 'aria-label': 'Terms of use and privacy' }, [h('div', { class: 'bt-party-card bt-terms-card' }, [
+    bg = h('div', { class: 'bt-party', role: 'dialog', 'aria-label': 'Terms of use' }, [h('div', { class: 'bt-party-card bt-terms-card' }, [
       h('button', { class: 'bt-vdone-x', type: 'button', 'aria-label': 'Close', text: '✕', onclick: close }),
-      h('b', { text: 'Terms of use + privacy' }), termsNode(),
+      h('b', { text: 'Terms of use' }), termsNode(),
+      h('button', { class: 'bt-btn ghost', type: 'button', text: 'Read the privacy policy', onclick: showPrivacy }),
       h('button', { class: 'bt-btn lime', type: 'button', text: 'Close', onclick: close })])]);
     bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
     document.body.appendChild(bg);
@@ -5615,8 +5619,8 @@
         body.appendChild(h('p', { class: 'bt-sub', text: 'A few quick questions so your days, streaks and reminders all run on your time.' }));
         body.appendChild(field('What should we call you?', nm));
         var agree = h('input', { type: 'checkbox', id: 'wl-terms' }); agree.checked = !!profileData().termsAt;
-        body.appendChild(h('label', { class: 'bt-ct-check bt-wel-terms', for: 'wl-terms' }, [agree, h('span', null, ['I agree to the ', h('a', { href: '#', text: 'terms of use and privacy policy', onclick: function (e) { e.preventDefault(); showTerms(); } }), '.'])]));
-        var sens = privCheck('wl-sens', PRIV_OK); sens.box.checked = profileData().privV === privV(); body.appendChild(sens.node);
+        body.appendChild(h('label', { class: 'bt-ct-check bt-wel-terms', for: 'wl-terms' }, [agree, h('span', null, ['I agree to the ', termsLink(), ' and ', privLink(), '.'])]));
+        var sens = privCheck('wl-sens', [PRIV_OK]); sens.box.checked = profileData().privV === privV(); body.appendChild(sens.node);
         body.appendChild(msg);
         body.appendChild(nav(function () {
           var v = tx(nm.value); if (!v) { msg.textContent = 'Pop your name in first.'; nm.focus(); return; }
@@ -5873,7 +5877,7 @@
       BT_PUSH.status().then(draw);
       wrap.appendChild(card('Notifications', [body]));
     })();
-    wrap.appendChild(card('Terms + privacy', [h('p', { class: 'bt-sub', text: profileData().termsAt ? 'You agreed on ' + new Date(profileData().termsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'How the app works and how your information is looked after.' }), h('button', { class: 'bt-btn ghost', type: 'button', text: 'Read the terms + privacy', onclick: showTerms })]));
+    wrap.appendChild(card('Terms + privacy', [h('p', { class: 'bt-sub', text: profileData().termsAt ? 'You agreed on ' + new Date(profileData().termsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'How the app works and how your information is looked after.' }), h('div', { class: 'bt-row' }, [h('button', { class: 'bt-btn ghost', type: 'button', text: 'Privacy policy', onclick: showPrivacy }), h('button', { class: 'bt-btn ghost', type: 'button', text: 'Terms of use', onclick: showTerms })])]));
     wrap.appendChild(card('The app tour', [h('p', { class: 'bt-sub', text: 'A walk through every page and how it all connects, any time you want it.' }), h('button', { class: 'bt-btn', type: 'button', text: 'Take the tour →', onclick: function () { goHref('#Dashboard'); setTimeout(appTour, 900); } })]));
     // 1:1 calls: times, Zoom link and booked dates (set by Sav in the coach dashboard)
     if (S.tier === 'private' && !callsProfileCard()) {

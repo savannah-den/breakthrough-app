@@ -8,7 +8,7 @@ window.BT_TERMS = {
     ['Not therapy or medical advice', 'Breakthrough is coaching and education. It isn’t counselling, therapy, medical, legal or financial advice, and it isn’t a crisis service. If you’re in crisis or worried about your safety, call 000 (Australia) or Lifeline on 13 11 14, or your local emergency number. You’re responsible for your own choices and results.'],
     ['1:1 coaching clients', 'If you’re a 1:1 client, your signed coaching agreement also applies. Where it says something different to these terms, the agreement wins.'],
     ['Payments', 'Payments are handled by the checkout you bought through (such as Stan, Shopify or Stripe), under their terms. Refunds follow the policy shown when you bought, or your coaching agreement.'],
-    ['Your privacy', 'Our privacy policy explains what we collect, how we use AI, who we share information with and your choices. It’s part of these terms, and you can read it below or at app.colourmeneurospicy.com.au/privacy.'],
+    ['Your privacy', 'Our privacy policy explains what we collect, how we use AI, who we share information with and your choices. It’s part of these terms, and you can read it any time from the bottom of the app or at app.colourmeneurospicy.com.au/privacy.'],
     ['Changes and ending', 'We may update the app or these terms from time to time, and we’ll let you know in the app if anything important changes. We can pause or close an account that breaks these terms. These terms are governed by the laws of Queensland, Australia.']
   ]
 };
