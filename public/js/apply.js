@@ -62,7 +62,8 @@
       ['wand', 'If you could master one thing in this program, what would it be?', 'text', true, '', 'The one thing…']] },
     { kick: 'Step 7 · Last one! 🎉', h: 'What is becoming them worth to you?', p: function () { return 'Currency in ' + curName(curNow()); },
       fields: [['worth', '', 'radio', true, '', '', '', WORTH],
-        ['commitment', 'And why now? What would it mean to be given a chance to change?', 'textarea', true, 'A few honest sentences is perfect. I read every one.', 'Tell me why now…']] },
+        ['commitment', 'And why now? What would it mean to be given a chance to change?', 'textarea', true, 'A few honest sentences is perfect. I read every one.', 'Tell me why now…'],
+        ['privacyConsent', '', 'agree', true]] },
     { done: true }
   ];
   var BALL = '<svg class="ball" viewBox="-24 -28 48 52" aria-hidden="true"><g class="bob"><path d="M-17 20 C-19 -2 -11 -15 0 -15 C11 -15 19 -2 17 20 Z" fill="#F4C2F7" stroke="#1F1412" stroke-width="2.6"/><circle cx="-5.5" cy="0" r="2" fill="#1F1412"/><circle cx="5.5" cy="0" r="2" fill="#1F1412"/><path d="M-5 6 q5 4.5 10 0" fill="none" stroke="#1F1412" stroke-width="1.8" stroke-linecap="round"/><circle cx="-10" cy="5" r="2.6" fill="#E8338A" opacity=".5"/><circle cx="10" cy="5" r="2.6" fill="#E8338A" opacity=".5"/></g></svg>';
@@ -106,6 +107,10 @@
   function field(f) {
     var k = f[0], label = f[1], t = f[2], req = f[3], hint = f[4], ph = f[5], ac = f[6], id = 'f-' + k;
     var lab = label ? el('label', { class: 'q', for: t === 'radio' || t === 'interests' ? null : id }, [label + (req ? '' : ''), hint ? el('small', { text: hint }) : null]) : (hint ? el('p', { class: 'note', text: hint }) : null);
+    if (t === 'agree') {
+      var ag = el('input', { type: 'checkbox', name: k, id: id, value: 'yes' }); ag.checked = A[k] === 'yes';
+      return el('label', { class: 'opt', style: 'margin-top:16px' }, [ag, el('span', { class: 'box', 'aria-hidden': 'true' }), el('span', { class: 'd' }, ['I’m 18 or over, and I’m okay with Sav collecting what I’ve shared here, including health details like my diagnosis, to look at my application. I’ve read the ', el('a', { href: 'https://app.colourmeneurospicy.com.au/privacy', target: '_blank', rel: 'noopener', text: 'privacy policy', style: 'color:inherit' }), '.'])]);
+    }
     if (t === 'interests') return el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { class: 'q', text: 'I’m interested in…', style: 'padding:0' }), el('div', { class: 'opts' }, INT.map(function (x) { return opt('checkbox', 'interests', x[0], x[1], x[2], A.interests.indexOf(x[0]) >= 0); }))]);
     if (t === 'pick' || t === 'chips') {
       var cur = t === 'chips' ? String(A[k] || '').split(', ').filter(Boolean) : [A[k]];
@@ -121,6 +126,7 @@
     (s.fields || []).forEach(function (f) {
       var k = f[0];
       if (f[2] === 'interests') A.interests = [].slice.call(card.querySelectorAll('input[name=interests]:checked')).map(function (x) { return x.value; });
+      else if (f[2] === 'agree') { var ac = card.querySelector('input[name="' + k + '"]'); A[k] = ac && ac.checked ? 'yes' : ''; }
       else if (f[2] === 'radio' || f[2] === 'pick') { var c = card.querySelector('input[name="' + k + '"]:checked'); A[k] = c ? c.value : ''; }
       else if (f[2] === 'chips') A[k] = [].slice.call(card.querySelectorAll('input[name="' + k + '"]:checked')).map(function (x) { return x.value; }).join(', ');
       else { var n = card.querySelector('[name="' + k + '"]'); if (n) A[k] = n.value.trim(); }
@@ -128,6 +134,7 @@
   }
   function missing(s) {
     var bad = (s.fields || []).filter(function (f) { if (!f[3]) return false; var v = f[2] === 'interests' ? A.interests.length : A[f[0]]; return !v; })[0];
+    if (bad && bad[2] === 'agree') return 'Tick the privacy box at the bottom so I’m allowed to read your application.';
     if (bad) return bad[2] === 'interests' ? 'Tick at least one, or tick them all if you’re not sure.' : 'Just need an answer for “' + (bad[1] || 'this one') + '”.';
     if ((s.fields || []).some(function (f) { return f[0] === 'email'; }) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(A.email || '')) return 'That email doesn’t look quite right.';
     return '';
@@ -193,6 +200,7 @@
     var answers = {}; ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram'].forEach(function (k) { answers[k] = A[k] || ''; });
     var join = function (a, b) { return [a, b].filter(function (x) { return tx(x); }).join('. '); };
     answers.challenges = join(A.challenges, A.challengesMore); answers.tried = join(A.tried, A.triedMore); answers.future = join(A.future, A.futureMore);
+    answers.privacyConsent = 'Yes, on ' + new Date().toISOString().slice(0, 10) + ' (policy ' + ((window.BT_PRIVACY || {}).version || '') + ')';
     var country = String(A.location || '').split(',').pop().trim();
     if (window.BT_APPLY_PREVIEW) { setTimeout(function () { i = STEPS.length - 1; draw(); }, 500); return; }
     fetch('/.netlify/functions/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'apply', id: LID || A._id || null, first_name: A.first_name, last_name: A.last_name, email: A.email, phone: A.phone, country: A.country || country, interests: A.interests, answers: answers, website: hp ? hp.value : '' }) })

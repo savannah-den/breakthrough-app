@@ -1,0 +1,144 @@
+{
+  "services": [
+    {
+      "name": "Shopify",
+      "hosts": [
+        "shopify.com",
+        "myshopify.com",
+        "colourmeneurospicy.com.au"
+      ]
+    },
+    {
+      "name": "Stan",
+      "hosts": [
+        "stan.store",
+        "stanwith.me"
+      ]
+    },
+    {
+      "name": "Stripe",
+      "hosts": [
+        "stripe.com"
+      ]
+    },
+    {
+      "name": "PayPal",
+      "hosts": [
+        "paypal.com"
+      ]
+    },
+    {
+      "name": "Supabase",
+      "hosts": [
+        "supabase.co"
+      ]
+    },
+    {
+      "name": "Netlify",
+      "hosts": [
+        "netlify.app"
+      ]
+    },
+    {
+      "name": "Resend",
+      "hosts": [
+        "resend.com"
+      ]
+    },
+    {
+      "name": "Google",
+      "hosts": [
+        "google.com",
+        "googleapis.com",
+        "gstatic.com"
+      ]
+    },
+    {
+      "name": "Zoom",
+      "hosts": [
+        "zoom.us"
+      ]
+    },
+    {
+      "name": "Calendly",
+      "hosts": [
+        "calendly.com"
+      ]
+    },
+    {
+      "name": "WhatsApp",
+      "hosts": [
+        "wa.me",
+        "whatsapp.com"
+      ]
+    },
+    {
+      "name": "Instagram",
+      "hosts": [
+        "instagram.com",
+        "ig.me"
+      ]
+    },
+    {
+      "name": "Vimeo",
+      "hosts": [
+        "vimeo.com"
+      ]
+    },
+    {
+      "name": "YouTube",
+      "hosts": [
+        "youtube.com",
+        "youtube-nocookie.com",
+        "youtu.be"
+      ]
+    },
+    {
+      "name": "Loom",
+      "hosts": [
+        "loom.com"
+      ]
+    },
+    {
+      "name": "Anthropic",
+      "hosts": [
+        "api.anthropic.com",
+        "claude.ai"
+      ]
+    }
+  ],
+  "not_personal": [
+    "w3.org",
+    "oaic.gov.au",
+    "edpb.europa.eu",
+    "jsdelivr.net",
+    "d3js.org",
+    "github.com",
+    "open.er-api.com",
+    "apps.apple.com",
+    "podcasts.apple.com",
+    "myhumandesign.com",
+    "123test.com",
+    "open.spotify.com",
+    "pulsetto.tech",
+    "lifeline.org.au",
+    "findahelpline.com"
+  ],
+  "tables": [
+    "profiles",
+    "client_data",
+    "coach_notes",
+    "invites",
+    "app_settings",
+    "contracts",
+    "coach_clients",
+    "push_subs",
+    "leads"
+  ],
+  "no_link_needed": [
+    "admin.html",
+    "coach-book.html",
+    "email-preview.html"
+  ],
+  "links_only_or_code_libraries": "The not_personal list: links people choose to tap, or code/currency files the page loads (they see an IP address, not what someone wrote)."
+}

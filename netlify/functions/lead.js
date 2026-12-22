@@ -80,7 +80,7 @@ exports.handler = async (event) => {
 
   if (kind === 'apply') {
     const a = b.answers || {}, keep = {};
-    ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram']
+    ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram', 'privacyConsent']
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }

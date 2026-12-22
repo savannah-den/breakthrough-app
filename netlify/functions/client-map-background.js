@@ -43,7 +43,7 @@ async function gather(w, id) {
   ses.forEach((s, i) => parts.push(['call', 'Session ' + (i + 1) + ' · ' + when(s.at), clip(s.summary, 14000) + (s.notes ? '\n\nSAV’S NOTES:\n' + clip(s.notes, 4000) : '') + (s.transcript ? '\n\nTRANSCRIPT:\n' + clip(s.transcript, 40000) : '')]));
   (mine.wa || []).forEach(x => parts.push(['message', 'WhatsApp chat (imported ' + when(x.at) + ')', clip(x.text, 60000)]));
   // the app: skip big images and bookkeeping keys
-  const SKIP = /^(bt-mail-log|bt-call-log|bt-wk-told|bt-tz|bt-profile|__|sb-|bt-return|cmn-open-tab|cmn-dash-focus)/;
+  const SKIP = /^(bt-mail-log|bt-call-log|bt-wk-told|bt-tz|bt-profile|bt-mcal|__|sb-|bt-return|cmn-open-tab|cmn-dash-focus)/;
   (rows || []).forEach(r => {
     if (SKIP.test(r.key)) return;
     let v = String(r.value || ''); v = v.replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '[image]');

@@ -3378,6 +3378,7 @@
     if (mo) return;
     var host = document.getElementById('app');
     var scan = function () {
+      try { privacyAsk(); } catch (e) {}
       host.querySelectorAll('[data-slot="home-top"]').forEach(function (el) { if (!el.__filled) { el.__filled = true; fillHomeTop(el); } });
       host.querySelectorAll('[data-slot="act-video"]').forEach(function (el) { if (!el.__filled) { el.__filled = true; var f = findLesson(el.getAttribute('data-lesson')); if (f && (tx(f.l.video) || tx(f.l.vimeo))) { el.appendChild(videoBlock(f.l, f.l.id)); if (tx(f.l.desc)) el.appendChild(h('p', { class: 'bt-act-desc', text: f.l.desc })); } } });
       host.querySelectorAll('[data-slot="disprove"]').forEach(function (el) { var f = pdData().focus || ''; if (!el.__dis) { el.__focus = f; disproveActivity(el); } else if (el.__focus !== f) { el.__focus = f; el.__dis.setBelief(f); } });
@@ -5516,7 +5517,41 @@
   }
   var wState = { step: 0 };
   // Terms of Use + Privacy (public/js/terms.js), shown in a pop-up
-  function termsNode() { var T0 = window.BT_TERMS || { sections: [] }; return h('div', { class: 'bt-terms' }, T0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] }), h('p', { text: x[1] })]); })); }
+  function privText(s) { // [text](url) → a real link
+    var out = [], re = /\[([^\]]+)\]\((https?:[^)]+)\)/g, i = 0, m;
+    while ((m = re.exec(s))) { out.push(s.slice(i, m.index), h('a', { href: m[2], target: '_blank', rel: 'noopener', text: m[1] })); i = m.index + m[0].length; }
+    out.push(s.slice(i)); return out.filter(Boolean);
+  }
+  function termsNode() {
+    var T0 = window.BT_TERMS || { sections: [] }, P0 = window.BT_PRIVACY || { short: [], sections: [] };
+    return h('div', { class: 'bt-terms' }, T0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] }), h('p', { text: x[1] })]); })
+      .concat([h('h2', { id: 'bt-privacy', text: 'Privacy policy' }), h('p', { text: 'Last updated ' + (P0.updated || '') })])
+      .concat(P0.sections.map(function (x) { return h('div', null, [h('b', { text: x[0] })].concat(x[1].map(function (y) { return typeof y === 'string' ? h('p', null, privText(y)) : h('ul', null, y.ul.map(function (z) { return h('li', null, privText(z)); })); }))); })));
+  }
+  /* The privacy record: which version they said yes to, and when. A new version (privacy.js) asks in a pop-up until they answer. */
+  var PRIV_OK = 'I’m okay with Colour Me Neurospicy collecting the health and other sensitive information I choose to share, and using it (including with the AI tools described) as the privacy policy explains.';
+  function privV() { return (window.BT_PRIVACY || {}).version || ''; }
+  function privCheck(id, text, link) {
+    var box = h('input', { type: 'checkbox', id: id });
+    return { box: box, node: h('label', { class: 'bt-ct-check bt-wel-terms', for: id }, [box, h('span', null, link ? [text + ' ', h('a', { href: '#', text: link, onclick: function (e) { e.preventDefault(); showTerms(); } }), '.'] : [text])]) };
+  }
+  var privAsked = false; // once per visit: "Later" brings it back next time they open the app
+  function privacyAsk() {
+    if (privAsked || !APP || !APP.state || document.querySelector('.bt-party')) return;
+    var pd = profileData(); if (!pd.onboarded || pd.privV === privV() || coachAsClient() || (peek() && !playground()) || APP.state.viewAs || APP.state.trial) return;
+    privAsked = true;
+    var a = privCheck('pv-terms', 'I agree to the updated', 'terms of use and privacy policy'), b = privCheck('pv-sens', PRIV_OK), msg = h('p', { class: 'bt-msg', role: 'status' });
+    var bg, card = h('div', { class: 'bt-party-card bt-terms-card bt-privcard' }, [h('b', { text: 'We’ve updated our privacy policy' }),
+      h('p', { class: 'bt-sub', text: 'It now spells out what we collect, who we share it with and how we use AI, including for call recaps and coaching notes. Have a read, then tick both. Not okay with something? Email savannah@colourmeneurospicy.com.au and we’ll sort it out.' }),
+      a.node, b.node, msg,
+      h('button', { class: 'bt-btn lime', type: 'button', text: 'Save', onclick: function () {
+        if (!a.box.checked || !b.box.checked) { msg.textContent = 'Tick both to save, or email Sav if you’re not sure.'; return; }
+        var d = profileData(), now = Date.now(); Object.assign(d, { termsAt: now, termsV: (window.BT_TERMS || {}).version || '', privAt: now, privV: privV(), sensAt: now }); wr(K.prof, d);
+        bg.remove(); APP.toast('Saved. Thank you!');
+      } }), h('button', { class: 'bt-btn ghost', type: 'button', text: 'Later', onclick: function () { bg.remove(); } })]);
+    bg = h('div', { class: 'bt-party', role: 'dialog', 'aria-label': 'Updated privacy policy' }, [card]);
+    document.body.appendChild(bg);
+  }
   function showTerms() {
     var bg, close = function () { bg.remove(); };
     bg = h('div', { class: 'bt-party', role: 'dialog', 'aria-label': 'Terms of use and privacy' }, [h('div', { class: 'bt-party-card bt-terms-card' }, [
@@ -5581,11 +5616,14 @@
         body.appendChild(field('What should we call you?', nm));
         var agree = h('input', { type: 'checkbox', id: 'wl-terms' }); agree.checked = !!profileData().termsAt;
         body.appendChild(h('label', { class: 'bt-ct-check bt-wel-terms', for: 'wl-terms' }, [agree, h('span', null, ['I agree to the ', h('a', { href: '#', text: 'terms of use and privacy policy', onclick: function (e) { e.preventDefault(); showTerms(); } }), '.'])]));
+        var sens = privCheck('wl-sens', PRIV_OK); sens.box.checked = profileData().privV === privV(); body.appendChild(sens.node);
         body.appendChild(msg);
         body.appendChild(nav(function () {
           var v = tx(nm.value); if (!v) { msg.textContent = 'Pop your name in first.'; nm.focus(); return; }
           if (!agree.checked) { msg.textContent = 'Tick that you agree to the terms of use and privacy policy first.'; agree.focus(); return; }
-          save({ termsAt: profileData().termsAt || Date.now(), termsV: (window.BT_TERMS || {}).version || '' });
+          if (!sens.box.checked) { msg.textContent = 'Tick the second box too, so the app is allowed to save what you share.'; sens.box.focus(); return; }
+          var np = profileData().privV !== privV(), tn = Date.now();
+          save({ termsAt: np ? tn : profileData().termsAt || tn, termsV: (window.BT_TERMS || {}).version || '', privAt: np ? tn : profileData().privAt, privV: privV(), sensAt: np ? tn : profileData().sensAt });
           draft.name = v;
           (sb && !APP.state.trial ? sb.rpc('update_my_profile', { new_name: v }) : Promise.resolve({})).then(function () { S.profile = Object.assign({}, S.profile, { full_name: v }); });
           wState.step = 1; draw();
@@ -5598,7 +5636,7 @@
         body.appendChild(h('h1', { class: 'bt-wel-h', text: 'Hey ' + draft.name.split(' ')[0] + '! Where can Sav reach you?' }));
         body.appendChild(field('Email', em));
         body.appendChild(field('Mobile number', ph));
-        body.appendChild(h('p', { class: 'bt-sub', text: 'Only used for your coaching. Never shared.' }));
+        body.appendChild(h('p', { class: 'bt-sub', text: 'Used for your coaching and app messages. We never sell it.' }));
         body.appendChild(msg);
         body.appendChild(nav(function () {
           var e = tx(em.value).toLowerCase(), p = tx(ph.value);

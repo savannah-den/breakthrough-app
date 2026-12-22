@@ -91,6 +91,7 @@ wr(OUT + '/js/demo-backend.js', rd('playground-src/tyler-insight.js') + '\n' + r
 # Breakthrough application (public page): pretend "lead" function lives in demo-backend.js
 ap = rd('public/apply.html').replace('href="/icons/', 'href="icons/').replace('src="/icons/', 'src="icons/')
 ap = must(ap, '<script src="/js/apply.js"></script>', '<script src="js/lead-score.js"></script>\n<script src="js/demo-backend.js"></script>\n<script src="js/apply.js"></script>', 'apply.html')
+ap = must(ap, '<script src="/js/privacy.js"></script>', '<script src="js/privacy.js"></script>', 'apply.html privacy')
 ap = must(ap, '<script src="/js/ccy.js"></script>', '<script src="js/ccy.js"></script>', 'apply.html ccy')
 wr(OUT + '/apply.html', ap)
 # Private coaching packages page (public, no login), built from the Design canvas by tools/build_coaching.py
@@ -157,3 +158,10 @@ for d, _, fs in os.walk(OUT):
 n = sum(len(fs) for _, _, fs in os.walk(OUT))
 print(f'built {OUT}/ ({n} files)')
 if left: print('absolute paths left:', left[:15])
+
+# the privacy page, and every privacy link pointing at the playground's own copy
+wr(OUT + '/privacy.html', rd('public/privacy.html').replace('href="/icons/', 'href="icons/'))
+import glob
+for f in glob.glob(OUT + '/*.html') + [OUT + '/js/apply.js']:
+    if f.endswith('/privacy.html'): continue
+    s0 = rd(f); wr(f, s0.replace('https://app.colourmeneurospicy.com.au/privacy', 'privacy.html'))

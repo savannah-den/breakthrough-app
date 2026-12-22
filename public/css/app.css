@@ -1796,6 +1796,8 @@ body:has(.bt-party) .bt-tourask,body.bt-touring .bt-tourask{display:none}
 .bt-terms-card{max-width:520px;max-height:86vh;overflow:auto;text-align:left;align-items:stretch}
 .bt-terms{display:flex;flex-direction:column;gap:10px;text-align:left;font-size:14px;line-height:1.55}
 .bt-terms b{font:700 15px Poppins,system-ui,sans-serif;color:#4E0C08}.bt-terms p{margin:2px 0 0}
+.bt-terms h2{font:800 24px 'Playfair Display',Georgia,serif;color:#4E0C08;margin:14px 0 0}.bt-terms ul{margin:4px 0;padding-left:20px}.bt-terms li{margin-bottom:5px}.bt-terms a{color:#A8231F}
+.bt-privcard{display:flex;flex-direction:column;gap:10px}
 .bt-wel-terms{margin-top:6px;font-size:14px}.bt-wel-terms a{color:#A8231F;text-decoration:underline}
 /* Becoming Notebook entry + Done under it */
 .bt-jr-k{font:16px 'Patrick Hand SC',cursive;letter-spacing:.08em;color:#A8231F;margin-bottom:-6px}
