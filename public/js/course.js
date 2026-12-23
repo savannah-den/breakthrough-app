@@ -9188,7 +9188,7 @@
       try { var fe = sessionStorage.getItem('bt-focus-el'); if (fe && /^(Start|Profile)/.test(route)) { sessionStorage.removeItem('bt-focus-el'); [200, 700].forEach(function (ms) { setTimeout(function () { var el = (fe !== 'tests' && document.getElementById(fe)) || Array.prototype.filter.call(document.querySelectorAll('#app section'), function (x) { return /Your tests|three tests/i.test((x.querySelector('h2,h3') || {}).textContent || ''); })[0]; if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -110); if (ms === 700) { el.classList.add('bt-here'); setTimeout(function () { el.classList.remove('bt-here'); }, 2600); } } }, ms); }); } } catch (e) {}
       if (window.BT_SAVES) { if (route === 'BreakingOut.dc.html') window.BT_SAVES.mount('breaking-out', function () { APP.reload(); }); else window.BT_SAVES.unmount(); }
     },
-    heldAll: function () { return APP ? heldAll() : false; }, heldRoute: function (n) { return APP ? heldRoute(n) : false; }, holdPop: function () { if (APP) holdPop(); },
+    heldAll: function () { return APP ? heldAll() : false; }, onHold: function () { return APP ? !!hold() : false; }, heldRoute: function (n) { return APP ? heldRoute(n) : false; }, holdPop: function () { if (APP) holdPop(); },
     holdSync: holdSync, holdDone: holdDone,
     holdWeeks: function (c) { if (c && c.weeks && c.weeks.length) { if (!c.__patched && window.BT_PATCH_COURSE) { window.BT_PATCH_COURSE(c); c.__patched = 1; } return c.weeks; } return (DEF || (DEF = fromDefault())).weeks; },
     needsWelcome: function () { return APP ? needsWelcome() : false; },

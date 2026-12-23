@@ -254,7 +254,7 @@
     var BC = window.BT_COURSE, heldPop = false;
     if (BC && BC.heldAll && BC.heldAll()) name = 'Paused';
     else {
-      if (name === 'Paused') name = homeView();
+      if (name === 'Paused') { heldPop = !!(BC && BC.onHold && BC.onHold()); name = heldPop ? 'Course' : homeView(); } // sent back from a tool page that's past their hold
       if (BC && BC.heldRoute && BC.heldRoute(name)) { name = 'Course'; heldPop = true; }
       document.body.classList.remove('bt-held');
     }
