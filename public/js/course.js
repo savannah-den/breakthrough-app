@@ -136,7 +136,76 @@
   var BONUS_WHY = 'A bonus. Ask Sav if you’d like it opened for you';
   // Self-paced (Dec 2026): everything open, always. Only the bonus week (Money Magic) keeps its own rule.
   function selfAllOpen() { return !!(APP && APP.state && APP.state.tier !== 'private' && !prodMode() && !founder()); }
+  /* ---------------- payment hold ----------------
+     Sav sets this on the client's profile in the coach dashboard: { t: 'Payment hold', on: true, hold: { week, paid, total } } in profiles.tags
+     (clients can read their own tags but never change them). It wins over EVERY other unlock: opened weeks, 'open every week',
+     Founding Member, self-paced, Money Magic. week = the last week they've paid for, numbered as in the data (Week 2 in the app = 1).
+     Up to there works as normal, everything after stays shut, and once that week is finished the whole app pauses.
+     The last known hold is kept on the phone, so a dropped connection can't open anything. */
+  var HOLD_WHY = 'Paused. Tap to see how to keep going', HOLDK = '__bt_hold';
+  function holdOfTags(tags) { var t = (Array.isArray(tags) ? tags : []).filter(function (x) { return x && x.hold && x.on !== false; })[0]; return t ? { week: Number(t.hold.week) || 0, paid: Number(t.hold.paid) || 0, total: Number(t.hold.total) || 0 } : null; }
+  function holdSync(uid, profile) { // profile null = couldn't be loaded: use the last one we knew about
+    var c = null; try { c = JSON.parse(localStorage.getItem(HOLDK) || 'null'); } catch (e) {}
+    if (!profile || !('tags' in profile)) return c && c.uid === uid ? c.hold : null;
+    var hd = holdOfTags(profile.tags);
+    try { if (hd) localStorage.setItem(HOLDK, JSON.stringify({ uid: uid, hold: hd })); else if (c) localStorage.removeItem(HOLDK); } catch (e) {}
+    return hd;
+  }
+  function hold() {
+    if (!APP || !APP.state || !APP.state.user || peek()) return null;
+    return APP.state.viewAs ? holdOfTags((APP.state.profile || {}).tags) : holdSync(APP.state.user.id, APP.state.profile);
+  }
+  // everything they've paid for is finished (every lesson and activity up to that week): the whole app pauses
+  function holdDone(hd, weeks, done) {
+    var ls = []; weeks.forEach(function (w) { if (Number(w.week) <= hd.week) (w.lessons || []).forEach(function (l) { if (!l.optional) ls.push(l); }); });
+    return ls.length > 0 && ls.every(function (l) { return done[l.id]; });
+  }
+  function heldAll() { var hd = hold(); return !!hd && holdDone(hd, course().weeks, prog().done); }
+  var HOLD_ROUTES = { ECT: 99, StarHome: 7, StarGoal: 7, StarPlan: 7, BoxNow: 2, BoxResults: 2, BoxResultsOld: 2, ProgFlow: 2, MapHow: 2, FlowPic: 2 };
+  function heldRoute(name) { // is this page past what they've paid for?
+    var hd = hold(); if (!hd) return false;
+    var full = String(name).replace('.dc.html', ''), base = full.split('-')[0];
+    if (base === 'Lesson') { var f = findLesson(full.slice(7)); return !!f && Number(f.w.week) > hd.week; }
+    if (base in HOLD_ROUTES) return HOLD_ROUTES[base] > hd.week;
+    return (window.BT_RESOURCES || []).some(function (r) { return Number(r.week) > hd.week && String(r.href || '').replace(/^#/, '').replace('.dc.html', '') === base; });
+  }
+  function holdCard(close) {
+    var hd = hold() || { paid: 0, total: 0 }, left = Math.max(0, hd.total - hd.paid), wa = 'https://wa.me/' + String((APP.viewProps('OneOnOne.dc.html') || {}).whatsappNumber || '+61 438 400 622').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('Hey Sav, I’d like to reopen my Breakthrough app and sort out my remaining payments.');
+    return h('div', { class: 'bt-party-card bt-vdone-card bt-hold-card' }, [
+      close ? h('button', { class: 'bt-vdone-x', type: 'button', 'aria-label': 'Close', text: '✕', onclick: close }) : null,
+      h('span', { class: 'bt-vdone-ic', 'aria-hidden': 'true', text: '🔒' }),
+      h('h2', { text: 'Your program is paused here' }),
+      h('p', null, ['You’ve completed ', h('b', { class: 'bt-hold-n', text: hd.paid + ' of ' + hd.total + ' payments' }), '. To go further in the program, the last ' + (left === 1 ? 'payment needs' : left + ' payments need') + ' to be completed.']),
+      h('p', { text: 'Want to reopen it? Message me and we’ll get you going again. Everything you’ve saved is still here.' }),
+      h('a', { class: 'bt-btn lime', href: wa, target: '_blank', rel: 'noopener', text: 'Message Sav to reopen →' })
+    ]);
+  }
+  function holdPop() {
+    if (document.getElementById('bt-hold')) return;
+    var close = function () { box.remove(); document.removeEventListener('keydown', esc); }, esc = function (e) { if (e.key === 'Escape') close(); };
+    var box = h('div', { id: 'bt-hold', class: 'bt-party', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Your program is paused here', onclick: function (e) { if (e.target === box) close(); } }, [holdCard(close)]);
+    document.body.appendChild(box); document.addEventListener('keydown', esc); var x = box.querySelector('.bt-vdone-x'); if (x) x.focus();
+  }
+  // the whole app, paused: nothing else opens
+  function PausedView(root) {
+    document.body.classList.add('bt-held');
+    root.appendChild(h('div', { class: 'bt-wrap bt-held-wrap' }, [holdCard(null), APP.live && !APP.state.viewAs ? h('button', { class: 'bt-link', type: 'button', text: 'Log out', onclick: function () { APP.logout(); } }) : null]));
+  }
+  // tapping anything that's shut because of the hold explains why
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('.lock, .locked, .bt-locked, [aria-disabled="true"]') : null;
+    if (a && APP && hold() && a.textContent.indexOf(HOLD_WHY) >= 0) { e.preventDefault(); e.stopPropagation(); holdPop(); }
+  }, true);
   function locks() {
+    var info = locksBase(), hd = hold(); if (!hd) return info;
+    course().weeks.forEach(function (w) {
+      if (Number(w.week) <= hd.week) return;
+      info.weeks[w.week] = { open: false, why: HOLD_WHY };
+      (w.lessons || []).forEach(function (l) { info.lessons[l.id] = { open: false, why: HOLD_WHY }; });
+    });
+    return info;
+  }
+  function locksBase() {
     var p = prog(), info = { lessons: {}, weeks: {} }, blocked = null, prevW = null;
     if (selfAllOpen()) {
       course().weeks.forEach(function (w) {
@@ -688,7 +757,7 @@
     var doneCalls = Math.max((call.done || []).filter(function (x) { return x && x.start && Date.parse(x.start) < now; }).length,
       Object.keys(call.notes || {}).filter(function (k) { var n = call.notes[k]; return n && n.start && Date.parse(n.start) < now; }).length);
     var next = (call.sessions || []).filter(function (x) { return x && x.start && Date.parse(x.start) > now; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })[0] || null;
-    var weeks = course().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isActivityCard(l) && !l.optional; }); });
+    var hdP = hold(), weeks = course().weeks.filter(function (w) { return w.week !== 99 && !(hdP && Number(w.week) > hdP.week) && (w.lessons || []).some(function (l) { return !isActivityCard(l) && !l.optional; }); }); // on a payment hold, only aim for the weeks they've paid for
     if (!weeks.length) return null;
     var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isActivityCard(l) && !l.optional && !/^bonus/i.test(l.title || '') && !/^embodiment/i.test(l.title || ''); }); };
     var doneWeeks = 0;
@@ -4253,6 +4322,7 @@
     if (now && TOOK.id === id) tookPause();
     saveProg(function (q) { q.done[id] = now; q.doneAt = q.doneAt || {}; if (now) { q.pct[id] = 100; q.doneAt[id] = q.doneAt[id] || Date.now(); if (q.spent && q.spent[id]) { q.took = q.took || {}; q.took[id] = Math.round(q.spent[id] / 60000); } } else delete q.doneAt[id]; });
     if (onDone) onDone(now);
+    if (now && heldAll()) setTimeout(function () { APP.reload(); }, 900); // that was the last thing they've paid for: pause the app
   }
 
   function LessonView(root, id) {
@@ -9040,7 +9110,7 @@
     function eaTime24(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
     drawDemo(); draw();
   }
-  window.BT_NATIVE = { Product: ProductView, Goals: GoalsView, CalSetup: CalSetupView, Energy: EnergyView, FlowPic: FlowPic, MapHow: MapHowView, BoxNow: BoxNowView, ProgFlow: ProgFlowView, BoxResults: BoxMapView, BoxResultsOld: BoxResultsView, NextTest: NextTestView, Course: CourseView, Lesson: LessonView, Profile: ProfileView, Proof: ProofView, ActDone: ActDoneView, Back: function (root, resId) { setTimeout(function () { if (!activityBack(resId)) goHref('#Resources'); }, 30); }, Setup: SetupView, Intentions: homeOn('home', 'intent'), Journal: function (root) { bookState.tab = 'journal'; bookState.day = ''; BookView(root); }, Resources: homeOn('res'), Book: BookView, Welcome: WelcomeView, Contract: ContractView, Start: StartView };
+  window.BT_NATIVE = { Product: ProductView, Goals: GoalsView, CalSetup: CalSetupView, Energy: EnergyView, FlowPic: FlowPic, MapHow: MapHowView, BoxNow: BoxNowView, ProgFlow: ProgFlowView, BoxResults: BoxMapView, BoxResultsOld: BoxResultsView, NextTest: NextTestView, Course: CourseView, Lesson: LessonView, Profile: ProfileView, Proof: ProofView, ActDone: ActDoneView, Back: function (root, resId) { setTimeout(function () { if (!activityBack(resId)) goHref('#Resources'); }, 30); }, Setup: SetupView, Intentions: homeOn('home', 'intent'), Journal: function (root) { bookState.tab = 'journal'; bookState.day = ''; BookView(root); }, Resources: homeOn('res'), Book: BookView, Welcome: WelcomeView, Contract: ContractView, Start: StartView, Paused: PausedView };
   // for the activities (Reframe Generator): link what they wrote to the beliefs they've already saved, and add proof right there on the page
   var ppApi = {
     // "I’m not good enough" -> the belief they've already saved that means the same thing (or null)
@@ -9118,6 +9188,9 @@
       try { var fe = sessionStorage.getItem('bt-focus-el'); if (fe && /^(Start|Profile)/.test(route)) { sessionStorage.removeItem('bt-focus-el'); [200, 700].forEach(function (ms) { setTimeout(function () { var el = (fe !== 'tests' && document.getElementById(fe)) || Array.prototype.filter.call(document.querySelectorAll('#app section'), function (x) { return /Your tests|three tests/i.test((x.querySelector('h2,h3') || {}).textContent || ''); })[0]; if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -110); if (ms === 700) { el.classList.add('bt-here'); setTimeout(function () { el.classList.remove('bt-here'); }, 2600); } } }, ms); }); } } catch (e) {}
       if (window.BT_SAVES) { if (route === 'BreakingOut.dc.html') window.BT_SAVES.mount('breaking-out', function () { APP.reload(); }); else window.BT_SAVES.unmount(); }
     },
+    heldAll: function () { return APP ? heldAll() : false; }, heldRoute: function (n) { return APP ? heldRoute(n) : false; }, holdPop: function () { if (APP) holdPop(); },
+    holdSync: holdSync, holdDone: holdDone,
+    holdWeeks: function (c) { if (c && c.weeks && c.weeks.length) { if (!c.__patched && window.BT_PATCH_COURSE) { window.BT_PATCH_COURSE(c); c.__patched = 1; } return c.weeks; } return (DEF || (DEF = fromDefault())).weeks; },
     needsWelcome: function () { return APP ? needsWelcome() : false; },
     needsContract: function () { return APP ? needsContract() : false; },
     needsStart: function () { return APP ? needsStart() : false; },

@@ -4544,3 +4544,9 @@ a.bt-th-where{color:#4E0C08;font-weight:700;text-decoration:underline;text-under
 .bt-tf-h b{font-size:15px}
 .bt-tf-c{font-size:12.5px;color:#6A5A57}
 .bt-tf-track::-webkit-scrollbar{height:6px}.bt-tf-track::-webkit-scrollbar-thumb{background:#E4B9B3;border-radius:6px}
+
+/* payment hold: the paused card (pop-up and full page) */
+.bt-hold-card .bt-hold-n{font:inherit;font-weight:700;color:inherit}
+.bt-held-wrap{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.bt-held-wrap .bt-link{color:#FFF4EE}
+body.bt-held #bt-top .bt-top-in,body.bt-held .bt-menubtn,body.bt-held #bt-menu{display:none!important}

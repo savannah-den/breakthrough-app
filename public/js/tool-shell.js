@@ -93,6 +93,17 @@
     if (!window.BT_DEMO && /^https?:/i.test(a.href) && a.origin !== location.origin) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
   }, true);
 
+  // payment hold: a tool from a week they haven't paid for (or any tool, once they've finished what they have) sends them back to the app
+  var TOOL_RES = { 'for-what-purpose': 'fwp', 'exit-overthinking': 'exitthink', 'thought-ladder': 'ladder', 'reframe-generator': 'reframe', 'toward-or-away': 'toward', 'the-flip-side': 'flip', 'what-if-workout': 'whatif', 'rewind': 'rewind', 'coming-home': 'comehome', 'emotional-blueprint': 'blueprint', 'emotional-blueprint-full': 'blueprint', 'understanding-bridge': 'ub' };
+  function held(profile, course) {
+    var BC = window.BT_COURSE; if (!BC || !BC.holdSync || (profile && profile.is_admin)) return false;
+    var hd = BC.holdSync(user.id, profile); if (!hd) return false;
+    var r = (window.BT_RESOURCES || []).filter(function (x) { return x.id === TOOL_RES[TOOL.slug]; })[0], done = {};
+    try { done = (JSON.parse(lsGet('bt-course') || '{}') || {}).done || {}; } catch (e) {}
+    if (r && Number(r.week) <= hd.week && !BC.holdDone(hd, BC.holdWeeks(course), done)) return false;
+    location.replace('/#Paused'); return true;
+  }
+
   function start() {
     var host = document.getElementById('app');
     var inst = new TOOL.cls(Object.assign({}, TOOL.props));
@@ -189,13 +200,14 @@
     if (prev && prev !== user.id) { appKeys().forEach(lsDel); queue = {}; lsSet('__bt_queue', '{}'); }
     lsSet('__bt_uid', user.id);
     var checks = [sb.from('client_data').select('key,value').eq('user_id', user.id), sb.from('app_settings').select('key,value')];
-    if (TOOL.access === 'private') checks.push(sb.from('profiles').select('tier,is_admin').eq('id', user.id).maybeSingle());
+    checks.push(sb.from('profiles').select('*').eq('id', user.id).maybeSingle());
     return flush().then(function () { return Promise.all(checks); }).then(function (res) {
       (res[1].data || []).forEach(function (row) { var PSLUG = TOOL.slug.replace(/-full$/, ''); if (row.key === 'props' && row.value && row.value['tool:' + PSLUG]) { var o = row.value['tool:' + PSLUG]; Object.keys(o).forEach(function (k) { if (o[k]) TOOL.props[k] = o[k]; }); } });
       if (TOOL.access === 'private') { var p = res[2].data; if (!p || (p.tier !== 'private' && !p.is_admin)) { location.replace('/'); return; } }
       (res[0].data || []).forEach(function (row) { if (!queue[row.key]) { if (row.value == null) lsDel(row.key); else lsSet(row.key, row.value); } });
       sb.rpc('touch_last_seen').then(function () {}, function () {});
-      start();
-    }, function () { start(); });
+      var cs = (res[1].data || []).filter(function (row) { return row.key === 'course'; })[0];
+      if (!held(res[2] && !res[2].error ? res[2].data : null, cs && cs.value)) start();
+    }, function () { if (!held(null, null)) start(); });
   });
 })();

@@ -1781,7 +1781,8 @@
   function tagColor(t) { var m = TAG_LIST.filter(function (x) { return x[0].toLowerCase() === String(t).toLowerCase(); })[0]; return m ? m[1] : '#F1F9A6'; }
   var RE_ONE = /^(1\s*[:：\-]\s*1|one\s*(to|-|on)\s*one|private)$/i, RE_GRP = /^group$/i;
   function hasTag(c, re) { return metaOf(c).tags.some(function (x) { return x.on !== false && re.test(String(x.t || '').trim()); }); }
-  function metaOf(c) { var o = c.invite || c; return { status: o.status || 'current', tags: Array.isArray(o.tags) ? o.tags : [] }; }
+  function metaOf(c) { var o = c.invite || c; return { status: o.status || 'current', tags: (Array.isArray(o.tags) ? o.tags : []).filter(function (x) { return !(x && x.hold); }) }; } // a payment hold has its own card, it isn't a program tag
+  function payHold(c) { var o = c.invite || c; return (Array.isArray(o.tags) ? o.tags : []).filter(function (x) { return x && x.hold; })[0] || null; }
   function metaReady() { return S.clients.some(function (c) { return 'tags' in c; }) || (S.invites || []).some(function (i) { return 'tags' in i; }); }
   function tagPills(c, small) {
     var m = metaOf(c); if (!m.tags.length && m.status === 'current') return null;
@@ -1789,14 +1790,41 @@
       return h('span', { class: 'ad-tag' + (x.on ? '' : ' off'), style: '--tg:' + tagColor(x.t), title: x.on ? x.t + ': in it now' : x.t + ': done' }, [x.t]);
     })));
   }
-  function saveMeta(c, patch, msg) {
+  function saveMeta(c, patch, msg, isHold) {
     var o = c.invite || c;
+    // changing programs, retiring someone or anything else here never touches a payment hold: only its own card does
+    if (patch.tags && !isHold && payHold(c)) patch.tags = patch.tags.concat([payHold(c)]);
     var go = c.invite ? sb.from('invites').update(patch).eq('email', c.email) : sb.from('profiles').update(patch).eq('id', c.id);
     return go.then(function (r) {
       if (r.error) { toastA(/column/i.test(r.error.message) ? 'Your database needs one quick update first. Ask Claude for the “client tags” SQL.' : 'Couldn’t save: ' + r.error.message); return; }
       Object.keys(patch).forEach(function (k) { o[k] = patch[k]; }); if (c.invite) Object.keys(patch).forEach(function (k) { c[k] = patch[k]; });
       page(); if (msg) toastA(msg);
     }, function () { toastA('Couldn’t save. Check your internet and try again.'); });
+  }
+  /* ---------- Payment hold ----------
+     Stops a client's app at the last week they've paid for. Lives in their profile tags (they can't change it) and wins over
+     every other unlock (see "payment hold" in course.js). Stays until Sav taps Reopen twice. */
+  function holdSettings(c) {
+    var cur = payHold(c), hv = cur ? cur.hold : { week: 1, paid: 1, total: 4 }, first = (c.full_name || c.email).replace(/^Example:\s*/, '').split(' ')[0];
+    var weeks = courseData().weeks.filter(function (w) { return w.week !== 99; });
+    var wk = h('select', { class: 'bt-in', 'aria-label': 'Last week they can open' }, weeks.map(function (w) { return h('option', { value: String(w.week), text: 'Week ' + (w.week + 1), selected: Number(hv.week) === w.week ? 'selected' : null }); }));
+    var num = function (v, l) { return h('input', { class: 'bt-in', type: 'number', min: '0', max: '60', step: '1', value: String(v), 'aria-label': l }); };
+    var paid = num(hv.paid, 'Payments made'), total = num(hv.total, 'Payments in total'), msg = h('p', { class: 'ad-tz-warn', role: 'alert' });
+    var save = function () {
+      var p = Math.floor(Number(paid.value)), t = Math.floor(Number(total.value));
+      if (!(t > 0) || !(p >= 0) || p >= t) { msg.textContent = 'Payments made needs to be less than the total.'; return; }
+      saveMeta(c, { tags: metaOf(c).tags.concat([{ t: 'Payment hold', on: true, hold: { week: Number(wk.value), paid: p, total: t } }]) }, first + '’s app now stops after Week ' + (Number(wk.value) + 1) + ' 🔒', true);
+    };
+    var open = cur ? h('button', { type: 'button', class: 'bt-btn ghost', text: 'Reopen ' + first + '’s app', onclick: function (e) {
+      if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to remove the hold'; return; }
+      saveMeta(c, { tags: metaOf(c).tags }, first + '’s app is open again ✓', true);
+    } }) : null;
+    return h('div', { class: 'ad-card ad-hold' }, [
+      h('div', { class: 'ad-ct-top' }, [h('h3', { class: 'ad-h3', text: '🔒 Payment hold' }), h('span', { class: 'ad-ct-st ' + (cur ? 'draft' : 'none'), text: cur ? 'On' : 'Off' })]),
+      h('p', { class: 'ad-muted', text: cur ? first + '’s app stops after Week ' + (Number(hv.week) + 1) + ' (' + hv.paid + ' of ' + hv.total + ' payments made). It stays on whatever else you change, until you reopen it here.' : 'Stops their app at the last week they’ve paid for, and tells them how many payments are left and to message you.' }),
+      h('label', { class: 'ad-field' }, ['Last week they can open', wk]), h('label', { class: 'ad-field' }, ['Payments made', paid]), h('label', { class: 'ad-field' }, ['Payments in total', total]), msg,
+      h('div', { class: 'ad-ct-acts' }, [h('button', { type: 'button', class: 'bt-btn ' + (cur ? 'ghost' : 'lime'), text: cur ? 'Save changes' : 'Turn the hold on', onclick: save }), open])
+    ]);
   }
   function tagsCard(c) {
     var m = metaOf(c), first = (c.full_name || c.email).split(' ')[0];
@@ -2712,7 +2740,7 @@
       tick(cons ? cons !== 'none' : null, 'Social media', cons === 'public' ? 'Yes, can be publicly identified' : cons === 'anon' ? 'Yes, identity kept confidential' : cons === 'none' ? 'No consent' : 'Not answered yet'),
       tick(!!welcomeSentAt(c), 'Welcome email', welcomeSentAt(c) ? 'Sent ' + when(new Date(welcomeSentAt(c)).toISOString()) : 'Not sent yet')
     ]), h('button', { class: 'bt-btn ghost sm', type: 'button', text: '+ Add a new package', onclick: newPkg }), welcomeSentAt(c) ? null : welcomeBar(c)]);
-    var side = h('aside', { class: 'ad-side ad3-side' }, [todo, checks, timeline(c, d), c.is_admin ? null : tagsCard(c), notesCard(c, d), h('details', { class: 'ad-card ad3-fold' }, [h('summary', { text: '⚙️ Their details, login + time zones' }), detailsCard(c), timeCard(c)])]);
+    var side = h('aside', { class: 'ad-side ad3-side' }, [todo, checks, timeline(c, d), c.is_admin ? null : tagsCard(c), c.is_admin ? null : holdSettings(c), notesCard(c, d), h('details', { class: 'ad-card ad3-fold' }, [h('summary', { text: '⚙️ Their details, login + time zones' }), detailsCard(c), timeCard(c)])]);
     return h('section', { class: 'ad-sec ad3' }, [back, h('div', { class: 'ad-card ad3-hero' }, [top, money]), ox.pay ? paymentsCard(c) : null, h('div', { class: 'ad-cols' }, [main, side])]);
   }
 

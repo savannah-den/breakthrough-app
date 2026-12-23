@@ -250,8 +250,18 @@
   function tierLabel() { var t = (state.profile && state.profile.tags) || []; if (Array.isArray(t) && t.some(function (x) { return /founding/i.test(x && x.t || ''); })) return 'Founding Member'; return state.tier === 'private' ? '1:1 client' : 'Self-paced'; }
   var current = null;
   function show(name) {
+    // payment hold (set by Sav on their profile): the whole app pauses once they finish what they've paid for, and later pages never open
+    var BC = window.BT_COURSE, heldPop = false;
+    if (BC && BC.heldAll && BC.heldAll()) name = 'Paused';
+    else {
+      if (name === 'Paused') name = homeView();
+      if (BC && BC.heldRoute && BC.heldRoute(name)) { name = 'Course'; heldPop = true; }
+      document.body.classList.remove('bt-held');
+    }
+    if (heldPop) setTimeout(function () { BC.holdPop(); }, 350);
     if (!allowed(name)) name = homeView();
-    if (name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsWelcome && window.BT_COURSE.needsWelcome()) name = 'Welcome';
+    if (name === 'Paused') { /* nothing else gets in front of it */ }
+    else if (name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsWelcome && window.BT_COURSE.needsWelcome()) name = 'Welcome';
     else if (name !== 'Contract' && name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsContract && window.BT_COURSE.needsContract()) name = 'Contract';
     else if (name !== 'Start' && name !== 'CalSetup' && name !== 'NextTest' && name !== 'RepTest.dc.html' && name !== 'Contract' && name !== 'Welcome' && window.BT_COURSE && window.BT_COURSE.needsStart && window.BT_COURSE.needsStart()) name = 'Start';
     else if (window.BT_COURSE && window.BT_COURSE.introBlocked && window.BT_COURSE.introBlocked(name)) name = 'Course';
