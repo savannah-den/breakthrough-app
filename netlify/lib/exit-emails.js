@@ -1,7 +1,7 @@
 // The Overthinking Exit Plan emails: the link, the "loop cut" update, and the waitlist confirmation.
 // All in the look of the tool itself. Artwork lives in /img/email/exit.
 const SITE = 'https://app.colourmeneurospicy.com.au';
-const TOOL = SITE + '/exit-overthinking-FREE';
+const TOOL = SITE + '/exit-overthinking-free';
 const IMG = SITE + '/img/email/exit/';
 const PF = "'Playfair Display',Georgia,'Times New Roman',serif", SA = "'Poppins',Arial,Helvetica,sans-serif", HA = "'Reenie Beanie','Bradley Hand','Comic Sans MS',cursive";
 const INK = '#2A0604', OX = '#350A16', CR = '#FFF8F4', LIME = '#F1F9A6', PINK = '#FFB8FF', RED = '#A8231F';

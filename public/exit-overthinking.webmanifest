@@ -1,8 +1,8 @@
 {
   "name": "The Overthinking Exit Plan",
   "short_name": "Spiralling?",
-  "start_url": "/exit-overthinking-FREE?open=1",
-  "scope": "/exit-overthinking-FREE",
+  "start_url": "/exit-overthinking-free?open=1",
+  "scope": "/exit-overthinking-free",
   "display": "standalone",
   "background_color": "#2A0604",
   "theme_color": "#2A0604",
