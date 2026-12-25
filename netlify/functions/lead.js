@@ -151,7 +151,7 @@ exports.handler = async (event) => {
     const a = b.answers || {}, keep = {};
     ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram']
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
-    ['loops', 'exitMail', 'review', 'reviews', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
+    ['loops', 'exitMail', 'review', 'reviews', 'waitAt', 'waitDoneAt', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }
   if (kind === 'challenge') { // what they procrastinate on most, and how it makes them feel
@@ -163,6 +163,7 @@ exports.handler = async (event) => {
   if (kind === 'overthinkers') { // keep what they've already told us; only overwrite with something real
     const a = Object.assign({}, cur.application || {});
     [['instagram', 80], ['overthink', 500], ['overthinkCost', 500], ['overthinkBack', 500], ['overthinkWho', 300]].forEach(([k, n]) => { if (clip(b[k], n)) a[k] = clip(b[k], n); });
+    if (!a.waitAt) a.waitAt = Date.now(); if (b.done && !a.waitDoneAt) a.waitDoneAt = Date.now(); // for the live feed in Exit Plan HQ
     row.application = Object.keys(a).length ? a : null;
   }
   const sc = score(row); row.score = sc.score; row.heat = sc.heat;

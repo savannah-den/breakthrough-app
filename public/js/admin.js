@@ -1750,6 +1750,7 @@
     var more = h('details', { class: 'ad2-more' }, [h('summary', { 'aria-label': 'More links', text: '•••' }), h('div', { class: 'ad2-more-l' }, [
       h('a', { href: '/breakthrough', target: '_blank', rel: 'noopener', text: '🌐 Breakthrough landing page' }),
       h('a', { href: '/coaching', target: '_blank', rel: 'noopener', text: '🔥 Coaching packages page' }),
+      window.BT_DEMO ? null : h('a', { href: '/exit-plan-hq', target: '_blank', rel: 'noopener', text: '🌀 Exit Plan HQ' }),
       window.BT_DEMO ? null : h('a', { href: 'https://claude.ai/artifact/KWLeN9A1fF4xqsCfJDWjyF', target: '_blank', rel: 'noopener', text: '🛝 Playground' }),
       window.BT_DEMO ? null : h('a', { href: 'https://claude.ai/artifact/LB5jA1EzQPeiLbcN7r8UeQ', target: '_blank', rel: 'noopener', text: '🧠 Sav’s Brain' }),
       h('button', { type: 'button', text: 'Log out', onclick: function () { sb.auth.signOut().then(function () { location.href = '/'; }); } })])]);
