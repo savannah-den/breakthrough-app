@@ -42,7 +42,7 @@ async function mail(to, m, id) { // the Exit Plan emails, each with a working on
   if (!process.env.RESEND_API_KEY) return false;
   const e = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html, headers: { 'List-Unsubscribe': '<' + X.stopLink(id) + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
+    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html, text: X.plain(m.html), headers: { 'List-Unsubscribe': '<' + X.stopLink(id) + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
   });
   if (!e.ok) console.error('exit plan email', e.status, (await e.text()).slice(0, 200));
   return e.ok;

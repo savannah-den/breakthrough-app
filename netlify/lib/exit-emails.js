@@ -10,6 +10,10 @@ const LOOP = { whatif: 'what if', assume: 'assumption', replay: 'rumination', de
 const SIZE = ['an ant', 'a mouse', 'a cat', 'a dog', 'a horse', 'an elephant'];
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const nice = (f) => { f = String(f || '').trim() || 'friend'; return f === f.toLowerCase() && f !== 'friend' ? cap(f) : f; }; // "savannah" → "Savannah"
+// a clean plain-text version for every email: spam filters trust the pair, and some people read it this way
+const plain = (h) => h.replace(/^[\s\S]*?<body[^>]*>/, '').replace(/<div style="display:none[\s\S]*?<\/div>/, '').replace(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, u, t) => { t = t.replace(/<[^>]+>/g, '').trim(); u = u.replace('mailto:', ''); return t === u ? t : t + ': ' + u; })
+  .replace(/<br>/g, ' ').replace(/<\/(p|h1|h2|td|tr|div)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;|&zwnj;/g, ' ').replace(/&rarr;/g, 'to').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n\n');
 const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const link = (id, q) => TOOL + '?open=1' + (q ? '&' + q + '=1' : '') + (id ? '&l=' + id : '');
 
@@ -21,7 +25,7 @@ const pic = (f, alt, h) => `<tr><td style="padding:0;line-height:0"><img src="${
 
 function shell({ title, pre, body, stop }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&family=Poppins:wght@400;500;600&family=Reenie+Beanie&display=swap" rel="stylesheet"><style>body{margin:0;padding:0;background:${INK}}img{border:0}a{color:inherit}@media (max-width:620px){.out{padding:0!important}.wrap{width:100%!important;border-radius:0!important}.pad{padding-left:24px!important;padding-right:24px!important}.h1{font-size:43px!important}.h2{font-size:30px!important}.tiny{font-size:10.5px!important}.card{padding:28px 20px 26px!important}}</style></head>`
-    + `<body bgcolor="${INK}" style="margin:0;padding:0;background:${INK}"><div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(pre)}${'&nbsp;&zwnj;'.repeat(60)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${INK}"><tr><td class="out" align="center" style="padding:28px 10px"><table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;border-radius:28px;overflow:hidden;background-color:${OX}">`
+    + `<body bgcolor="${INK}" style="margin:0;padding:0;background:${INK}"><div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(pre)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${INK}"><tr><td class="out" align="center" style="padding:28px 10px"><table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;border-radius:28px;overflow:hidden;background-color:${OX}">`
     + row(`padding:26px 40px 0;background-color:${OX};font-family:${PF};font-size:18px;color:${CR}`, `Colour Me <i style="color:${PINK}">Neurospicy</i>`, OX) + body
     + `<tr><td class="pad" align="center" bgcolor="${INK}" style="background-color:${INK};padding:44px 40px 40px"><img src="${SITE}/img/email/sav-face.jpg" width="84" height="84" alt="Sav" style="display:block;width:84px;height:84px;border-radius:42px;margin:0 auto 14px"><p style="margin:0;font-family:${HA};font-size:36px;line-height:1;color:${PINK}">Sav xx</p><p style="margin:26px 0 0;font-family:${SA};font-size:13px;line-height:1.8;color:#D9B9B2"><a href="https://www.instagram.com/colour_me_neurospicy/" style="color:${LIME};text-decoration:none">Instagram</a>&nbsp;&nbsp;&nbsp;<a href="mailto:savannah@colourmeneurospicy.com.au" style="color:${LIME};text-decoration:none">savannah@colourmeneurospicy.com.au</a><br><a href="${SITE}/privacy.html" style="color:#D9B9B2">Privacy policy</a>&nbsp;&nbsp;&nbsp;<a href="${stop}" style="color:#D9B9B2">Unsubscribe</a></p><p style="margin:14px 0 0;font-family:${SA};font-size:12.5px;line-height:1.7;color:#B8928C">The Exit Plan is a self-coaching tool, not medical care. If you’re not safe right now, call 000 or Lifeline on 13 11 14 in Australia, or your local emergency number.</p></td></tr></table></td></tr></table></body></html>`;
 }
@@ -44,9 +48,9 @@ const stopLink = (id) => SITE + '/.netlify/functions/lead?stop=' + (id || '');
 
 // 1. the link, the first time they put their details in. "later" is for people who tapped "I'm not looping right now, save it for later"
 function exitPlanEmail({ first, id, later, joined }) {
-  const n = esc(first || 'friend');
+  const n = esc(nice(first));
   if (later) return laterEmail(n, id, joined);
-  return { subject: 'Your Overthinking Exit Plan (save this one)', html: shell({ title: 'Your Overthinking Exit Plan', pre: `It’s yours, ${first || 'friend'}. One button, and you’re on your way out of the loop.`, stop: stopLink(id), body:
+  return { subject: 'Your Overthinking Exit Plan (save this one)', html: shell({ title: 'Your Overthinking Exit Plan', pre: `It’s yours, ${nice(first)}. One button, and you’re on your way out of the loop.`, stop: stopLink(id), body:
     row(`padding:34px 40px 10px;background-color:${OX}`, `<h1 class="h1" style="margin:0;font-family:${PF};font-weight:500;font-size:54px;line-height:1;color:${CR}">The Overthinking <i style="color:${LIME}">Exit Plan</i></h1>${p(`It’s yours, ${n}. Next time your brain starts spinning, open this email and tap the button.`, '#F0D8D6')}`, OX)
     + hero()
     + run(PLUM, PLUM, 'padding:14px 40px 8px', btn(link(id), 'Open my Exit Plan') + p('Keep this email. The button works any time.', '#F0D8D6', 'text-align:center;font-size:14.5px'))
@@ -76,7 +80,7 @@ function laterEmail(n, id, joined) {
 // 2. every time they cut a loop: the whole rundown. How it shrank, their lock screen, and the count so far
 const safe = (t, n) => String(t || '').replace(/\s+/g, ' ').replace(/(https?:|www\.)\S*|\S+\.(com|net|org|io|co|au|ru|xyz|link|info|app|site|online|top|me|ly|gg)\b\S*/gi, '').trim().slice(0, n); // no links can ride along in what they typed
 function loopEmail({ first, id, type, from, to, loops, joined, card }) {
-  const n = esc(first || 'friend'), by = loops.by || {}, total = loops.total, T = TYPES.find(t => t[0] === type), rank = TYPES.slice().sort((a, b) => (by[b[0]] || 0) - (by[a[0]] || 0)), top = rank[0], topN = by[top[0]] || 0;
+  const n = esc(nice(first)), by = loops.by || {}, total = loops.total, T = TYPES.find(t => t[0] === type), rank = TYPES.slice().sort((a, b) => (by[b[0]] || 0) - (by[a[0]] || 0)), top = rank[0], topN = by[top[0]] || 0;
   const shrunk = Number.isInteger(from) && Number.isInteger(to) && to < from, max = Math.max(1, topN);
   const list = rank.map(t => { const c = by[t[0]] || 0, w = c ? Math.max(14, Math.round(c / max * 100)) : 0, me = t[0] === type;
     return `<tr><td width="58" style="padding:9px 0"><img src="${IMG}t-${t[0]}.png" width="46" height="46" alt="" style="display:block;width:46px;height:46px${c ? '' : ';opacity:.45'}"></td><td style="padding:9px 0;font-family:${SA};font-size:15.5px;color:${INK}"><span style="font-weight:600">${t[1]}</span>${me ? `<span style="color:${RED}">&nbsp; just now</span>` : ''}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:7px"><tr>${w ? `<td width="${w}%" height="9" bgcolor="${RED}" style="background-color:${RED};border-radius:5px;font-size:0;line-height:0">&nbsp;</td>` : ''}${w < 100 ? `<td height="9" bgcolor="#F3E2DC" style="background-color:#F3E2DC;border-radius:5px;font-size:0;line-height:0">&nbsp;</td>` : ''}</tr></table></td><td width="46" align="right" style="font-family:${PF};font-size:28px;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1;color:${INK}">${c}</td></tr>`; }).join('');
@@ -98,14 +102,14 @@ function loopEmail({ first, id, type, from, to, loops, joined, card }) {
 
 // 3. they've finished the waitlist form: they're in
 function onTheListEmail({ first, id, answers }) {
-  const n = esc(first || 'friend'), a = answers || {}, split = (s) => String(s || '').split(/,\s+/).map(x => x.trim()).filter(Boolean).slice(0, 4);
+  const n = esc(nice(first)), a = answers || {}, split = (s) => String(s || '').split(/,\s+/).map(x => x.trim()).filter(Boolean).slice(0, 4);
   const lo = (x) => /^I\b/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1);
   const L = [['I will use the Exit Plan toolkit when I spiral about', split(a.overthink).map(lo)], ['So I can take back my', split(a.overthinkBack).map(x => lo(x.replace(/^(my|the)\s+/i, '')))], ['And I’ll get to become', split(a.overthinkWho).map(lo)]].filter(x => x[1].length);
-  return { subject: `You’re on the list, ${String(first || 'friend').replace(/[\r\n]/g, ' ')}`, html: shell({ title: 'You’re on the list', pre: 'Your spot’s saved. You’ll be the first to know when it opens.', stop: stopLink(id), body:
+  return { subject: `You’re on the list, ${nice(first).replace(/[\r\n]/g, ' ')}`, html: shell({ title: 'You’re on the list', pre: 'Your spot’s saved. You’ll be the first to know when it opens.', stop: stopLink(id), body:
     run(OX, PLUM, 'padding:46px 40px 20px;text-align:center', `<img src="${IMG}t-ok.png" width="84" height="84" alt="" style="display:block;width:84px;height:84px;margin:0 auto 22px"><h1 class="h1" style="margin:0;font-family:${PF};font-weight:500;font-size:54px;line-height:1.02;color:${CR}">You’re on<br><i style="color:${LIME}">the list</i></h1>${p(`Your spot’s saved, ${n}. You’ll be the first to know when Overthinker to Action Taker opens.`, '#F0D8D6', 'max-width:400px;margin-left:auto;margin-right:auto')}`)
     + wake()
     + (L.length ? run(ROSE, PEACH, 'padding:14px 40px 34px', h2('Look what you built') + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px"><tr><td bgcolor="${INK}" style="background-color:${INK};border-radius:26px;padding:30px 30px 32px"><p style="margin:0;font-family:${PF};font-size:25px;color:${CR}">My way out</p>${L.map(x => `<p style="margin:20px 0 0;font-family:${SA};font-size:14px;line-height:1.5;color:${PINK}">${x[0]}</p><p style="margin:4px 0 0;font-family:${HA};font-size:32px;line-height:1.08;color:${LIME}">${esc(and(x[1]))}</p>`).join('')}</td></tr></table>${p('This came straight to me, and it shapes what goes in the toolkit. Thank you for building it with me.')}`) : melt(20, ROSE, PEACH))
     + run(PEACH, BUTTER, 'padding:26px 40px 34px;text-align:center', h2('Looping before then?') + p('Your free Exit Plan’s right here.', INK, 'margin-bottom:26px') + btn(link(id), 'Open my Exit Plan', 1))
     + dusk(BUTTER) + toolkit(id, true) }) };
 }
-module.exports = { exitPlanEmail, loopEmail, onTheListEmail, stopLink, TYPES: TYPES.map(t => t[0]), TOOL };
+module.exports = { plain, exitPlanEmail, loopEmail, onTheListEmail, stopLink, TYPES: TYPES.map(t => t[0]), TOOL };
