@@ -1,14 +1,11 @@
 // Sends Sav all three Exit Plan emails, exactly as people get them, with example loops. Coach login only, and only ever to her own address.
-const crypto = require('crypto');
 const { SB_URL, requireAdmin, json } = require('../lib/admin');
 const X = require('../lib/exit-emails');
 const TO = 'savannah@colourmeneurospicy.com.au';
-const ONCE = 'f1e8c532e6846fb18c4f0af8327e67092efad0289cc3f0299fa2f7f4ad64c7f6'; // one-off, removed straight after today's send
 
 exports.handler = async (event) => {
-  const k = String((event.queryStringParameters || {}).k || '');
-  const once = ONCE && k && crypto.createHash('sha256').update(k).digest('hex') === ONCE;
-  if (!once) { if (event.httpMethod !== 'POST') return json({ ok: false }, 405); const w = await requireAdmin(event); if (w.error) return w.error; }
+  if (event.httpMethod !== 'POST') return json({ ok: false }, 405);
+  const w = await requireAdmin(event); if (w.error) return w.error;
   if (!process.env.RESEND_API_KEY) return json({ ok: false, error: 'Email isn’t set up' }, 503);
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY; let id = '';
   try { const r = await fetch(SB_URL + '/rest/v1/leads?email=eq.' + encodeURIComponent(TO) + '&select=id', { headers: { apikey: key, Authorization: 'Bearer ' + key } }); id = ((r.ok ? await r.json() : [])[0] || {}).id || ''; } catch (e) {}
