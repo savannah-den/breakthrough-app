@@ -1873,7 +1873,7 @@
       Object.assign(l, patch); page(); if (msg) toastA(msg);
     });
   }
-  var LQ = [['overthink', 'Overthinks the most'], ['overthinkCost', 'What it’s stealing from them'], ['overthinkBack', 'What they’re taking back'], ['overthinkWho', 'Who they’ll get to become'], ['procrastinate', 'Procrastinates on most (Ta-Da)'], ['procFeel', 'How that makes them feel (Ta-Da)'], ['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
+  var LQ = [['review', 'What they thought of the Exit Plan'], ['overthink', 'Overthinks the most'], ['overthinkCost', 'What it’s stealing from them'], ['overthinkBack', 'What they’re taking back'], ['overthinkWho', 'Who they’ll get to become'], ['procrastinate', 'Procrastinates on most (Ta-Da)'], ['procFeel', 'How that makes them feel (Ta-Da)'], ['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
     ['kids', 'Kids'], ['partner', 'Partner (and are they ND?)'], ['partnerWork', 'Partner’s work'], ['challenges', 'Biggest challenges right now'], ['tried', 'What they’ve tried'], ['wand', 'Magic wand: one thing to master'],
     ['future', 'How their future self feels'], ['worth', 'What becoming that person is worth'], ['commitment', 'How committed they are']];
   function leadDetail(l) {

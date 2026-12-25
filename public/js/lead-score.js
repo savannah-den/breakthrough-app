@@ -9,7 +9,7 @@ function score(lead) {
   if (ints.indexOf('1:1') >= 0) { s += 20; why.push('+20 interested in 1:1'); }
   else if (ints.indexOf('group') >= 0) { s += 15; why.push('+15 interested in group'); }
   else if (ints.indexOf('community') >= 0) { s += 5; why.push('+5 interested in the community program'); }
-  if (lead.applied_at || Object.keys(a).filter(function (k) { return k !== 'loops' && k !== 'exitMail'; }).length) { s += 10; why.push('+10 filled out the application'); }
+  if (lead.applied_at || Object.keys(a).filter(function (k) { return ['loops', 'exitMail', 'review', 'reviews'].indexOf(k) < 0; }).length) { s += 10; why.push('+10 filled out the application'); }
   var w = WORTH[a.worth]; if (w) { s += w; why.push('+' + w + ' worth it to them: ' + a.worth); }
   var c = String(a.commitment || '');
   if (len(c) > 150) { s += 10; why.push('+10 wrote a lot about commitment'); } else if (len(c) > 40) { s += 5; why.push('+5 answered commitment'); }

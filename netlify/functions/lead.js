@@ -10,6 +10,7 @@
 //   POST { kind: 'freebie', freebie: 'overthinking-exit-plan', when: 'now'|'later', first_name, last_name, email, country }
 //        → someone unlocked the Exit Plan: tagged, and emailed their link.
 //   POST { kind: 'loop', email, type, from, to, at } → they finished a loop: adds to their count and emails the update. Never includes what they wrote.
+//   POST { kind: 'review', email, stars: 1-5, text, share, at } → what they thought of the Exit Plan: saved on their lead and emailed to Sav.
 //   GET/POST ?stop=<lead id> → the unsubscribe page in the Exit Plan emails.
 //   GET ?l=<lead id> → their name/email/country so the application form can fill those in for them.
 // Needs SUPABASE_SERVICE_ROLE_KEY (already set for reminders). Email needs RESEND_API_KEY + EMAIL_FROM.
@@ -72,6 +73,24 @@ async function loopDone(event, b, email) {
   return out(event, { ok: true, total: L.total });
 }
 
+// what they thought of the Exit Plan: kept on their lead, and emailed to Sav. Only from people who signed up, at most 3 a day each
+async function review(event, b, email) {
+  const stars = Number(b.stars); if (!Number.isInteger(stars) || stars < 1 || stars > 5) return out(event, { ok: false, error: 'Pick a star first.' }, 400);
+  const r = await svc('leads?email=eq.' + encodeURIComponent(email) + '&select=id,first_name,tags,application'); if (!r.ok) return out(event, { ok: false, error: 'save' }, 500);
+  const cur = (await r.json())[0], tags = (cur && cur.tags) || []; if (!cur || (tags.indexOf('freebie: overthinking exit plan') < 0 && tags.indexOf('overthinkers waitlist') < 0)) return out(event, { ok: true });
+  const a = Object.assign({}, cur.application || {}), L = a.reviews || [], at = Number(b.at) || 0, now = Date.now();
+  if (L.some(x => x.at === at) || L.filter(x => now - x.got < 864e5).length >= 3) return out(event, { ok: true });
+  const x = { at, got: now, stars, text: clip(b.text, 1500), share: b.share === true }; a.reviews = [x].concat(L).slice(0, 10);
+  a.review = a.reviews.map(v => '★'.repeat(v.stars) + '☆'.repeat(5 - v.stars) + (v.text ? ' “' + v.text + '”' : '') + (v.share ? ' (okay to share with their first name)' : ' (not for sharing)')).join('\n');
+  const s = await patch(cur.id, { application: a, tags: uniq(tags.concat(['left a review'])), updated_at: new Date().toISOString() }); if (!s.ok) return out(event, { ok: false, error: 'save' }, 500);
+  if (process.env.RESEND_API_KEY) { // plain and quick, so she can hit reply
+    const h = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), n = clip(cur.first_name, 60) || 'Someone';
+    const e = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: ['savannah@colourmeneurospicy.com.au'], reply_to: email, subject: 'Exit Plan review: ' + stars + (stars > 1 ? ' stars' : ' star') + ' from ' + n.replace(/[\r\n]/g, ' '), html: '<div style="font:17px/1.6 Arial,sans-serif;color:#2A0604"><p style="font-size:30px;margin:0;color:#A8231F">' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + '</p><p style="white-space:pre-wrap">' + (h(x.text) || 'No words, just the stars.') + '</p><p>' + h(n) + ', ' + h(email) + '<br>' + (x.share ? 'Okay to share with their first name.' : 'They didn’t tick the box to share it.') + '</p></div>' }) }).catch(() => null);
+    if (!e || !e.ok) console.error('review email', e && e.status);
+  }
+  return out(event, { ok: true });
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors(event), body: '' };
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return out(event, { ok: false, error: 'Not set up yet' }, 503);
@@ -91,6 +110,7 @@ exports.handler = async (event) => {
   const email = clip(b.email, 160).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(event, { ok: false, error: 'Please check your email address.' }, 400);
   if (b.kind === 'loop') return loopDone(event, b, email);
+  if (b.kind === 'review') return review(event, b, email);
   const over = b.kind === 'challenge' && b.challenge === 'overthinkers';
   const kind = over ? 'overthinkers' : b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : b.kind === 'freebie' ? 'freebie' : 'waitlist';
   const interests = uniq([].concat(b.interests || []).filter(x => INTERESTS.indexOf(x) >= 0));
@@ -131,7 +151,7 @@ exports.handler = async (event) => {
     const a = b.answers || {}, keep = {};
     ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram']
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
-    ['loops', 'exitMail', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
+    ['loops', 'exitMail', 'review', 'reviews', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }
   if (kind === 'challenge') { // what they procrastinate on most, and how it makes them feel
