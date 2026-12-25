@@ -51,7 +51,7 @@ const stopLink = (id) => SITE + '/.netlify/functions/lead?stop=' + (id || '');
 function exitPlanEmail({ first, id, later, joined }) {
   const n = esc(nice(first));
   if (later) return laterEmail(n, id, joined);
-  return { subject: who(first) ? `${who(first)}, don’t lose this` : 'Don’t lose this', html: shell({ title: 'Your Overthinking Exit Plan', pre: 'Your Overthinking Exit Plan. You’ll want it at 2am when your brain won’t shut up.', stop: stopLink(id), body:
+  return { subject: who(first) ? `${who(first)}, don’t lose this` : 'Don’t lose this', html: shell({ title: 'Your Overthinking Exit Plan', pre: 'Your Overthinking Exit Plan. You’ll want it at 11pm when your brain won’t shut up.', stop: stopLink(id), body:
     row(`padding:34px 40px 10px;background-color:${OX}`, `<h1 class="h1" style="margin:0;font-family:${PF};font-weight:500;font-size:54px;line-height:1;color:${CR}">The Overthinking <i style="color:${LIME}">Exit Plan</i></h1>${p(`It’s yours, ${n}. Next time your brain starts spinning, open this email and tap the button.`, '#F0D8D6')}`, OX)
     + hero()
     + run(PLUM, PLUM, 'padding:14px 40px 8px', btn(link(id), 'Open my Exit Plan') + p('Keep this email. The button works any time.', '#F0D8D6', 'text-align:center;font-size:14.5px'))
