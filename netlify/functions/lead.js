@@ -5,10 +5,17 @@
 //        → saves their application, works out how warm they are (cold → on fire).
 //   POST { kind: 'challenge', first_name, last_name, email, challenge: 'ta-da' }
 //        → the To-Do to Ta-Da challenge early bird list: tagged, no Breakthrough welcome email.
+//   POST { kind: 'challenge', challenge: 'overthinkers', first_name, last_name, email, phone, country, instagram, overthink, overthinkCost, overthinkBack, overthinkWho, at, done }
+//        → the Overthinker to Action Taker waitlist. Sent after every answer, so half-finished ones are kept too. When they finish, the "You're on the list" email goes out, once.
+//   POST { kind: 'freebie', freebie: 'overthinking-exit-plan', when: 'now'|'later', first_name, last_name, email, country }
+//        → someone unlocked the Exit Plan: tagged, and emailed their link.
+//   POST { kind: 'loop', email, type, from, to, at } → they finished a loop: adds to their count and emails the update. Never includes what they wrote.
+//   GET/POST ?stop=<lead id> → the unsubscribe page in the Exit Plan emails.
 //   GET ?l=<lead id> → their name/email/country so the application form can fill those in for them.
 // Needs SUPABASE_SERVICE_ROLE_KEY (already set for reminders). Email needs RESEND_API_KEY + EMAIL_FROM.
 const { SB_URL } = require('../lib/admin');
 const { waitlistEmail, challengeEmail, SITE } = require('../lib/emails');
+const X = require('../lib/exit-emails');
 const { score } = require('../../public/js/lead-score.js');
 
 const OK_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(colourmeneurospicy\.com\.au|netlify\.app|myshopify\.com)$/i;
@@ -29,10 +36,47 @@ const clip = (s, n) => String(s == null ? '' : s).trim().slice(0, n || 200);
 const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const OFF = 'unsubscribed';
+async function mail(to, m, id) { // the Exit Plan emails, each with a working one-tap unsubscribe
+  if (!process.env.RESEND_API_KEY) return false;
+  const e = await fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html, headers: { 'List-Unsubscribe': '<' + X.stopLink(id) + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
+  });
+  if (!e.ok) console.error('exit plan email', e.status, (await e.text()).slice(0, 200));
+  return e.ok;
+}
+const patch = (id, o) => svc('leads?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(o) });
+function stopPage(msg, form) { return { statusCode: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, body: '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Exit Plan emails</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#350A16;color:#FFF8F4;font:17px/1.6 Poppins,Arial,sans-serif}main{max-width:420px;padding:32px;text-align:center}h1{font:500 38px/1.1 "Playfair Display",Georgia,serif;margin:0 0 24px}button{display:block;width:100%;margin:12px 0 0;padding:17px;border:0;border-radius:99px;background:#F1F9A6;color:#2A0604;font:600 16px Poppins,Arial,sans-serif;cursor:pointer}button+button{background:none;color:#FFF8F4;box-shadow:inset 0 0 0 1.5px #FFF8F4}</style><main><h1>' + msg + '</h1>' + (form || '') + '</main></html>' }; }
+async function stop(event, id) {
+  if (!UUID.test(id)) return stopPage('That link didn’t work. Email savannah@colourmeneurospicy.com.au and I’ll take you off.');
+  // opening the page changes nothing (email scanners open links); the button, or the email app's own unsubscribe, does
+  if (event.httpMethod === 'GET') return stopPage('Too many emails?', '<form method="post"><button name="what" value="loops">Just stop the loop updates</button><button name="what" value="all">Unsubscribe from everything</button></form>');
+  const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : String(event.body || ''), loops = /what=loops/.test(raw);
+  const r = await svc('leads?id=eq.' + id + '&select=id,tags'), row = r.ok ? (await r.json())[0] : null;
+  if (row) await patch(id, { tags: uniq((row.tags || []).concat(loops ? ['loop updates off'] : ['loop updates off', OFF])) });
+  return stopPage(loops ? 'Done. No more loop updates.' : 'Done. You’re unsubscribed.');
+}
+// they finished a loop: count it, then send the update. Only for people who already signed up themselves
+async function loopDone(event, b, email) {
+  const r = await svc('leads?email=eq.' + encodeURIComponent(email) + '&select=id,first_name,tags,application'), cur = r.ok ? (await r.json())[0] : null, tags = (cur && cur.tags) || [];
+  if (!cur || (tags.indexOf('freebie: overthinking exit plan') < 0 && tags.indexOf('overthinkers waitlist') < 0)) return out(event, { ok: true });
+  const type = X.TYPES.indexOf(b.type) >= 0 ? b.type : '', size = (v) => Number.isInteger(v) && v >= 0 && v <= 5 ? v : null, at = Number(b.at) || 0;
+  const a = Object.assign({}, cur.application || {}), L = Object.assign({ total: 0, by: {}, seen: [] }, a.loops || {}); L.by = Object.assign({}, L.by);
+  if (at && (L.seen || []).indexOf(at) >= 0) return out(event, { ok: true }); // the same loop, sent twice
+  L.total += 1; if (type) L.by[type] = (L.by[type] || 0) + 1; L.seen = (at ? [at] : []).concat(L.seen || []).slice(0, 12);
+  const day = new Date().toISOString().slice(0, 10); L.sent = L.day === day ? (L.sent || 0) : 0; L.day = day;
+  const go = tags.indexOf('loop updates off') < 0 && tags.indexOf(OFF) < 0 && L.sent < 6; if (go) L.sent += 1;
+  a.loops = L; const s = await patch(cur.id, { application: a, updated_at: new Date().toISOString() }); if (!s.ok) return out(event, { ok: false, error: 'save' }, 500);
+  if (go) await mail(email, X.loopEmail({ first: cur.first_name, id: cur.id, type, from: size(b.from), to: size(b.to), loops: L, joined: tags.indexOf('overthinkers waitlist') >= 0 }), cur.id);
+  return out(event, { ok: true, total: L.total });
+}
+
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors(event), body: '' };
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return out(event, { ok: false, error: 'Not set up yet' }, 503);
 
+  const st = (event.queryStringParameters || {}).stop; if (st != null && (event.httpMethod === 'GET' || event.httpMethod === 'POST')) return stop(event, String(st));
   if (event.httpMethod === 'GET') {
     const id = String((event.queryStringParameters || {}).l || '');
     if (!UUID.test(id)) return out(event, { ok: false }, 400);
@@ -46,7 +90,9 @@ exports.handler = async (event) => {
   if (b.website) return out(event, { ok: true }); // honeypot: bots fill in the hidden field
   const email = clip(b.email, 160).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(event, { ok: false, error: 'Please check your email address.' }, 400);
-  const kind = b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : 'waitlist';
+  if (b.kind === 'loop') return loopDone(event, b, email);
+  const over = b.kind === 'challenge' && b.challenge === 'overthinkers';
+  const kind = over ? 'overthinkers' : b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : b.kind === 'freebie' ? 'freebie' : 'waitlist';
   const interests = uniq([].concat(b.interests || []).filter(x => INTERESTS.indexOf(x) >= 0));
 
   // what we already know about them (by link id, or by email)
@@ -66,11 +112,14 @@ exports.handler = async (event) => {
     phone: clip(b.phone, 40) || cur.phone || null,
     country: clip(b.country, 80) || cur.country || null,
     interests: uniq((cur.interests || []).concat(interests)),
-    source: cur.source || (kind === 'apply' ? 'application' : kind === 'challenge' ? 'ta-da challenge page' : clip(b.source, 60) || 'waitlist page'),
+    source: cur.source || (kind === 'apply' ? 'application' : kind === 'challenge' ? 'ta-da challenge page' : kind === 'overthinkers' || kind === 'freebie' ? 'overthinking exit plan' : clip(b.source, 60) || 'waitlist page'),
     updated_at: new Date().toISOString()
   };
-  const tags = (cur.tags || []).slice();
-  if (kind === 'challenge') tags.push(b.intent === 'pay' ? 'ta-da checkout started' : 'ta-da challenge waitlist'); else tags.push('breakthrough waitlist');
+  let tags = (cur.tags || []).slice();
+  if (kind === 'overthinkers') { // unfinished until they reach the end, so Sav can see who to nudge
+    tags = tags.filter(t => t !== 'overthinkers: unfinished'); tags.push('overthinkers waitlist'); if (!b.done && (cur.tags || []).indexOf('overthinkers: finished') < 0) tags.push('overthinkers: unfinished'); if (b.done) tags.push('overthinkers: finished');
+  } else if (kind === 'freebie') tags.push('freebie: overthinking exit plan');
+  else if (kind === 'challenge') tags.push(b.intent === 'pay' ? 'ta-da checkout started' : 'ta-da challenge waitlist'); else tags.push('breakthrough waitlist');
   if (kind === 'apply') tags.push('applied');
   row.interests.forEach(i => tags.push(TAG_FOR[i]));
   // the "find your fit" quiz on the waitlist page: what it suggested
@@ -82,12 +131,18 @@ exports.handler = async (event) => {
     const a = b.answers || {}, keep = {};
     ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram']
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
+    ['loops', 'exitMail', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }
   if (kind === 'challenge') { // what they procrastinate on most, and how it makes them feel
     const a = Object.assign({}, cur.application || {});
     if (clip(b.procrastinate, 300)) a.procrastinate = clip(b.procrastinate, 300);
     if (clip(b.procFeel, 300)) a.procFeel = clip(b.procFeel, 300);
+    row.application = Object.keys(a).length ? a : null;
+  }
+  if (kind === 'overthinkers') { // keep what they've already told us; only overwrite with something real
+    const a = Object.assign({}, cur.application || {});
+    [['instagram', 80], ['overthink', 500], ['overthinkCost', 500], ['overthinkBack', 500], ['overthinkWho', 300]].forEach(([k, n]) => { if (clip(b[k], n)) a[k] = clip(b[k], n); });
     row.application = Object.keys(a).length ? a : null;
   }
   const sc = score(row); row.score = sc.score; row.heat = sc.heat;
@@ -119,6 +174,19 @@ exports.handler = async (event) => {
     });
     if (e.ok) await svc('leads?id=eq.' + saved.id, { method: 'PATCH', body: JSON.stringify({ tags: uniq((saved.tags || []).concat(['ta-da welcome sent'])) }) });
     else console.error('ta-da email', e.status, (await e.text()).slice(0, 200));
+  }
+  // the Exit Plan link: every time they put their details in, but never twice within ten minutes
+  if (kind === 'freebie') {
+    const a = Object.assign({}, saved.application || {});
+    if (!a.exitMail || Date.now() - a.exitMail > 6e5) {
+      a.exitMail = Date.now(); await patch(saved.id, { application: a });
+      if (!await mail(email, X.exitPlanEmail({ first: row.first_name, id: saved.id, later: b.when === 'later', joined: (saved.tags || []).indexOf('overthinkers waitlist') >= 0 }), saved.id)) { delete a.exitMail; await patch(saved.id, { application: a }); }
+    }
+  }
+  // the waitlist form is finished: "You're on the list", once
+  if (over && b.done && (saved.tags || []).indexOf('overthinkers email sent') < 0) {
+    const t = uniq((saved.tags || []).concat(['overthinkers email sent'])); await patch(saved.id, { tags: t });
+    if (!await mail(email, X.onTheListEmail({ first: row.first_name, id: saved.id, answers: saved.application }), saved.id)) await patch(saved.id, { tags: saved.tags });
   }
   return out(event, { ok: true, id: saved.id, apply: applyLink, isNew });
 };
