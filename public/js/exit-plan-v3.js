@@ -149,7 +149,7 @@ function formErr(f, m, el) { var e = f.querySelector('.err'); e.textContent = m;
 function failed(x) { return x && x.message && x.message !== 'save' && !/fetch|load|network/i.test(x.message) ? x.message : 'That didn’t save. Check your connection and try again.'; }
 
 $('g2').addEventListener('submit', function (e) {
-  e.preventDefault(); var f = this, n = names($('g-name').value), m = trim($('g-email').value), b = f.querySelector('[type=submit]'); formErr(f, ''); if (f.website.value) return;
+  e.preventDefault(); var f = this, n = names($('g-name').value), m = trim($('g-email').value), b = f.querySelector('[type=submit]'); formErr(f, '');
   if (!n.first) return formErr(f, 'Pop your name in first.', $('g-name')); if (!MAIL.test(m)) return formErr(f, 'Please check your email address.', $('g-email'));
   b.disabled = true; b.textContent = later ? 'Saving…' : 'Opening…';
   send({ kind: 'freebie', freebie: 'overthinking-exit-plan', when: later ? 'later' : 'now', first_name: n.first, last_name: n.last, email: m, country: country() }).then(function () {

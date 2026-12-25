@@ -106,7 +106,6 @@ exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return out(event, { error: 'POST only' }, 405);
 
   let b = {}; try { b = JSON.parse(event.body || '{}'); } catch (e) { return out(event, { ok: false, error: 'Bad request' }, 400); }
-  if (b.website) return out(event, { ok: true }); // honeypot: bots fill in the hidden field
   const email = clip(b.email, 160).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(event, { ok: false, error: 'Please check your email address.' }, 400);
   if (b.kind === 'loop') return loopDone(event, b, email);
@@ -142,6 +141,7 @@ exports.handler = async (event) => {
   else if (kind === 'challenge') tags.push(b.intent === 'pay' ? 'ta-da checkout started' : 'ta-da challenge waitlist'); else tags.push('breakthrough waitlist');
   if (kind === 'apply') tags.push('applied');
   row.interests.forEach(i => tags.push(TAG_FOR[i]));
+  if (b.website && isNew) tags.push('check: maybe spam'); // the hidden box was filled in. Phones autofill it for real people too, so keep them and let Sav decide
   // the "find your fit" quiz on the waitlist page: what it suggested
   const QZ = { self: 'self-paced', community: 'community', group: 'group', one: '1:1', mini: 'mini course' };
   if (b.quiz && QZ[b.quiz.rec]) tags.push('quiz: ' + QZ[b.quiz.rec]);
