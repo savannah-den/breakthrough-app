@@ -137,11 +137,11 @@ var API = (/app\.colourmeneurospicy\.com\.au$|netlify\.app$/.test(HOST) ? '' : '
 var LINK = 'https://app.colourmeneurospicy.com.au/exit-overthinking-FREE';
 function country() { try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '', M = { 'Australia': 'Australia', 'Pacific/Auckland': 'New Zealand', 'Europe/London': 'United Kingdom', 'Europe/Dublin': 'Ireland', 'Asia/Singapore': 'Singapore', 'Africa/Johannesburg': 'South Africa', 'Asia/Kolkata': 'India', 'America/Toronto': 'Canada', 'America/Vancouver': 'Canada', 'America/Edmonton': 'Canada', 'America/Halifax': 'Canada', 'America/Winnipeg': 'Canada' }; for (var k in M) if (tz.indexOf(k) === 0) return M[k]; if (/^America\//.test(tz)) return 'United States'; if (/^Europe\//.test(tz)) return 'Europe (' + tz.split('/')[1].replace(/_/g, ' ') + ')'; return tz; } catch (e) { return ''; } }
 function send(body, n) { n = n || 0; if (!LIVE) return new Promise(function (r) { setTimeout(r, 350); }); // playground: nothing is sent
-  return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { var e = new Error(j.error || 'save'); e.no = r.status >= 400 && r.status < 500; throw e; } }); }).catch(function (e) { if (e.no || n >= 3) throw e; return new Promise(function (r) { setTimeout(r, [1200, 3000, 7000][n]); }).then(function () { return send(body, n + 1); }); }); }
+  return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) { var e = new Error(j.error || 'save'); e.no = r.status >= 400 && r.status < 500; throw e; } }); }).catch(function (e) { if (e.no || n >= 3) throw e; return new Promise(function (r) { setTimeout(r, [1200, 3000, 7000][n]); }).then(function () { return send(body, n + 1); }); }); }
 // a finished loop sends which type it was and how big it felt, before and after. Never what they wrote
 var WORDS = false;
 function loopSent() {
-  var q = json('ep-loopq', []), m = get('ep-email'); if (!q.length || !m || loopSent.on) return; loopSent.on = 1; var x = q[0];
+  var q = json('ep-loopq', []), m = get('ep-email'); if (!q.length || !m || loopSent.on || json('ep-signq', null)) return; loopSent.on = 1; var x = q[0];
   send(Object.assign({ kind: 'loop', email: m, first_name: get('ep-unlocked-name') || '' }, x)).then(function () { loopSent.on = 0; var r = json('ep-loopq', []).filter(function (y) { return y.at !== x.at; }); set('ep-loopq', r.length ? JSON.stringify(r) : null); loopSent(); }, function () { loopSent.on = 0; });
 }
 function names(n) { var p = trim(n).split(/\s+/); return { first: p.shift() || '', last: p.join(' ') }; }
@@ -149,15 +149,23 @@ function formErr(f, m, el) { var e = f.querySelector('.err'); e.textContent = m;
 function failed(x) { return x && x.message && x.message !== 'save' && !/fetch|load|network/i.test(x.message) ? x.message : 'That didn’t save. Check your connection and try again.'; }
 
 $('g2').addEventListener('submit', function (e) {
-  e.preventDefault(); var f = this, n = names($('g-name').value), m = trim($('g-email').value), b = f.querySelector('[type=submit]'); formErr(f, '');
+  e.preventDefault(); if (this.querySelector('[type=submit]').disabled) return; var f = this, n = names($('g-name').value), m = trim($('g-email').value), b = f.querySelector('[type=submit]'); formErr(f, '');
   if (!n.first) return formErr(f, 'Pop your name in first.', $('g-name')); if (!MAIL.test(m)) return formErr(f, 'Please check your email address.', $('g-email'));
   b.disabled = true; b.textContent = later ? 'Saving…' : 'Opening…';
-  send({ kind: 'freebie', freebie: 'overthinking-exit-plan', when: later ? 'later' : 'now', first_name: n.first, last_name: n.last, email: m, country: country() }).then(function () {
+  var who = { kind: 'freebie', freebie: 'overthinking-exit-plan', when: later ? 'later' : 'now', first_name: n.first, last_name: n.last, email: m, country: country() };
+  var inn = function () {
     set('ep-unlocked', String(Date.now())); set('ep-unlocked-name', n.first); set('ep-last', n.last); set('ep-email', m);
     if (document.activeElement) document.activeElement.blur(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     S = fresh(); if (later) { set('ep-later', '1'); return view('home'); } S.dump = trim(loop.value); if (heavy()) return go('care'); S.typed = !!trim(S.dump); tg.kick = 1.5; tg.loud(1); setTimeout(function () { go(route()[0]); }, reduce ? 50 : 750);
-  }, function (x) { b.disabled = false; b.textContent = later ? 'Save it for me' : 'Open my Exit Plan'; formErr(f, failed(x)); });
+  };
+  send(who, 2).then(inn, function (x) { // a wrong email gets fixed here; bad signal gets them in anyway, and the sign-up goes when they're back
+    if (x && x.no) { b.disabled = false; b.textContent = later ? 'Save it for me' : 'Open my Exit Plan'; return formErr(f, failed(x)); }
+    set('ep-signq', JSON.stringify(who)); inn(); setTimeout(signLate, 8000); });
 });
+function signLate() { // send a sign-up that couldn't go the first time
+  var w = json('ep-signq', null); if (!w || signLate.on) return; signLate.on = 1; send(w).then(function () { signLate.on = 0; set('ep-signq', null); loopSent(); }, function (x) { signLate.on = 0; if (x && x.no) set('ep-signq', null); });
+}
+addEventListener('online', function () { signLate(); loopSent(); });
 
 /* home */
 function history_() { return json('exit-plan-history-s', []); }
@@ -775,14 +783,14 @@ var hot = window.claude && window.claude.hot;
 function draft() { return { l: loop.value, n: $('g-name').value, e: $('g-email').value, two: !$('g2').hidden, lt: later }; }
 if (hot && hot.snapshot) hot.snapshot(draft);
 function start(d) {
-  if (/[?&]lock=1/.test(location.search)) { ['ep-unlocked', 'ep-unlocked-name', 'ep-last', 'ep-email', 'ep-joined', 'ep-wait', 'ep-loopq', 'ep-when', 'ep-later', 'ep-learned', 'ep-jar', 'ep-rev', 'exit-plan-now-s', 'exit-plan-history-s'].forEach(function (k) { set(k, null); }); wd = {}; S = fresh(); } // to see it locked again
+  if (/[?&]lock=1/.test(location.search)) { ['ep-unlocked', 'ep-unlocked-name', 'ep-last', 'ep-email', 'ep-joined', 'ep-wait', 'ep-loopq', 'ep-when', 'ep-later', 'ep-learned', 'ep-jar', 'ep-rev', 'ep-signq', 'ep-loot', 'exit-plan-now-s', 'exit-plan-history-s'].forEach(function (k) { set(k, null); }); wd = {}; S = fresh(); } // to see it locked again
   if (/[?&]open=1/.test(location.search)) set('ep-unlocked', get('ep-unlocked') || String(Date.now())); // from the email or the home-screen icon
   var lid = (location.search.match(/[?&]l=([0-9a-f-]{36})/i) || [])[1]; if (lid && LIVE && !get('ep-email')) fetch(API + '?l=' + lid).then(function (r) { return r.json(); }).then(function (r) { var x = r && r.lead; if (!x || !x.email || get('ep-email')) return; set('ep-email', x.email); if (x.first_name) set('ep-unlocked-name', x.first_name); if (x.last_name) set('ep-last', x.last_name); if (B.dataset.view === 'home') home(); }).catch(function () {});
   var want = /[?&]waitlist=1/.test(location.search) ? wopen : /[?&]phone=1/.test(location.search) ? function () { smooth($('home-screen')); } : /[?&]review=1/.test(location.search) ? function () { if (!$('tell').hidden) smooth($('tell')); } : null;
   if (/[?&]screen=1/.test(location.search)) { var hs = null, hx; try { hs = JSON.parse(decodeURIComponent(escape(atob(location.hash.replace(/^#s=/, '').replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) {} hx = history_()[0];
     if (hs && hs.k) hx = { at: 1, line: hs.f || '', coin: hs.k, act: hs.a || '', flav: hs.t || 'whatif', bigA: hs.x, bigB: hs.y }; if (hx) want = function () { S = Object.assign(fresh(), hx, { saved: hx.at || 1, cheered: 1 }); go('plan'); setTimeout(function () { var q = $('lk'); if (q) q.scrollIntoView({ block: 'center' }); }, 700); }; }
   if (want) { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(want, 350); }
-  loopSent();
+  if (json('ep-signq', null)) signLate(); else loopSent();
   if (get('ep-unlocked') || /[?&]open=1/.test(location.search)) return S.step && S.step !== 'plan' && d && d.run ? go(S.step) : (S.step === 'plan' && (S = fresh(), save()), view('home'));
   if (d && d.l != null) { loop.value = d.l; $('g-name').value = d.n; $('g-email').value = d.e; later = !!d.lt; if (d.two) g2(); }
 }
