@@ -9,7 +9,7 @@
 //        → the Overthinker to Action Taker waitlist. Sent after every answer, so half-finished ones are kept too. When they finish, the "You're on the list" email goes out, once.
 //   POST { kind: 'freebie', freebie: 'overthinking-exit-plan', when: 'now'|'later', first_name, last_name, email, country }
 //        → someone unlocked the Exit Plan: tagged, and emailed their link.
-//   POST { kind: 'loop', email, type, from, to, at } → they finished a loop: adds to their count and emails the update. Never includes what they wrote.
+//   POST { kind: 'loop', email, type, from, to, at } → they finished a loop: adds to their count and emails the update. If their lock screen lines come with it (card: f, k, a) they go in that email only, and are never saved.
 //   POST { kind: 'review', email, stars: 1-5, text, share, at } → what they thought of the Exit Plan: saved on their lead and emailed to Sav.
 //   GET/POST ?stop=<lead id> → the unsubscribe page in the Exit Plan emails.
 //   GET ?l=<lead id> → their name/email/country so the application form can fill those in for them.
@@ -69,7 +69,7 @@ async function loopDone(event, b, email) {
   const day = new Date().toISOString().slice(0, 10); L.sent = L.day === day ? (L.sent || 0) : 0; L.day = day;
   const go = tags.indexOf('loop updates off') < 0 && tags.indexOf(OFF) < 0 && L.sent < 6; if (go) L.sent += 1;
   a.loops = L; const s = await patch(cur.id, { application: a, updated_at: new Date().toISOString() }); if (!s.ok) return out(event, { ok: false, error: 'save' }, 500);
-  if (go) await mail(email, X.loopEmail({ first: cur.first_name, id: cur.id, type, from: size(b.from), to: size(b.to), loops: L, joined: tags.indexOf('overthinkers waitlist') >= 0 }), cur.id);
+  if (go) await mail(email, X.loopEmail({ first: cur.first_name, id: cur.id, type, from: size(b.from), to: size(b.to), loops: L, joined: tags.indexOf('overthinkers waitlist') >= 0, card: b.card && typeof b.card === 'object' ? b.card : null }), cur.id);
   return out(event, { ok: true, total: L.total });
 }
 
