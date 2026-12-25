@@ -151,7 +151,7 @@ exports.handler = async () => {
     const n = Object.keys(((ct || {}).terms || {}).call && ct.terms.call.notes || {}).length + 1;
     const m = recapEmail({ first, n, label: labelOf(c), points: R.points, todo: R.todo, coach: R.coach, site: SITE, tier: p.tier === 'self_paced' ? 'self' : '' });
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [p.email], bcc: [SAV], reply_to: SAV, subject: m.subject, html: m.html }) });
+      body: JSON.stringify({ from: require('../lib/from')(), to: [p.email], bcc: [SAV], reply_to: SAV, subject: m.subject, html: m.html }) });
     if (r.ok) sent++;
   }
   return { statusCode: 200, body: 'sent ' + sent };

@@ -15,7 +15,7 @@ const push = require('./push');
 const E = require('./emails');
 const j = (r) => r.json().catch(() => []);
 const DAY = 864e5;
-const FROM = () => process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>';
+const FROM = () => require('./from')();
 
 function parse(v) { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { return null; } }
 function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }

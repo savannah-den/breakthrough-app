@@ -47,10 +47,12 @@ function toolkit(id, joined, lead) {
 const TOOLKIT = 'The Overthinking Exit Plan gets you out of the loop you’re in. The toolkit has a specific, more in-depth way out of all five. It meets you where you’re at, and gives you the right tool to get you out of any spiral.';
 const stopLink = (id) => SITE + '/.netlify/functions/lead?stop=' + (id || '');
 
-// 1. the link, the first time they put their details in. "later" is for people who tapped "I'm not looping right now, save it for later"
-function exitPlanEmail({ first, id, later, joined }) {
+// 1. the one email when they sign up: their link, a peek inside, and how to put it on their phone (looping right now or not)
+function exitPlanEmail({ first, id, joined }) {
   const n = esc(nice(first));
-  if (later) return laterEmail(n, id, joined);
+  const STEP = [['i1', 'Tap the <b>three dots</b>, next to the address bar in Safari.'], ['i2', 'Tap <b>Share</b>. On an older iPhone, it’s already on the bar at the bottom.'], ['i3', 'Scroll down and tap <b>Add to Home Screen</b>.'], ['i4', 'Leave <b>Open as Web App</b> on, then tap <b>Add</b>.']];
+  const num = (i) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="38" height="38" align="center" valign="middle" bgcolor="${INK}" style="background-color:${INK};border-radius:19px;font-family:${PF};font-size:19px;line-height:38px;color:${LIME}">${i}</td></tr></table>`;
+  const step = (i, t, img) => `<tr><td width="54" valign="top" style="padding:26px 0 0">${num(i)}</td><td valign="top" style="padding:30px 0 0;font-family:${SA};font-size:17px;line-height:1.55;color:${INK}">${t}${img ? `<img src="${IMG}${img}.png" width="230" alt="" style="display:block;width:230px;max-width:100%;height:auto;margin:16px 0 0">` : ''}</td></tr>`;
   return { subject: who(first) ? `${who(first)}, don’t lose this` : 'Don’t lose this', html: shell({ title: 'Your Overthinking Exit Plan', pre: 'Your Overthinking Exit Plan. You’ll want it at 11pm when your brain won’t shut up.', stop: stopLink(id), body:
     row(`padding:34px 40px 10px;background-color:${OX}`, `<h1 class="h1" style="margin:0;font-family:${PF};font-weight:500;font-size:54px;line-height:1;color:${CR}">The Overthinking <i style="color:${LIME}">Exit Plan</i></h1>${p(`It’s yours, ${n}. Next time your brain starts spinning, open this email and tap the button.`, '#F0D8D6')}`, OX)
     + hero()
@@ -58,23 +60,9 @@ function exitPlanEmail({ first, id, later, joined }) {
     + wake()
     + run(ROSE, PEACH, 'padding:20px 40px 22px;text-align:center', h2('Dump it. Flip it. Get out.') + p('Two minutes, one loop at a time.'))
     + pic('inside.gif', 'Inside the Exit Plan, moving: a thought spiral spins, an elephant shrinks to an ant, a coin flips, and one action breaks the loop')
-    + run(SAND, BUTTER, 'padding:34px 40px 34px', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="104" valign="top"><img src="${SITE}/icons/spiralling-192.png" width="84" height="84" alt="" style="display:block;width:84px;height:84px;border-radius:20px"></td><td valign="middle">${h2('Put it on your phone')}${p('Mid-spiral is the worst time to go looking for an email. Put it on your home screen, and it’s one tap.')}</td></tr></table><div style="height:26px;line-height:26px">&nbsp;</div>${btn(link(id, 'phone'), 'Show me how', 1)}`)
-    + dusk(BUTTER) + toolkit(id, joined, TOOLKIT) }) };
-}
-
-// 1b. they weren't looping when they signed up, so the job here is getting it onto their phone while they're calm
-function laterEmail(n, id, joined) {
-  const STEP = [['i1', 'Tap the <b>three dots</b>, next to the address bar in Safari.'], ['i2', 'Tap <b>Share</b>. On an older iPhone, it’s already on the bar at the bottom.'], ['i3', 'Scroll down and tap <b>Add to Home Screen</b>.'], ['i4', 'Leave <b>Open as Web App</b> on, then tap <b>Add</b>.']];
-  const num = (i) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="38" height="38" align="center" valign="middle" bgcolor="${INK}" style="background-color:${INK};border-radius:19px;font-family:${PF};font-size:19px;line-height:38px;color:${LIME}">${i}</td></tr></table>`;
-  const step = (i, t, img) => `<tr><td width="54" valign="top" style="padding:26px 0 0">${num(i)}</td><td valign="top" style="padding:30px 0 0;font-family:${SA};font-size:17px;line-height:1.55;color:${INK}">${t}${img ? `<img src="${IMG}${img}.png" width="230" alt="" style="display:block;width:230px;max-width:100%;height:auto;margin:16px 0 0">` : ''}</td></tr>`;
-  return { subject: 'You’ll lose this link (I would too)', html: shell({ title: 'Put your way out on your phone', pre: 'Do this now, and your Exit Plan is one tap away next time you spiral.', stop: stopLink(id), body:
-    row(`padding:34px 40px 10px;background-color:${OX}`, `<h1 class="h1" style="margin:0;font-family:${PF};font-weight:500;font-size:50px;line-height:1.04;color:${CR}">You won’t remember <i style="color:${LIME}">where you saved this</i></h1>${p(`I say that with love, ${n}, because I’m ADHD and neither would I.`, '#F0D8D6')}`, OX)
-    + hero()
-    + run(PLUM, PLUM, 'padding:14px 40px 8px', p('The moment you need this is the exact moment you can’t find it. You’re three hours into a spiral, trying to remember if it was an email, a DM, or a screenshot from March.', CR, 'margin:0;font-size:17px') + p('So let’s not leave it up to future you. Put it on your phone now, right next to the app you scroll when you’re spiralling. Then next time, it’s <b style="color:' + LIME + '">one tap</b> and you’re on your way out.', CR, 'font-size:17px'))
-    + wake()
-    + run(ROSE, PEACH, 'padding:16px 40px 34px;text-align:center', `<img src="${IMG}i5.png" width="240" alt="A phone home screen with the pink EXIT icon on it" style="display:block;width:240px;height:auto;margin:0 auto 26px">` + h2('This is what you’re making') + p('Five steps on an iPhone. Go.'))
-    + run(PEACH, SAND, 'padding:0 40px 30px', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${step(1, '<b>Open it first.</b> Tap this, then come back here for the next bit.<div style="height:16px;line-height:16px">&nbsp;</div>' + btn(link(id), 'Open my Exit Plan', 1).replace(' align="center"><tr>', ' align="left"><tr>'))}${STEP.map((s, i) => step(i + 2, s[1], s[0])).join('')}</table>`)
-    + run(SAND, BUTTER, 'padding:22px 40px 34px;text-align:center', h2('Done? Drag it where you’ll see it') + p('Next to Instagram, TikTok, wherever you go when your brain won’t shut up.') + p(`<a href="${link(id, 'phone')}" style="color:${INK};font-weight:600">On Android? Your steps are here</a>`, INK, 'margin-top:20px'))
+    + run(SAND, SAND, 'padding:40px 40px 6px;text-align:center', h2('You won’t remember where you saved this') + p(`I say that with love, because I’m ADHD and neither would I. The moment you need this is the exact moment you can’t find it.`) + p('So put it on your phone now, right next to the app you scroll when you’re spiralling. Next time, it’s <b>one tap</b> and you’re on your way out.')
+      + `<img src="${IMG}i5.png" width="240" alt="A phone home screen with the pink EXIT icon on it" style="display:block;width:240px;max-width:100%;height:auto;margin:30px auto 0">`)
+    + run(SAND, BUTTER, 'padding:14px 40px 34px', `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${step(1, '<b>Open it first.</b> Tap this, then come back here for the next bit.<div style="height:16px;line-height:16px">&nbsp;</div>' + btn(link(id), 'Open my Exit Plan', 1).replace(' align="center"><tr>', ' align="left"><tr>'))}${STEP.map((s, i) => step(i + 2, s[1], s[0])).join('')}</table>${p(`<a href="${link(id, 'phone')}" style="color:${INK};font-weight:600">On Android? Your steps are here</a>`, INK, 'margin-top:32px;text-align:center')}`)
     + dusk(BUTTER) + toolkit(id, joined, TOOLKIT) }) };
 }
 

@@ -17,7 +17,7 @@ exports.handler = async (event) => {
   const m = recapEmail({ first: String(prof.full_name || '').split(' ')[0], n: Number(b.n) || 1, label: String(b.label || '').slice(0, 60), points, todo, coach, site: SITE, tier: prof.tier === 'self_paced' ? 'self' : '' });
   const to = b.test ? (w.profile.email || w.user.email) : prof.email;
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: (b.test ? '[TEST] ' : '') + m.subject, html: m.html }) });
+    body: JSON.stringify({ from: require('../lib/from')(), to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: (b.test ? '[TEST] ' : '') + m.subject, html: m.html }) });
   if (!r.ok) return json({ ok: false, error: 'The email service said no: ' + (await r.text()).slice(0, 200) });
   return json({ ok: true, to, test: !!b.test, at: new Date().toISOString() });
 };

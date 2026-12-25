@@ -65,7 +65,7 @@ function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function 
 async function mail(to, subject, html) {
   if (!process.env.RESEND_API_KEY) return;
   await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: SAV, subject, html }) });
+    body: JSON.stringify({ from: require('../lib/from')(), to: [to], reply_to: SAV, subject, html }) });
 }
 async function sb(path, opts) {
   const k = process.env.SUPABASE_SERVICE_ROLE_KEY; if (!k) throw new Error('SUPABASE_SERVICE_ROLE_KEY missing');

@@ -29,7 +29,7 @@ exports.handler = async (event) => {
   }
   if (process.env.RESEND_API_KEY && prof.email) {
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify((function () { const m = weekUnlockedEmail({ first, week, title, lessons: (Array.isArray(b.lessons) ? b.lessons : []).map(String).slice(0, 10), site: SITE }); return { from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [prof.email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }; })()) });
+      body: JSON.stringify((function () { const m = weekUnlockedEmail({ first, week, title, lessons: (Array.isArray(b.lessons) ? b.lessons : []).map(String).slice(0, 10), site: SITE }); return { from: require('../lib/from')(), to: [prof.email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }; })()) });
     out.email = r.ok; if (!r.ok) out.emailError = (await r.text()).slice(0, 200);
   } else out.emailSetup = !process.env.RESEND_API_KEY;
   return json(out);

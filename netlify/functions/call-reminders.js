@@ -77,7 +77,7 @@ async function plan(now) {
 
 async function sendEmail(to, m) {
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
+    body: JSON.stringify({ from: require('../lib/from')(), to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
   return r.ok;
 }
 function pushText(job, tz) {

@@ -22,7 +22,7 @@ exports.handler = async (event) => {
         const t = (ct.signed && ct.signed.terms) || ct.terms || {};
         const m = agreementSignedEmail({ first, terms: t, signedName: ct.signed && ct.signed.client && ct.signed.client.signedName, signedAt: ct.signed_at, site: SITE });
         const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-          body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [w.profile.email], bcc: ['savannah@colourmeneurospicy.com.au'], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
+          body: JSON.stringify({ from: require('../lib/from')(), to: [w.profile.email], bcc: ['savannah@colourmeneurospicy.com.au'], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
         if (r.ok) await push.svc('contracts?user_id=eq.' + w.user.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ terms: Object.assign({}, ct.terms || {}, { copySentAt: new Date().toISOString() }) }) });
       }
     } catch (e) {}

@@ -45,7 +45,7 @@ async function run(opts) {
     if (process.env.RESEND_API_KEY) {
       const m = weekUnlockedEmail({ first, week: open, title: wk.title || '', lessons: (wk.lessons || []).filter(l => !l.optional).map(l => String(l.title || '').replace(/^Activity:\s*/, '')).slice(0, 8), tier: 'self', site: SITE });
       const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <savannah@colourmeneurospicy.com.au>', to: [p.email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
+        body: JSON.stringify({ from: require('./from')(), to: [p.email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html }) });
       mailed = r.ok;
     }
     out.push({ name: p.full_name || p.email, week: open, push: pushed, email: mailed });

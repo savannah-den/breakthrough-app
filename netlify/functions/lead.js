@@ -42,7 +42,7 @@ async function mail(to, m, id) { // the Exit Plan emails, each with a working on
   if (!process.env.RESEND_API_KEY) return false;
   const e = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html, text: X.plain(m.html), headers: { 'List-Unsubscribe': '<' + X.stopLink(id) + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
+    body: JSON.stringify({ from: require('../lib/from')(), to: [to], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html, text: X.plain(m.html), headers: { 'List-Unsubscribe': '<' + X.stopLink(id) + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } })
   });
   if (!e.ok) console.error('exit plan email', e.status, (await e.text()).slice(0, 200));
   return e.ok;
@@ -85,7 +85,7 @@ async function review(event, b, email) {
   const s = await patch(cur.id, { application: a, tags: uniq(tags.concat(['left a review'])), updated_at: new Date().toISOString() }); if (!s.ok) return out(event, { ok: false, error: 'save' }, 500);
   if (process.env.RESEND_API_KEY) { // plain and quick, so she can hit reply
     const h = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), n = clip(cur.first_name, 60) || 'Someone';
-    const e = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: ['savannah@colourmeneurospicy.com.au'], reply_to: email, subject: 'Exit Plan review: ' + stars + (stars > 1 ? ' stars' : ' star') + ' from ' + n.replace(/[\r\n]/g, ' '), html: '<div style="font:17px/1.6 Arial,sans-serif;color:#2A0604"><p style="font-size:30px;margin:0;color:#A8231F">' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + '</p><p style="white-space:pre-wrap">' + (h(x.text) || 'No words, just the stars.') + '</p><p>' + h(n) + ', ' + h(email) + '<br>' + (x.share ? 'Okay to share with their first name.' : 'They didn’t tick the box to share it.') + '</p></div>' }) }).catch(() => null);
+    const e = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ from: require('../lib/from')(), to: ['savannah@colourmeneurospicy.com.au'], reply_to: email, subject: 'Exit Plan review: ' + stars + (stars > 1 ? ' stars' : ' star') + ' from ' + n.replace(/[\r\n]/g, ' '), html: '<div style="font:17px/1.6 Arial,sans-serif;color:#2A0604"><p style="font-size:30px;margin:0;color:#A8231F">' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + '</p><p style="white-space:pre-wrap">' + (h(x.text) || 'No words, just the stars.') + '</p><p>' + h(n) + ', ' + h(email) + '<br>' + (x.share ? 'Okay to share with their first name.' : 'They didn’t tick the box to share it.') + '</p></div>' }) }).catch(() => null);
     if (!e || !e.ok) console.error('review email', e && e.status);
   }
   return out(event, { ok: true });
@@ -180,7 +180,7 @@ exports.handler = async (event) => {
     const m = waitlistEmail({ first: row.first_name || 'friend', applyLink });
     const e = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html })
+      body: JSON.stringify({ from: require('../lib/from')(), to: [email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html })
     });
     if (e.ok) await svc('leads?id=eq.' + saved.id, { method: 'PATCH', body: JSON.stringify({ welcomed_at: new Date().toISOString() }) });
     else console.error('waitlist email', e.status, (await e.text()).slice(0, 200));
@@ -191,7 +191,7 @@ exports.handler = async (event) => {
     const m = challengeEmail({ first: row.first_name || 'friend', proc: b.procrastinate, feel: b.procFeel });
     const e = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'Savannah <hello@colourmeneurospicy.com.au>', to: [email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html })
+      body: JSON.stringify({ from: require('../lib/from')(), to: [email], reply_to: 'savannah@colourmeneurospicy.com.au', subject: m.subject, html: m.html })
     });
     if (e.ok) await svc('leads?id=eq.' + saved.id, { method: 'PATCH', body: JSON.stringify({ tags: uniq((saved.tags || []).concat(['ta-da welcome sent'])) }) });
     else console.error('ta-da email', e.status, (await e.text()).slice(0, 200));
@@ -201,7 +201,7 @@ exports.handler = async (event) => {
     const a = Object.assign({}, saved.application || {});
     if (!a.exitMail || Date.now() - a.exitMail > 6e5) {
       a.exitMail = Date.now(); await patch(saved.id, { application: a });
-      if (!await mail(email, X.exitPlanEmail({ first: row.first_name, id: saved.id, later: b.when === 'later', joined: (saved.tags || []).indexOf('overthinkers waitlist') >= 0 }), saved.id)) { delete a.exitMail; await patch(saved.id, { application: a }); }
+      if (!await mail(email, X.exitPlanEmail({ first: row.first_name, id: saved.id, joined: (saved.tags || []).indexOf('overthinkers waitlist') >= 0 }), saved.id)) { delete a.exitMail; await patch(saved.id, { application: a }); }
     }
   }
   // the waitlist form is finished: "You're on the list", once
