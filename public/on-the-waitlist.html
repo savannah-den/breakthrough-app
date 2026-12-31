@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>You're on the waitlist · Goal Setting for AuDHD Brains</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6A0D28">
+<link rel="icon" href="/icons/spiralling-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Gaegu:wght@700&family=Instrument+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/css/goal-setting.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="ok">
+<canvas id="flood" aria-hidden="true" hidden></canvas>
+<script>(function(){try{if(sessionStorage.getItem('goalList')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){var f=document.getElementById('flood');f.hidden=false;f.style.background='#FFB8FF'}}catch(e){}})()</script>
+<main>
+<header class="hero wn" id="hero"><div class="in">
+  <span class="brand">Colour Me Neurospicy</span>
+  <p class="hi hand fade" id="hi" hidden></p>
+  <h1 tabindex="-1"><span class="w" style="--i:9">You're</span> <span class="w" style="--i:10">on</span> <span class="w" style="--i:11">the</span> <span class="w ring" style="--i:12">waitlist</span></h1>
+  <p class="lead fade">I've just emailed you so you know it worked. Can't see it? Check your junk or promotions. You'll hear from me the moment it's ready.</p>
+  <div class="party"><img src="/img/goals/scheer.webp" width="527" height="878" alt="Sav in a red blazer and leopard top, both arms in the air, cheering"></div>
+</div><canvas class="sea" id="sea" aria-hidden="true"></canvas></header>
+
+<section class="next"><div class="in"><div class="rv">
+  <h2>While you wait, get specific</h2>
+  <p class="was hand" id="was">"I want more money"</p>
+  <p id="why">More money could be $10. Your brain can't chase a maybe, so give it these three.</p></div>
+  <ul><li>How much?</li><li>By when?</li><li>What will I do?</li></ul>
+</div></section>
+
+<section class="two wn"><div class="in">
+  <div class="rv"><h2>Ready to go all in?</h2><p>Work with me 1:1. Send me a DM and tell me what you want 2027 to look like.</p><a class="btn pk" href="https://ig.me/m/colour_me_neurospicy" target="_blank" rel="noopener">DM me</a></div>
+  <div class="rv"><h2>Overthinking it already?</h2><p>The Overthinking Exit Plan is free, and you can use it right now.</p><a class="btn ln" href="/exit-overthinking-FREE">Get me out of my head</a></div>
+</div></section>
+</main>
+<footer class="ok-f">Colour Me Neurospicy · <a href="mailto:hello@colourmeneurospicy.com.au">hello@colourmeneurospicy.com.au</a> · <a href="/privacy.html">Privacy</a><br>This is a self-coaching tool, not medical care.</footer>
+<script src="/js/goal-water.js"></script>
+<script>
+(function () {
+  var G = window.Goal, $ = function (s) { return document.querySelector(s); }, D = {}, hero = $('#hero'), sea = $('#sea'); try { D = JSON.parse(sessionStorage.getItem('goalList') || '{}') || {}; } catch (e) {}
+  if (D.n) { $('#hi').textContent = 'You did it, ' + D.n + '.'; $('#hi').hidden = false; }
+  document.querySelectorAll('.next li').forEach(function (l) { l.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M6 12L46 9L49 50L8 52Z" stroke="#6A0D28" stroke-width="5"/><path class="ck" pathLength="1" d="M15 30L28 43L56 4" stroke="#FF4FC0" stroke-width="9"/></svg>'); });
+  var t = (D.g || '').replace(/\s+/g, ' ').trim(), me; if (t) { $('#was').textContent = '"' + t + '"'; $('#why').textContent = 'Good start. Now make it so clear you\'d know the exact minute you got it.'; me = document.createElement('span'); me.className = 'fl me'; me.setAttribute('aria-hidden', 'true'); me.textContent = t.length > 26 ? t.slice(0, 25) + '…' : t; hero.appendChild(me); }
+  var w = G.Water(sea, {level: innerWidth < 860 ? 90 : 70, each: function (w) { if (!me) return; var x = w.w() * (innerWidth < 860 ? .5 : .76), hw = me.offsetWidth / 2; me.style.opacity = 1; me.style.transform = 'translate(' + (x - hw) + 'px,' + (sea.offsetTop + w.y(x) - 24) + 'px) rotate(' + (w.y(x + 40) - w.y(x - 40)) * .5 + 'deg)'; }});
+  function place() { sea.style.height = (innerWidth < 860 ? 190 : 170) + 'px'; w.size(); } place(); addEventListener('resize', place); G.touchy(w, sea, hero);
+  G.ready(G.rings); G.scrolls();
+  function party() { [0, 260, 560, 900].forEach(function (d, i) { setTimeout(function () { w.splash(w.w() * [.5, .2, .82, .6][i], 26, 30); }, d); }); }
+  if (!$('#flood').hidden) G.flood(false, party); else { $('#flood').remove(); setTimeout(party, 900); }
+})();
+</script>
+</body>
+</html>
