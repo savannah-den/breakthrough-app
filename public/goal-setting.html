@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Goal Setting for AuDHD Brains · Waitlist · Colour Me Neurospicy</title>
+<meta name="description" content="The goal setting tool for AuDHD brains who are sick of falling short, giving up before it's done, or forgetting what the goal even was. Join the waitlist.">
+<meta name="theme-color" content="#6A0D28">
+<meta property="og:title" content="Goal Setting for AuDHD Brains">
+<meta property="og:description" content="I'm building it right now. Join the waitlist and you'll hear first.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://app.colourmeneurospicy.com.au/goal-setting">
+<meta property="og:image" content="https://app.colourmeneurospicy.com.au/img/goals/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/spiralling-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Gaegu:wght@700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* One idea runs down the page: the leaky tank. Wine first, pink to act on, yellow only for hand-drawn rings and edges. */
+:root{color-scheme:light;--wine:#6A0D28;--deep:#4A0719;--gum:#FFB8FF;--hot:#FF87E8;--flu:#FF4FC0;--yel:#EFF52F;--cream:#FFF1E7;--pap:#FFFDFA;
+--big:Anton,Impact,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--hand:Gaegu,'Bradley Hand',cursive}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--wine) url(img/goals/grain.png);background-blend-mode:soft-light;color:var(--cream);font:500 18px/1.55 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}img{display:block;max-width:100%}
+h1,h2{font:400 1em/1.08 var(--big);color:var(--gum);letter-spacing:.005em;text-wrap:balance}
+h1{font-size:clamp(50px,13.6vw,104px)}h2{font-size:clamp(36px,8.4vw,60px)}
+.in{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.brand{padding-top:22px;font-weight:700;font-size:16px;color:var(--gum)}
+.ring{position:relative;display:inline-block;white-space:nowrap}
+.ring svg{position:absolute;left:-5%;top:-9%;width:110%;height:122%;overflow:visible;pointer-events:none}
+.ring path{fill:none;stroke:var(--yel);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ring svg{animation:draw .9s .4s ease-out backwards}@keyframes draw{from{clip-path:inset(-20% 110% -20% -10%)}to{clip-path:inset(-20% -10% -20% -10%)}}
+.hero{display:grid;gap:30px;padding-top:20px;padding-bottom:64px}
+.lead{margin-top:20px;max-width:34em;font-size:19px}
+.floor{position:relative;transform:rotate(-1deg)}
+.floor img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 45%;border-radius:6px}
+.floor span{position:absolute;padding:5px 14px;border-radius:9px;background:var(--gum);color:var(--wine);font:700 clamp(19px,5vw,25px)/1.25 var(--hand)}
+.q1{left:3%;top:4%;transform:rotate(-4deg)}.q2{left:6%;bottom:20%;transform:rotate(3deg)}.q3{right:3%;bottom:5%;transform:rotate(-3deg)}
+.card{background:var(--pap);color:var(--wine);border-radius:26px;padding:26px 22px 24px;box-shadow:0 0 0 4px var(--hot)}
+.card h2{color:var(--wine);font-size:34px}
+.card p{margin-top:12px}
+form{display:grid;gap:12px;margin-top:18px}
+label{font-weight:700;font-size:16px}
+input[type=text],input[type=email],textarea{display:block;width:100%;margin-top:5px;padding:14px 16px;border:2.5px solid var(--wine);border-radius:14px;background:#fff;color:var(--deep);font:500 17px/1.4 var(--body)}
+textarea{min-height:96px;resize:vertical}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#FFE9FC;font-weight:500;font-size:16px;line-height:1.4;cursor:pointer}
+.tick input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--wine)}
+.btn{display:block;width:100%;min-height:58px;padding:14px 24px;border:0;border-radius:99px;background:var(--hot);color:var(--wine);font:700 18px/1.25 var(--body);text-align:center;text-decoration:none;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.55}
+.btn.w{background:var(--wine);color:var(--gum)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}.card :focus-visible{outline-color:var(--flu)}
+.fine{font-size:14px;line-height:1.5;color:#7d3a4d}.fine a{color:inherit}
+.err{font-weight:700;font-size:16px;color:#B3121F}
+.hp{position:absolute;left:-9999px}
+section{padding:64px 0}
+.pap{background:var(--cream);color:var(--deep)}.pap h2{color:var(--wine)}
+.two{display:grid;gap:28px;align-items:center}
+.tank{background:var(--pap);border-radius:26px;padding:14px}
+.tank svg{display:block;width:100%}
+#lvl,#pool{transition:transform .9s cubic-bezier(.4,0,.3,1.2)}
+.jet{stroke-dasharray:9 11;animation:jet .6s linear infinite;transition:opacity .3s}@keyframes jet{to{stroke-dashoffset:-20}}
+.plug{opacity:0;transition:opacity .2s}.plug.on{opacity:1}.jet.off{opacity:0}
+#say{min-height:1.4em;margin-top:12px;text-align:center;font:700 25px/1.25 var(--hand);color:var(--gum)}
+#plug{margin-top:12px}
+ol{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:14px}
+li{display:grid;grid-template-columns:58px 1fr;gap:16px;padding:20px 18px;border-radius:22px;background:#fff;border:3px solid var(--wine)}
+li i{font:400 46px/1 var(--big);color:var(--flu);text-align:center}
+li b{display:block;margin-bottom:6px;font:400 26px/1.15 var(--big);color:var(--wine)}
+.sav{position:relative}.sav img{margin:0 auto;max-height:520px;width:auto}
+.txt p{margin-top:14px;max-width:34em}
+.last{text-align:center;padding-bottom:84px}.last .btn{max-width:420px;margin:24px auto 0}.last p{max-width:30em;margin:14px auto 0}
+footer{padding:26px 20px 40px;text-align:center;font-size:14px;color:#F3C6CF}footer a{color:inherit}
+@media(min-width:860px){.floor img{aspect-ratio:auto}.hero{grid-template-columns:1.05fr .95fr;column-gap:56px;align-items:start;padding-top:34px}.hero .floor{grid-column:2;grid-row:1/3}.hero .card{max-width:520px}.two{grid-template-columns:1fr 1fr;gap:60px}ol{grid-template-columns:1fr 1fr}h1{font-size:84px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="in brand">Colour Me Neurospicy</header>
+<main>
+<div class="in hero">
+  <div>
+    <h1>Goal setting for <span class="ring">AuDHD brains<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M52 2C20 1 1 9 2 21S25 39 53 38 99 31 98 19 74 2 40 4"/></svg></span></h1>
+    <p class="lead">The goal setting secrets for high achieving AuDHD’ers who are sick of falling short, giving up before it’s done, or forgetting what the goal even was in the first place.</p>
+  </div>
+  <div class="floor"><img src="img/goals/floor.webp" alt="Sav lying on the floor in a red blazer, hands on her face, surrounded by notebooks and sticky notes"><span class="q1">why can't I keep up?</span><span class="q2">what do I even want?</span><span class="q3">will it stick?</span></div>
+  <div class="card" id="join">
+    <div id="ask">
+      <h2>Get it first</h2>
+      <p>I’m building it right now. Pop your details in and I’ll email you the moment it’s ready.</p>
+      <form id="f" novalidate>
+        <label>First name<input type="text" name="first_name" autocomplete="given-name" maxlength="60" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <label class="tick"><input type="checkbox" name="one"><span>I’m ready to go all in. Tell me about working with you 1:1 too.</span></label>
+        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="err" id="err" role="alert" hidden></p>
+        <button class="btn" id="go">Put me on the list</button>
+        <p class="fine">I’ll only email you about this and what I’m working on. Unsubscribe any time. <a href="privacy.html">Privacy policy</a></p>
+      </form>
+    </div>
+    <div id="ok" hidden>
+      <h2 tabindex="-1" id="okh">You’re on the list</h2>
+      <p>I’ve sent you an email so you know it worked. Can’t see it? Check your junk or promotions.</p>
+      <form id="g">
+        <label>Want to help me build it? What’s the goal you keep falling short on?<textarea name="goal" maxlength="500"></textarea></label>
+        <button class="btn">Send it to Sav</button>
+      </form>
+      <p id="ty" role="status" hidden><b>Got it. Thank you, this shapes what goes in.</b></p>
+      <a class="btn w" style="margin-top:14px" href="https://ig.me/m/colour_me_neurospicy" target="_blank" rel="noopener">Ready to go all in? DM me</a>
+    </div>
+    <p class="fine" id="demo" hidden style="margin-top:12px"><b>Playground copy:</b> nothing you type here is saved or sent.</p>
+  </div>
+</div>
+
+<section style="background:var(--deep)"><div class="in two">
+  <div class="txt"><h2>This is your tank</h2><p>You keep pouring good stuff in. New planner, new app, new you. It runs straight out the holes, and you’re the one left standing in it.</p><p>So we plug the leak first. Then we fill it.</p></div>
+  <div>
+    <div class="tank"><svg viewBox="0 0 360 250" role="img" aria-label="A water tank with three holes, leaking">
+      <defs><clipPath id="c"><rect x="96" y="22" width="168" height="126" rx="12"/></clipPath></defs>
+      <g id="pool"><path d="M0 214q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V330H0z" fill="#FFB8FF"/><path d="M0 214q15-9 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#FF4FC0" stroke-width="4"/></g>
+      <g clip-path="url(#c)"><g id="lvl"><path d="M80 40q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0V300H80z" fill="#FF87E8"/></g></g>
+      <rect x="96" y="22" width="168" height="126" rx="12" fill="none" stroke="#6A0D28" stroke-width="7"/>
+      <path d="M116 150V250M244 150V250" stroke="#6A0D28" stroke-width="6"/>
+      <g fill="none" stroke="#FF87E8" stroke-width="7" stroke-linecap="round"><path class="jet" d="M130 116Q92 128 78 214"/><path class="jet" d="M182 128Q186 170 184 214"/><path class="jet" d="M232 104Q276 120 288 214"/></g>
+      <g fill="#6A0D28"><circle cx="130" cy="114" r="7"/><circle cx="182" cy="126" r="7"/><circle cx="232" cy="102" r="7"/></g>
+      <g class="plug"><rect x="114" y="105" width="34" height="18" rx="5" fill="#EFF52F" stroke="#6A0D28" stroke-width="3" transform="rotate(-14 131 114)"/></g>
+      <g class="plug"><rect x="165" y="117" width="34" height="18" rx="5" fill="#EFF52F" stroke="#6A0D28" stroke-width="3" transform="rotate(10 182 126)"/></g>
+      <g class="plug"><rect x="215" y="93" width="34" height="18" rx="5" fill="#EFF52F" stroke="#6A0D28" stroke-width="3" transform="rotate(-8 232 102)"/></g>
+    </svg></div>
+    <p id="say" aria-live="polite">Three holes. No wonder you're tired.</p>
+    <button class="btn" id="plug" type="button">Plug a hole</button>
+  </div>
+</div></section>
+
+<section class="pap"><div class="in">
+  <h2>Here’s where we’re going</h2>
+  <ol>
+    <li><i>1</i><div><b>See where you are</b>Get clear on your direction.</div></li>
+    <li><i>2</i><div><b>Plug the leak</b>Stop doing what created this.</div></li>
+    <li><i>3</i><div><b>Fill the tank</b>Get specific on what you want.</div></li>
+    <li><i>4</i><div><b>Build it</b>A date, a plan, a first step.</div></li>
+  </ol>
+</div></section>
+
+<section><div class="in two">
+  <div class="sav"><img src="img/goals/shello.webp" alt="Sav in a pale blue blazer, smiling and pointing to a notebook" width="634" height="878"></div>
+  <div class="txt"><h2>Hi, I’m Sav</h2><p>I’m a recovering over-thinker with raging ADHD and Autism, who just happens to also be a qualified Neuro-Linguistic Programming practitioner, and Neurodivergent mindset coach.</p><p>In 2024 I was stuck, feeling like I’d just repeated the last 4 years all over again.</p><p>2026 was the year I hit all my goals, because of the method I’m putting in this tool.</p></div>
+</div></section>
+
+<section class="pap last"><div class="in">
+  <h2>You were never taught a way that works for your brain</h2>
+  <p>So I’m building you one.</p>
+  <a class="btn w" href="#join">Put me on the list</a>
+</div></section>
+</main>
+<footer>Colour Me Neurospicy · <a href="mailto:hello@colourmeneurospicy.com.au">hello@colourmeneurospicy.com.au</a> · <a href="privacy.html">Privacy</a><br>This is a self-coaching tool, not medical care.</footer>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); }, F = $('#f'), who = {};
+  var live = /(^|\.)colourmeneurospicy\.com\.au$|\.netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  if (!live) $('#demo').hidden = false;
+  function send(o) {
+    if (!live) return new Promise(function (r) { setTimeout(function () { r({ ok: true }); }, 500); });
+    return fetch('/.netlify/functions/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ kind: 'challenge', challenge: 'goals' }, who, o || {})) }).then(function (r) { return r.json(); });
+  }
+  function err(t, el) { $('#err').textContent = t; $('#err').hidden = !t; if (el) el.focus(); }
+  F.addEventListener('submit', function (e) {
+    e.preventDefault(); err('');
+    var n = F.first_name.value.trim(), m = F.email.value.trim();
+    if (!n) return err('Pop your first name in.', F.first_name);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return err('Check your email address. Something’s missing.', F.email);
+    who = { first_name: n, email: m, website: F.website.value, interests: F.one.checked ? ['1:1'] : [] };
+    var b = $('#go'); b.disabled = true; b.textContent = 'Saving your spot...';
+    send().then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || ''); $('#ask').hidden = true; $('#ok').hidden = false; $('#okh').textContent = 'You’re on the list, ' + n; $('#okh').focus({ preventScroll: true }); $('#join').scrollIntoView({ block: 'center' }); })
+      .catch(function (x) { err(/check|email/i.test(x.message) ? x.message : 'That didn’t save. Check your internet and tap it again.'); }).then(function () { b.disabled = false; b.textContent = 'Put me on the list'; });
+  });
+  $('#g').addEventListener('submit', function (e) {
+    e.preventDefault(); var g = this, t = g.goal.value.trim(); if (!t) return g.goal.focus();
+    var b = g.querySelector('button'); b.disabled = true;
+    send({ goal: t }).then(function (r) { if (!r || !r.ok) throw 0; g.hidden = true; $('#ty').hidden = false; }).catch(function () { b.disabled = false; b.textContent = 'That didn’t send. Try again'; });
+  });
+  var n = 0, L = [62, 40, 18, 0], P = [-46, -24, -4, 18], T = ['Three holes. No wonder you\'re tired.', 'That\'s one. See the water drop?', 'One to go.', 'Now it\'s worth filling.'];
+  function draw() {
+    $('#lvl').style.transform = 'translateY(' + L[n] + 'px)'; $('#pool').style.transform = 'translateY(' + P[n] + 'px)';
+    document.querySelectorAll('.plug').forEach(function (x, i) { x.classList.toggle('on', i < n); }); document.querySelectorAll('.jet').forEach(function (x, i) { x.classList.toggle('off', i < n); });
+    $('#say').textContent = T[n]; $('#plug').textContent = n === 3 ? 'Do it again' : 'Plug a hole';
+  }
+  $('#plug').addEventListener('click', function () { n = (n + 1) % 4; draw(); }); draw();
+})();
+</script>
+</body>
+</html>

@@ -1834,11 +1834,11 @@
      Rows come from the public waitlist page and /apply.html (via the "lead" function). Heat is worked out from
      their answers (lead-score.js), and Sav can override it. Program tags (community / group / 1:1) are added
      automatically once that email becomes a client. */
-  var LEAD_TAGS = [['ta-da challenge waitlist', '#F7B58A'], ['ta-da checkout started', '#FFD08A'], ['ta-da paid', '#9BD68A'], ['breakthrough waitlist', '#F1F9A6'], ['mini course waitlist', '#BFD7F2'], ['self-paced waitlist', '#D9C8F5'], ['community waitlist', '#FFE08A'], ['group waitlist', '#BFE3A0'], ['1:1 waitlist', '#F4C2F7'], ['applied', '#BFD7F2'], ['community', '#FFE08A'], ['group', '#7FCB6A'], ['1:1', '#E58BEA']];
+  var LEAD_TAGS = [['goal tool waitlist', '#FFB8FF'], ['ta-da challenge waitlist', '#F7B58A'], ['ta-da checkout started', '#FFD08A'], ['ta-da paid', '#9BD68A'], ['breakthrough waitlist', '#F1F9A6'], ['mini course waitlist', '#BFD7F2'], ['self-paced waitlist', '#D9C8F5'], ['community waitlist', '#FFE08A'], ['group waitlist', '#BFE3A0'], ['1:1 waitlist', '#F4C2F7'], ['applied', '#BFD7F2'], ['community', '#FFE08A'], ['group', '#7FCB6A'], ['1:1', '#E58BEA']];
   // which waitlist(s) someone is on, from what they picked (older leads had "waitlist / group enquiry / 1:1 enquiry" tags)
   var SEGS = [['all', 'Everyone'], ['general', 'Breakthrough waitlist · no pick yet'], ['mini', 'Mini courses'], ['self', 'Self-paced'], ['community', 'Community'], ['group', 'Intimate group'], ['1:1', '1:1 with Sav'], ['applied', 'Applied'], ['tada', 'Ta-Da challenge']];
   function segTags(l) {
-    var i = l.interests || [], tg = l.tags || [], tadaOnly = tg.some(function (t) { return /^ta-da (challenge waitlist|checkout started|paid)$/.test(t); }) && tg.indexOf('breakthrough waitlist') < 0, out = tadaOnly ? [] : ['breakthrough waitlist'];
+    var i = l.interests || [], tg = l.tags || [], tadaOnly = tg.some(function (t) { return /^(ta-da (challenge waitlist|checkout started|paid)|goal tool waitlist)$/.test(t); }) && tg.indexOf('breakthrough waitlist') < 0, out = tadaOnly ? [] : ['breakthrough waitlist'];
     if (i.indexOf('mini') >= 0) out.push('mini course waitlist'); if (i.indexOf('self') >= 0) out.push('self-paced waitlist'); if (i.indexOf('community') >= 0) out.push('community waitlist'); if (i.indexOf('group') >= 0) out.push('group waitlist'); if (i.indexOf('1:1') >= 0) out.push('1:1 waitlist'); if (l.applied_at) out.push('applied');
     (l.tags || []).forEach(function (t) { if (['waitlist', 'group enquiry', '1:1 enquiry'].indexOf(t) < 0 && out.indexOf(t) < 0) out.push(t); });
     return out;
@@ -1874,7 +1874,7 @@
       Object.assign(l, patch); page(); if (msg) toastA(msg);
     });
   }
-  var LQ = [['review', 'What they thought of the Exit Plan'], ['overthink', 'Overthinks the most'], ['overthinkCost', 'What it’s stealing from them'], ['overthinkBack', 'What they’re taking back'], ['overthinkWho', 'Who they’ll get to become'], ['procrastinate', 'Procrastinates on most (Ta-Da)'], ['procFeel', 'How that makes them feel (Ta-Da)'], ['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
+  var LQ = [['goalStuck', 'The goal they keep falling short on'], ['review', 'What they thought of the Exit Plan'], ['overthink', 'Overthinks the most'], ['overthinkCost', 'What it’s stealing from them'], ['overthinkBack', 'What they’re taking back'], ['overthinkWho', 'Who they’ll get to become'], ['procrastinate', 'Procrastinates on most (Ta-Da)'], ['procFeel', 'How that makes them feel (Ta-Da)'], ['interests', 'Interested in'], ['age', 'Age'], ['location', 'Location'], ['work', 'What they do'], ['diagnosis', 'Diagnosis'], ['otherDiagnosis', 'Other diagnosis'], ['pronouns', 'Pronouns'], ['instagram', 'Instagram'],
     ['kids', 'Kids'], ['partner', 'Partner (and are they ND?)'], ['partnerWork', 'Partner’s work'], ['challenges', 'Biggest challenges right now'], ['tried', 'What they’ve tried'], ['wand', 'Magic wand: one thing to master'],
     ['future', 'How their future self feels'], ['worth', 'What becoming that person is worth'], ['commitment', 'How committed they are']];
   function leadDetail(l) {

@@ -7,6 +7,8 @@
 //        → the To-Do to Ta-Da challenge early bird list: tagged, no Breakthrough welcome email.
 //   POST { kind: 'challenge', challenge: 'overthinkers', first_name, last_name, email, phone, country, instagram, overthink, overthinkCost, overthinkBack, overthinkWho, at, done }
 //        → the Overthinker to Action Taker waitlist. Sent after every answer, so half-finished ones are kept too. When they finish, the "You're on the list" email goes out, once.
+//   POST { kind: 'challenge', challenge: 'goals', first_name, email, interests, goal? }
+//        → the Goal Setting for AuDHD Brains waitlist (/goal-setting): tagged, and one "You're on the list" email, once.
 //   POST { kind: 'freebie', freebie: 'overthinking-exit-plan', when: 'now'|'later', first_name, last_name, email, country }
 //        → someone unlocked the Exit Plan: tagged, and emailed their link.
 //   POST { kind: 'loop', email, type, from, to, at } → they finished a loop: adds to their count and emails the update. If their lock screen lines come with it (card: f, k, a) they go in that email only, and are never saved.
@@ -17,6 +19,7 @@
 const { SB_URL } = require('../lib/admin');
 const { waitlistEmail, challengeEmail, SITE } = require('../lib/emails');
 const X = require('../lib/exit-emails');
+const { goalListEmail } = require('../lib/goal-emails');
 const { score } = require('../../public/js/lead-score.js');
 
 const OK_ORIGIN = /^https:\/\/([a-z0-9-]+\.)*(colourmeneurospicy\.com\.au|netlify\.app|myshopify\.com)$/i;
@@ -111,7 +114,8 @@ exports.handler = async (event) => {
   if (b.kind === 'loop') return loopDone(event, b, email);
   if (b.kind === 'review') return review(event, b, email);
   const over = b.kind === 'challenge' && b.challenge === 'overthinkers';
-  const kind = over ? 'overthinkers' : b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : b.kind === 'freebie' ? 'freebie' : 'waitlist';
+  const goals = b.kind === 'challenge' && b.challenge === 'goals';
+  const kind = goals ? 'goals' : over ? 'overthinkers' : b.kind === 'apply' ? 'apply' : b.kind === 'challenge' ? 'challenge' : b.kind === 'freebie' ? 'freebie' : 'waitlist';
   const interests = uniq([].concat(b.interests || []).filter(x => INTERESTS.indexOf(x) >= 0));
 
   // what we already know about them (by link id, or by email)
@@ -131,13 +135,14 @@ exports.handler = async (event) => {
     phone: clip(b.phone, 40) || cur.phone || null,
     country: clip(b.country, 80) || cur.country || null,
     interests: uniq((cur.interests || []).concat(interests)),
-    source: cur.source || (kind === 'apply' ? 'application' : kind === 'challenge' ? 'ta-da challenge page' : kind === 'overthinkers' || kind === 'freebie' ? 'overthinking exit plan' : clip(b.source, 60) || 'waitlist page'),
+    source: cur.source || (kind === 'apply' ? 'application' : kind === 'goals' ? 'goal setting waitlist' : kind === 'challenge' ? 'ta-da challenge page' : kind === 'overthinkers' || kind === 'freebie' ? 'overthinking exit plan' : clip(b.source, 60) || 'waitlist page'),
     updated_at: new Date().toISOString()
   };
   let tags = (cur.tags || []).slice();
   if (kind === 'overthinkers') { // unfinished until they reach the end, so Sav can see who to nudge
     tags = tags.filter(t => t !== 'overthinkers: unfinished'); tags.push('overthinkers waitlist'); if (!b.done && (cur.tags || []).indexOf('overthinkers: finished') < 0) tags.push('overthinkers: unfinished'); if (b.done) tags.push('overthinkers: finished');
-  } else if (kind === 'freebie') tags.push('freebie: overthinking exit plan');
+  } else if (kind === 'goals') tags.push('goal tool waitlist');
+  else if (kind === 'freebie') tags.push('freebie: overthinking exit plan');
   else if (kind === 'challenge') tags.push(b.intent === 'pay' ? 'ta-da checkout started' : 'ta-da challenge waitlist'); else tags.push('breakthrough waitlist');
   if (kind === 'apply') tags.push('applied');
   row.interests.forEach(i => tags.push(TAG_FOR[i]));
@@ -151,7 +156,7 @@ exports.handler = async (event) => {
     const a = b.answers || {}, keep = {};
     ['age', 'location', 'work', 'diagnosis', 'otherDiagnosis', 'pronouns', 'kids', 'partner', 'partnerWork', 'challenges', 'tried', 'wand', 'future', 'worth', 'commitment', 'instagram']
       .forEach(k => { if (a[k] != null && String(a[k]).trim()) keep[k] = clip(a[k], 3000); });
-    ['loops', 'exitMail', 'review', 'reviews', 'waitAt', 'waitDoneAt', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
+    ['loops', 'exitMail', 'review', 'reviews', 'waitAt', 'waitDoneAt', 'instagram', 'overthink', 'overthinkCost', 'overthinkBack', 'overthinkWho', 'goalStuck'].forEach(k => { if (keep[k] == null && (cur.application || {})[k] != null) keep[k] = cur.application[k]; });
     row.application = keep; row.applied_at = new Date().toISOString();
   } else { row.application = cur.application || null; row.applied_at = cur.applied_at || null; }
   if (kind === 'challenge') { // what they procrastinate on most, and how it makes them feel
@@ -166,6 +171,7 @@ exports.handler = async (event) => {
     if (!a.waitAt) a.waitAt = Date.now(); if (b.done && !a.waitDoneAt) a.waitDoneAt = Date.now(); // for the live feed in Exit Plan HQ
     row.application = Object.keys(a).length ? a : null;
   }
+  if (kind === 'goals' && clip(b.goal, 500)) row.application = Object.assign({}, cur.application || {}, { goalStuck: clip(b.goal, 500) });
   const sc = score(row); row.score = sc.score; row.heat = sc.heat;
 
   r = cur.id
@@ -203,6 +209,11 @@ exports.handler = async (event) => {
       a.exitMail = Date.now(); await patch(saved.id, { application: a });
       if (!await mail(email, X.exitPlanEmail({ first: row.first_name, id: saved.id, joined: (saved.tags || []).indexOf('overthinkers waitlist') >= 0 }), saved.id)) { delete a.exitMail; await patch(saved.id, { application: a }); }
     }
+  }
+  // the goal setting waitlist: "You're on the list", once
+  if (goals && (saved.tags || []).indexOf('goal tool email sent') < 0) {
+    const t = uniq((saved.tags || []).concat(['goal tool email sent'])); await patch(saved.id, { tags: t });
+    if (!await mail(email, goalListEmail({ first: row.first_name, id: saved.id }), saved.id)) await patch(saved.id, { tags: saved.tags });
   }
   // the waitlist form is finished: "You're on the list", once
   if (over && b.done && (saved.tags || []).indexOf('overthinkers email sent') < 0) {
