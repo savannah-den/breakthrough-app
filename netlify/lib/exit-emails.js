@@ -101,4 +101,4 @@ function onTheListEmail({ first, id, answers }) {
     + run(PEACH, BUTTER, 'padding:26px 40px 34px;text-align:center', h2('Looping before then?') + p('Your free Exit Plan’s right here.', INK, 'margin-bottom:26px') + btn(link(id), 'Open my Exit Plan', 1))
     + dusk(BUTTER) + toolkit(id, true) }) };
 }
-module.exports = { plain, exitPlanEmail, loopEmail, onTheListEmail, stopLink, TYPES: TYPES.map(t => t[0]), TOOL };
+module.exports = { plain, safe, exitPlanEmail, loopEmail, onTheListEmail, stopLink, TYPES: TYPES.map(t => t[0]), TOOL };

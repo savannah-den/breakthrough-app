@@ -213,7 +213,7 @@ exports.handler = async (event) => {
   // the goal setting waitlist: "You're on the list", once
   if (goals && (saved.tags || []).indexOf('goal tool email sent') < 0) {
     const t = uniq((saved.tags || []).concat(['goal tool email sent'])); await patch(saved.id, { tags: t });
-    if (!await mail(email, goalListEmail({ first: row.first_name, id: saved.id }), saved.id)) await patch(saved.id, { tags: saved.tags });
+    if (!await mail(email, goalListEmail({ first: row.first_name, id: saved.id, goal: (saved.application || {}).goalStuck }), saved.id)) await patch(saved.id, { tags: saved.tags });
   }
   // the waitlist form is finished: "You're on the list", once
   if (over && b.done && (saved.tags || []).indexOf('overthinkers email sent') < 0) {
