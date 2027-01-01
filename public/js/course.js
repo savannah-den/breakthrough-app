@@ -94,7 +94,7 @@
   // Week 1 is the Set yourself up for success mini course, so course weeks show one higher than their number in the data
   function wkN(n) { n = Number(n); return n >= 1 ? n + 1 : n; }
   // the BONUS week (Money Magic) is week 99 in the data
-  function wkL(n) { return Number(n) === 99 ? (window.BT_DEMO && window.BT_DEMO.products ? 'Course' : 'BONUS') : 'Week ' + wkN(n); } window.BT_WKL = wkL;
+  function wkL(n) { return Number(n) === 98 ? 'BONUS' : Number(n) === 99 ? (window.BT_DEMO && window.BT_DEMO.products ? 'Course' : 'BONUS') : 'Week ' + wkN(n); } window.BT_WKL = wkL;
   window.BT_WK = wkN;
   function peek() { return !!(window.BT_DEMO && window.BT_DEMO.peek) || !!(APP && APP.state && APP.state.isAdmin && !asClient()); }
   function override() { if ((window.BT_DEMO && window.BT_DEMO.unlock) || (APP && APP.state && APP.state.isAdmin && !asClient())) return 'all'; if (window.BT_DEMO && window.BT_DEMO.openTo) return window.BT_DEMO.openTo; /* playground walkthroughs: weeks open up to here */ /* playground: everything unlocked */ var uid = APP && APP.state.user && APP.state.user.id; return ((APP && APP.state.settings.unlocks) || {})[uid]; }
@@ -147,13 +147,13 @@
       return info;
     }
     course().weeks.forEach(function (w) {
-      var ls = w.lessons || [], dr = dripped(w.week), cap = oneCap(); if (cap == null) cap = selfCap(); var held = cap != null && w.week > cap && w.week !== 99;
-      var wOpen = w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked);
+      var ls = w.lessons || [], dr = dripped(w.week), cap = oneCap(); if (cap == null) cap = selfCap(); var held = cap != null && w.week > cap && w.week < 98;
+      var wOpen = w.week === 98 ? true : w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked);
       var after = prevW ? (prevW.week === 0 ? 'Week 1' : wkL(prevW.week)) : '';
       info.weeks[w.week] = { open: wOpen, why: w.week === 99 ? (wOpen ? '' : BONUS_WHY) : held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !wOpen ? (after && blocked.w !== w ? 'Unlocks when you finish ' + after : 'Unlocks when you finish “' + blocked.l.title + '”') : '' };
       if (ls.length) prevW = w;
       ls.forEach(function (l) {
-        var open = w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked || ((l.res || [])[0] === 'intent' && w.week === 0)); // Setting Intentions is never locked
+        var open = w.week === 98 ? true : w.week === 99 ? bonusOk() : dr && !held && (((cap == null || founder()) && bypass(w.week)) || !blocked || ((l.res || [])[0] === 'intent' && w.week === 0)); // Setting Intentions is never locked
         info.lessons[l.id] = { open: open, why: w.week === 99 ? (open ? '' : BONUS_WHY) : held ? heldWhy(w.week) : !dr ? 'Opens ' + fmt(opensOn(w.week)) : !open ? 'Finish “' + blocked.l.title + '” first' : '' };
         if (!blocked && !p.done[l.id] && !l.optional && (!isActivityCard(l) || GATE_ACTS[l.id]) && !/^embodiment/i.test(l.title || '')) blocked = { w: w, l: l }; // activities never block, except the ones in GATE_ACTS
       });
@@ -165,7 +165,7 @@
   function isOpen(week) { var x = locks().weeks[week]; return !!(x && x.open); }
   function unlockedWeek() {
     var lw = locks().weeks, max = 0;
-    Object.keys(lw).forEach(function (k) { if (lw[k].open && +k !== 99) max = Math.max(max, +k); });
+    Object.keys(lw).forEach(function (k) { if (lw[k].open && +k < 98) max = Math.max(max, +k); });
     return max;
   }
   function unlockText(n) { if (prodMode() && !owns('bt')) return 'Comes with Breakthrough'; var x = locks().weeks[n]; return !x ? '' : x.open ? 'Open now' : x.why; }
@@ -688,7 +688,7 @@
     var doneCalls = Math.max((call.done || []).filter(function (x) { return x && x.start && Date.parse(x.start) < now; }).length,
       Object.keys(call.notes || {}).filter(function (k) { var n = call.notes[k]; return n && n.start && Date.parse(n.start) < now; }).length);
     var next = (call.sessions || []).filter(function (x) { return x && x.start && Date.parse(x.start) > now; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })[0] || null;
-    var weeks = course().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isActivityCard(l) && !l.optional; }); });
+    var weeks = course().weeks.filter(function (w) { return w.week < 98 && (w.lessons || []).some(function (l) { return !isActivityCard(l) && !l.optional; }); });
     if (!weeks.length) return null;
     var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isActivityCard(l) && !l.optional && !/^bonus/i.test(l.title || '') && !/^embodiment/i.test(l.title || ''); }); };
     var doneWeeks = 0;
@@ -1776,6 +1776,10 @@
     return card;
   }
   function fillHomeTop(slot) {
+    fillHomeTop0(slot);
+    try { var sc = setupCard(); if (sc) slot.insertBefore(sc, slot.firstChild); } catch (e) {}
+  }
+  function fillHomeTop0(slot) {
     slot.innerHTML = ''; syncFounder();
     var c = continueCard(), r = reminderList();
     // up next, right at the top
@@ -3378,6 +3382,7 @@
     if (mo) return;
     var host = document.getElementById('app');
     var scan = function () {
+      host.querySelectorAll('[data-slot="goal-top"]').forEach(function (el) { if (!el.__filled) { el.__filled = true; var gc = goalCard(); if (gc) el.appendChild(gc); } });
       host.querySelectorAll('[data-slot="home-top"]').forEach(function (el) { if (!el.__filled) { el.__filled = true; fillHomeTop(el); } });
       host.querySelectorAll('[data-slot="act-video"]').forEach(function (el) { if (!el.__filled) { el.__filled = true; var f = findLesson(el.getAttribute('data-lesson')); if (f && (tx(f.l.video) || tx(f.l.vimeo))) { el.appendChild(videoBlock(f.l, f.l.id)); if (tx(f.l.desc)) el.appendChild(h('p', { class: 'bt-act-desc', text: f.l.desc })); } } });
       host.querySelectorAll('[data-slot="disprove"]').forEach(function (el) { var f = pdData().focus || ''; if (!el.__dis) { el.__focus = f; disproveActivity(el); } else if (el.__focus !== f) { el.__focus = f; el.__dis.setBelief(f); } });
@@ -3440,14 +3445,14 @@
     svg += '<path d="' + d + '" fill="none" stroke="rgba(246,214,207,.25)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>';
     if (reach > 0) { var dd = 'M' + pts[0][0] + ' ' + pts[0][1]; for (var k = 1; k <= reach; k++) { var a2 = pts[k - 1], b2 = pts[k], m2 = (a2[0] + b2[0]) / 2; dd += ' C' + m2 + ' ' + a2[1] + ' ' + m2 + ' ' + b2[1] + ' ' + b2[0] + ' ' + b2[1]; } svg += '<path class="bt-jy-lit" d="' + dd + '" fill="none" stroke="#F1F9A6" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 8"/>'; }
     nodes.forEach(function (n, i) {
-      var x = pts[i][0], y = pts[i][1], lab = Number(n.w.week) === 99 ? 'Bonus' : 'Wk ' + (n.w.week === 0 ? 1 : wkN(n.w.week)), ly = i % 2 ? y + 34 : y - 26;
+      var x = pts[i][0], y = pts[i][1], lab = Number(n.w.week) >= 98 ? 'Bonus' : 'Wk ' + (n.w.week === 0 ? 1 : wkN(n.w.week)), ly = i % 2 ? y + 34 : y - 26;
       svg += '<g class="bt-jy-n ' + n.state + '" style="animation-delay:' + (i * 0.08) + 's">';
       if (n.state === 'here') svg += '<circle class="bt-jy-glow" cx="' + x + '" cy="' + y + '" r="24" fill="#F4C2F7" opacity=".35"/>';
       if (n.state === 'here' && n.frac > 0) { var r = 21, c = 2 * Math.PI * r; svg += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="#F1F9A6" stroke-width="3" stroke-dasharray="' + (c * n.frac).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + x + ' ' + y + ')"/>'; }
       svg += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="' + (n.state === 'done' ? '#3E9B4F' : n.state === 'here' ? '#F4C2F7' : n.state === 'open' ? '#FFF4EE' : '#74140E') + '" stroke="' + (n.state === 'lock' ? 'rgba(232,185,174,.5)' : '#1F1412') + '" stroke-width="2"/>';
       if (n.state === 'done') svg += '<path d="M' + (x - 7) + ' ' + y + 'l5 5 9-10" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
       else if (n.state === 'lock') svg += '<rect x="' + (x - 5.5) + '" y="' + (y - 1) + '" width="11" height="8" rx="2" fill="#E8B9AE"/><path d="M' + (x - 3.5) + ' ' + (y - 1) + 'v-2.5a3.5 3.5 0 0 1 7 0V' + (y - 1) + '" fill="none" stroke="#E8B9AE" stroke-width="1.8"/>';
-      else svg += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15" fill="#4E0C08">' + (n.w.week === 0 ? '1' : Number(n.w.week) === 99 ? '$' : wkN(n.w.week)) + '</text>';
+      else svg += '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="15" fill="#4E0C08">' + (n.w.week === 0 ? '1' : Number(n.w.week) === 99 ? '$' : Number(n.w.week) === 98 ? '★' : wkN(n.w.week)) + '</text>';
       svg += '<text x="' + x + '" y="' + ly + '" text-anchor="middle" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="' + (n.state === 'lock' ? 'rgba(246,214,207,.55)' : '#F6D6CF') + '">' + lab + '</text>';
       if (n.state === 'here') svg += '<g class="bt-jy-you"><path d="M' + x + ' ' + (y - 50) + 'C' + (x + 1) + ' ' + (y - 43) + ' ' + (x + 5) + ' ' + (y - 39) + ' ' + (x + 11) + ' ' + (y - 38) + 'C' + (x + 5) + ' ' + (y - 37) + ' ' + (x + 1) + ' ' + (y - 33) + ' ' + x + ' ' + (y - 26) + 'C' + (x - 1) + ' ' + (y - 33) + ' ' + (x - 5) + ' ' + (y - 37) + ' ' + (x - 11) + ' ' + (y - 38) + 'C' + (x - 5) + ' ' + (y - 39) + ' ' + (x - 1) + ' ' + (y - 43) + ' ' + x + ' ' + (y - 50) + 'Z" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.2"/></g>';
       svg += '</g>';
@@ -3534,11 +3539,11 @@
       // Week 1 counts each set-up step (and the plan-my-weeks activity) on its own
       if (ls.some(function (l) { return l.id === SU_LESSON; })) { var sst = suStats(); nAll += sst.total; done = Math.max(0, done + sst.done - (p.done[SU_LESSON] ? 1 : 0) + (csGet().setupAt ? 1 : 0)); }
       // only the week they're up to is open; the rest fold away so it isn't overwhelming
-      var current = !oneOpen && Number(w.week) !== 99 && ls.some(function (l) { return L.lessons[l.id] && L.lessons[l.id].open && !p.done[l.id]; }); if (current) oneOpen = true;
+      var current = !oneOpen && Number(w.week) < 98 && ls.some(function (l) { return L.lessons[l.id] && L.lessons[l.id].open && !p.done[l.id]; }); if (current) oneOpen = true;
       var wm = weekMins(w);
       var box = h('details', { class: 'bt-wk' + (open ? '' : ' lock'), open: current ? 'open' : null }, [
         h('summary', null, [
-          h('span', { class: 'bt-wk-n', text: w.week === 0 ? '1' : Number(w.week) === 99 ? '$' : String(wkN(w.week)) }),
+          h('span', { class: 'bt-wk-n', text: w.week === 0 ? '1' : Number(w.week) === 99 ? '$' : Number(w.week) === 98 ? '★' : String(wkN(w.week)) }),
           h('span', { class: 'bt-wk-t' }, [h('b', { text: w.week === 0 ? (prodMode() && !owns('bt') ? WK1 : 'Week 1 · ' + WK1) : Number(w.week) === 99 && prodMode() ? (w.title || 'Money Magic') : wkL(w.week) + (w.title && w.title !== 'Coming soon' ? ' · ' + w.title : '') }),
             h('span', { text: !open ? wl.why + (ls.length ? '' : ' · lessons coming soon') : !ls.length ? 'Lessons coming soon' : Math.min(done, nAll) + ' of ' + nAll + ' done' + '' })]),
           !open ? icon('lock', 'bt-wk-lock') : nAll && done >= nAll ? icon('tick', 'bt-wk-done') : h('span', { class: 'bt-wk-ring', style: '--p:' + (nAll ? Math.round(100 * Math.min(done, nAll) / nAll) : 0), 'aria-hidden': 'true' })
@@ -3562,6 +3567,7 @@
       });
       var wres = (w.res || []).filter(function (id) { return !inline[id]; }).map(resource).filter(Boolean);
       if (wres.length) list.appendChild(h('div', { class: 'bt-wk-res' }, [h('span', { text: w.week === 0 ? 'Start-here resources' : 'This week’s resources' })].concat(wres.map(function (r) { return resChip(r, open); }))));
+      if (tx(w.note)) list.appendChild(h('p', { class: 'bt-l-why', style: 'padding:4px 10px 0', text: w.note }));
       if (!ls.length && !wres.length) list.appendChild(h('p', { class: 'bt-l-why', style: 'padding:4px 10px 0', text: 'Lessons for this week are on their way.' }));
       box.appendChild(list);
       wrap.appendChild(box);
@@ -3608,6 +3614,7 @@
   }
   /* little logo for each app tool, so activity cards are easy to spot */
   var EMBLEM = {
+    tank: '<path d="M32 6C37 18 50 27 50 41a18 17 0 0 1-36 0C14 27 27 18 32 6Z" fill="#F4C2F7" stroke="#4E0C08" stroke-width="3" stroke-linejoin="round"/><path d="M15 42c6-5 11 4 17 0s11-4 17 0a17 16 0 0 1-34 0Z" fill="#F1F9A6" stroke="#4E0C08" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 22c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z" fill="#FFF4EE" stroke="#4E0C08" stroke-width="2" stroke-linejoin="round"/>',
     energy: '<rect x="12" y="20" width="36" height="24" rx="5" fill="#FFF4EE" stroke="#1F1412" stroke-width="2.5"/><rect x="48" y="27" width="5" height="10" rx="1.5" fill="#1F1412"/><rect class="em-fill" x="16" y="24" width="20" height="16" rx="2.5" fill="#5FA052"/><path d="M30 16l-6 14h7l-4 12 11-16h-7l4-10z" fill="#F1F9A6" stroke="#1F1412" stroke-width="2" stroke-linejoin="round"/>',
     vagal: '<path d="M8 40c6-10 10-10 16 0s10 10 16 0 10-10 16 0" fill="none" stroke="#1F1412" stroke-width="3" stroke-linecap="round"/><path class="em-beat" d="M32 30c-8-6-10-9.5-8-13 1.8-2.8 5.6-2.3 8 1.2 2.4-3.5 6.2-4 8-1.2 2 3.5 0 7-8 13z" fill="#D3302B" stroke="#1F1412" stroke-width="1.5"/>',
     breathe: '<circle class="em-breathe" cx="32" cy="32" r="14" fill="#BFD7F2" stroke="#1F1412" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="#1F1412" stroke-width="1.8" stroke-dasharray="3 5"/><circle cx="32" cy="9" r="4" fill="#F1F9A6" stroke="#1F1412" stroke-width="1.8"/>',
@@ -4634,7 +4641,7 @@
     var j = (comp().j || {}), ids = {}; ls.forEach(function (l) { ids[l.id] = 1; });
     var quote = ''; Object.keys(j).forEach(function (k) { var m = /^(.*)_(\d+|n)$/.exec(k); var v = tx(j[k]); if (m && ids[m[1]] && v.length > quote.length && v.length < 400) quote = v; });
     if (quote.length > 240) quote = quote.slice(0, 240).replace(/\s+\S*$/, '') + '…';
-    var ws = course().weeks.filter(function (x) { return x.week !== 99; }), i = ws.indexOf(w), nx = i >= 0 ? ws[i + 1] : null;
+    var ws = course().weeks.filter(function (x) { return x.week < 98; }), i = ws.indexOf(w), nx = i >= 0 ? ws[i + 1] : null;
     var lab = function (x) { return x.week === 0 ? 'Week 1' : wkL(x.week); };
     return { n: lab(w), title: w.week === 0 ? WK1 : w.title, lessons: ls.filter(function (l) { return !isAct(l); }).map(function (l) { return String(l.title || '').replace(/^Lesson \d+:\s*/i, ''); }),
       acts: ls.filter(isAct).map(function (l) { return String(l.title || '').replace(/^(Activity|Embodiment):\s*/i, ''); }), wins: wins, quote: quote, next: nx ? lab(nx) + ' · ' + (nx.week === 0 ? WK1 : nx.title) : '' };
@@ -4872,7 +4879,7 @@
   }
   function startHereDone() {
     if (APP.state.tier === 'private') return (oneSetupDone() || !!profileData().startDone) && introDone();
-    if (!needsStart() && introDone()) return true;
+    if (!needsStart0() && introDone()) return true;
     var d = comp(), dn = d.done || {}; return !!(prog().done.i3 || [1, 2, 3, 4, 5].every(function (n) { return dn[n]; }));
   }
   function maybeTour(route) {
@@ -5134,7 +5141,26 @@
     return city + (off ? ' (' + (off === 'UTC' ? 'UTC+0' : off) + ')' : '');
   }
   function zoneNow(z) { try { return new Date().toLocaleString('en-AU', { timeZone: z, weekday: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
-  function needsWelcome() {
+  // Goal setting week (Jan 2027): the welcome and start steps don't block anyone, they wait on Home as a card.
+  // To put the setup steps back in front of new people, set skipSetup to false.
+  var GOALS = { card: true, skipSetup: true };
+  function setupSkip() { return GOALS.skipSetup && !window.BT_DEMO && !!(APP && APP.state && !APP.state.trial); }
+  function goalCard() {
+    if (!GOALS.card || prodMode()) return null;
+    var g = null; try { g = JSON.parse(localStorage.getItem('goal-tank-1') || 'null'); } catch (e) {}
+    var on = !!(g && g.dump && g.dump.length);
+    return h('a', { class: 'bt-goalcard', href: '/tools/fill-your-tank.html' }, [
+      h('img', { src: (window.BT_DEMO ? '' : '/') + 'icons/goals-192.png', alt: '', width: '76', height: '76' }),
+      h('span', { class: 'bt-goalcard-t' }, [h('span', { class: 'bt-goalcard-k', text: 'Bonus week · Goal setting' }), h('b', { text: 'Fill Your Tank' }), h('span', { text: on ? 'Your answers are saved. Pick up where you left off.' : 'Your goal setting app for the live call. Tap to open it.' })]),
+      h('span', { class: 'bt-goalcard-go', text: on ? 'Keep going →' : 'Open it →' })]);
+  }
+  function setupCard() {
+    if (!setupSkip() || APP.state.viewAs || (APP.state.isAdmin && !playground())) return null;
+    var wel = needsWelcome0(), st = !wel && isSelf() && needsStart0(); if (!wel && !st) return null;
+    return h('a', { class: 'ea-home-pat', href: wel ? '#Welcome' : '#Start' }, [h('span', { 'aria-hidden': 'true', text: '✦' }), h('span', null, [h('b', { text: 'Finish setting up your Breakthrough app' }), h('span', { text: 'No rush. It takes a couple of minutes, whenever you’re ready →' })])]);
+  }
+  function needsWelcome() { return !setupSkip() && needsWelcome0(); }
+  function needsWelcome0() {
     if (!APP || !APP.state || !APP.state.user || APP.state.viewAs || (window.BT_DEMO && window.BT_DEMO.tour)) return false;
     if (APP.state.profile && APP.state.profile.is_admin && !playground()) return false;
     return !profileData().onboarded;
@@ -5261,6 +5287,7 @@
   function ContractView(root) {
     var C = window.BT_CONTRACT, ct = APP.state.contract, S = APP.state, sb = APP.sb();
     document.body.classList.toggle('bt-welcoming', needsContract());
+    try { if (needsContract() && !S.viewAs) { var gcw = goalCard(); if (gcw) root.appendChild(h('div', { class: 'bt-goaltop' }, [gcw])); } } catch (e) {}
     if (!C || !ct || ct.status === 'draft') {
       if (S.tier === 'private' && !S.viewAs) {
         refreshContract(true);
@@ -5360,7 +5387,8 @@
   }
   function isSelf() { return !!(APP && APP.state && APP.state.tier !== 'private'); }
   function startedBefore() { var p = prog(); return Object.keys(p.done).some(function (id) { return INTRO.indexOf(id) < 0; }); } // self-paced clients from before this flow
-  function needsStart() {
+  function needsStart() { return !setupSkip() && needsStart0(); }
+  function needsStart0() {
     if (!APP || !APP.state || APP.state.viewAs || (window.BT_DEMO && window.BT_DEMO.tour)) return false;
     if (APP.state.isAdmin && !playground()) return false;
     var o = rd(K.one) || {};
@@ -5379,6 +5407,7 @@
   function introDone() { if (prodMode() && !owns('su') && !owns('bt')) return true; var p = prog(); return INTRO.every(function (id) { return p.done[id] || !findLesson(id); }); }
   // 1:1: after the start steps, only the Course (intro lessons) is open until the intro is done
   function introStage() {
+    if (setupSkip()) return false;
     if (!APP || !APP.state || APP.state.viewAs || (window.BT_DEMO && window.BT_DEMO.tour)) return false;
     if (APP.state.isAdmin && !playground()) return false;
     if (isSelf() && startedBefore()) return false;
@@ -7105,10 +7134,10 @@
     if (rsCPcache && rsCPcache.t > Date.now() - 2000) return rsCPcache.v;
     var out = {}; rsCPcache = { t: Date.now(), v: out };
     try {
-      var nx = upNext(); if (!nx || nx.w.week === 99) return out;
+      var nx = upNext(); if (!nx || nx.w.week >= 98) return out;
       if (csReady()) return out; // planned in its own calendar now
       var p = prog(), F = csGet(), oneOne = APP.state.tier === 'private', w = nx.w, left;
-      var real = function (x) { return x.w.week !== 99 && !x.l.optional && !/^bonus/i.test(x.l.title || '') && !p.done[x.l.id]; };
+      var real = function (x) { return x.w.week < 98 && !x.l.optional && !/^bonus/i.test(x.l.title || '') && !p.done[x.l.id]; };
       if (!oneOne && F.pace) { // self-paced with a pace: this week's share of what's left
         var allLeft = allLessons().filter(real), weeksLeft = Math.max(1, Math.round(F.pace - (Date.now() - (F.start || Date.now())) / (7 * DAY)));
         left = allLeft.slice(0, Math.ceil(allLeft.length / weeksLeft)).map(function (x) { return x.l; });
@@ -7184,7 +7213,7 @@
   function csTodo() {
     var p = prog(), d = suDone(), out = [];
     allLessons().forEach(function (x) {
-      var l = x.l, w = x.w; if (w.week === 99 || l.optional || /^bonus/i.test(l.title || '')) return;
+      var l = x.l, w = x.w; if (w.week >= 98 || l.optional || /^bonus/i.test(l.title || '')) return;
       if (l.id === SU_LESSON) { suCourse().lessons.forEach(function (sl) { if (d[sl.n]) return; var m = lessonMins(sl); var sa = sl.n ? 10 : 0; out.push({ id: 'su' + sl.n, href: '#Setup-' + sl.n, t: sl.title, wk: 0, e: { v: m ? m.m : 8, j: 0, a: sa, all: (m ? m.m : 8) + sa } }); }); return; }
       if (p.done[l.id]) return;
       out.push({ id: l.id, href: lessonHref(l), t: String(l.title || '').replace(/^Lesson \d+:\s*/i, ''), wk: w.week, act: isActivityCard(l) || /^(activity|embodiment|step \d)/i.test(l.title || ''), e: csEst(l) });
@@ -7258,7 +7287,7 @@
     (call.done || []).concat(call.sessions || []).forEach(function (x) { if (!x || !x.start || seen[x.start]) return; seen[x.start] = 1; var t = Date.parse(x.start); if (!isNaN(t)) out.push({ at: t, mins: Number(x.mins || x.duration) || 60 }); });
     return out.sort(function (a, b) { return a.at - b.at; });
   }
-  function csCourseWeeks() { return course().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !l.optional; }); }).map(function (w) { return w.week; }); }
+  function csCourseWeeks() { return course().weeks.filter(function (w) { return w.week < 98 && (w.lessons || []).some(function (l) { return !l.optional; }); }).map(function (w) { return w.week; }); }
   // when each course week needs to be done by, and where its window opens
   function csDeadlines(f) {
     var W = csCourseWeeks(), now = Date.now(), calls = APP.state.tier === 'private' ? csCalls() : [], fut = calls.filter(function (c) { return c.at > now; }), out = {}, prev = null;

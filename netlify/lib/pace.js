@@ -48,7 +48,7 @@ function aimFrom(weeks, all, call, callsDone, now) {
 }
 function pace(course, done, callsDone, call) {
   done = done || {};
-  const weeks = ((course && course.weeks) || []).filter(w => w.week !== 99 && (w.lessons || []).some(l => !isAct(l) && !l.optional));
+  const weeks = ((course && course.weeks) || []).filter(w => w.week < 98 && (w.lessons || []).some(l => !isAct(l) && !l.optional));
   if (!weeks.length) return null;
   const vids = w => (w.lessons || []).filter(l => !isAct(l) && !l.optional && !/^bonus/i.test(l.title || '') && !/^embodiment/i.test(l.title || ''));
   let doneWeeks = 0;

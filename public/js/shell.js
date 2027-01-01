@@ -315,6 +315,7 @@
   ];
   // Stand-alone tool pages (built by tools/import_canvas.py into public/tools/)
   var TOOL_MENU = [
+    { href: '/tools/fill-your-tank.html', label: 'Fill Your Tank', sub: 'Goal setting for AuDHD brains' },
     { href: '/tools/emotional-blueprint.html', label: 'Emotional Blueprint', sub: 'Map and rewrite your emotional patterns' },
     { href: '/tools/what-if-workout.html', label: 'The What If? Workout', sub: 'Stretch past the worst-case story' },
     { href: '/tools/rewind.html', label: 'REWIND', sub: 'Respond instead of react' },

@@ -372,7 +372,7 @@
     if (c.is_admin || c.tier !== 'private' || !S.cal || S.cal.loading || S.cal.error || S.cal.setup) return null;
     var done = ((prog || (S.prog || {})[c.id] || {}).done) || {};
     var isAct = function (l) { return (l.res || []).length && ((!String(l.video || '').trim() && !String(l.vimeo || '').trim()) || /^(activity|embodiment)/i.test(l.title || '')); };
-    var weeks = courseData().weeks.filter(function (w) { return w.week !== 99 && (w.lessons || []).some(function (l) { return !isAct(l) && !l.optional; }); });
+    var weeks = courseData().weeks.filter(function (w) { return w.week < 98 && (w.lessons || []).some(function (l) { return !isAct(l) && !l.optional; }); });
     if (!weeks.length) return null;
     var vids = function (w) { return (w.lessons || []).filter(function (l) { return !isAct(l) && !l.optional && !/^(bonus|embodiment)/i.test(l.title || ''); }); };
     var call = (((S.contracts || {})[c.id] || {}).terms || {}).call || {};
@@ -2324,7 +2324,7 @@
   }
   // the course as a thermometer: a notch for each week, the fill is where they're up to, the arrow is where they should be by their next call
   function thermo(c, lessons, nextS) {
-    var L = lessons.filter(function (x) { return x.w && x.w.week !== 99; }); if (!L.length) return null;
+    var L = lessons.filter(function (x) { return x.w && x.w.week < 98; }); if (!L.length) return null;
     var N = L.length, pos = nextS ? L.indexOf(nextS) : -1; if (pos < 0) pos = L.filter(function (x) { return x.done; }).length;
     var wk = []; L.forEach(function (x, i) { var last = wk[wk.length - 1]; if (!last || last.w !== x.w) wk.push({ w: x.w, a: i, b: i + 1 }); else last.b = i + 1; });
     var P = paceOf(c), tgt = null;
@@ -2632,7 +2632,7 @@
     // where they're up to
     var secs = journeySections(c, all, rowBy), lessons = secs.filter(function (x) { return x.kind === 'lesson'; }), lDone = lessons.filter(function (x) { return x.done; }).length;
     var nextS = secs.filter(function (x) { return !x.done && !x.locked && !x.extra; })[0], lastS = secs.filter(function (x) { return x.at; }).sort(function (a, b) { return b.at - a.at; })[0];
-    var weeksL = []; lessons.forEach(function (x) { if (x.w && x.w.week !== 99 && weeksL.indexOf(x.w) < 0) weeksL.push(x.w); });
+    var weeksL = []; lessons.forEach(function (x) { if (x.w && x.w.week < 98 && weeksL.indexOf(x.w) < 0) weeksL.push(x.w); });
     var modN = nextS && nextS.w ? nextS.w.week + 1 : 0, inWk = nextS && nextS.w ? lessons.filter(function (x) { return x.w === nextS.w; }) : [], lesN = inWk.indexOf(nextS) + 1;
     // pace: before call N they should have Week N's videos done (Week 1 before the first call, Week 2 before the second…)
     var isVid = function (x) { return !/^(activity|embodiment|bonus)/i.test(x.title || ''); };
@@ -2950,7 +2950,7 @@
   function defaultCourse() { var d = window.BT_COURSE_DEFAULT; return JSON.parse(JSON.stringify(d && d.weeks ? d : { weeks: [] })); }
   function courseData() { var c = S.settings && S.settings.course; if (c && c.weeks && c.weeks.length && window.BT_PATCH_COURSE) window.BT_PATCH_COURSE(c); return c && c.weeks && c.weeks.length ? c : defaultCourse(); }
   function lessonIndex() { var m = {}; courseData().weeks.forEach(function (w) { (w.lessons || []).forEach(function (l) { m[l.id] = { w: w, l: l }; }); }); return m; }
-  function weekLabel(w) { return w.week === 0 ? w.title : 'Week ' + (w.week + 1) + ' · ' + w.title; }
+  function weekLabel(w) { return w.week === 0 ? w.title : w.week === 98 ? 'Bonus · ' + w.title : 'Week ' + (w.week + 1) + ' · ' + w.title; }
   function weeksOpenFor(c) {
     var u = (S.settings.unlocks || {})[c.id]; if (u === 'all') return 99;
     if (c.tier === 'private') return 99; // 1:1: weeks open by themselves as they finish each week's videos
