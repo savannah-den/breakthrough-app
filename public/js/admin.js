@@ -1778,7 +1778,7 @@
      Stored on the client's profile (or on their invite until they first log in): status 'current' | 'past',
      tags [{ t: 'Founding Member', on: true }]. A tag that's "on" is a program they're in now (full colour);
      off = they've done it (faded). "Retire" sets them to past and fades every tag. */
-  var TAG_LIST = [['Founding Member', '#F2B632'], ['1:1', '#F4C2F7'], ['Group', '#BFE3A0'], ['ECT', '#BFD7F2'], ['Kylie ECT', '#D9C8F5'], ['PRAC', '#FFC9A3'], ['Money Magic', '#F1F9A6']];
+  var TAG_LIST = [['Founding Member', '#F2B632'], ['1:1', '#F4C2F7'], ['Group', '#BFE3A0'], ['ECT', '#BFD7F2'], ['Kylie ECT', '#D9C8F5'], ['PRAC', '#FFC9A3'], ['Money Magic', '#F1F9A6'], ['No goal setting', '#E3DCD8']];
   function tagColor(t) { var m = TAG_LIST.filter(function (x) { return x[0].toLowerCase() === String(t).toLowerCase(); })[0]; return m ? m[1] : '#F1F9A6'; }
   var RE_ONE = /^(1\s*[:：\-]\s*1|one\s*(to|-|on)\s*one|private)$/i, RE_GRP = /^group$/i;
   function hasTag(c, re) { return metaOf(c).tags.some(function (x) { return x.on !== false && re.test(String(x.t || '').trim()); }); }

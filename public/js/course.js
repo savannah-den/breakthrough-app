@@ -54,7 +54,11 @@
       points: ['13 short videos', 'An activity under each one', 'Your Money Story, written as you go'] }
   };
   var prodCache = null;
-  function course() {
+  // Goal setting isn't part of everyone's package. The 'No goal setting' tag on a client's profile hides it from their whole app.
+  function goalsOff() { return !!(APP && APP.goalsOff && APP.goalsOff()); }
+  var noGoal = null;
+  function course() { var c = courseFor(); if (!goalsOff()) return c; if (!noGoal || noGoal.src !== c) noGoal = { src: c, v: Object.assign({}, c, { weeks: c.weeks.filter(function (w) { return Number(w.week) !== 98; }) }) }; return noGoal.v; }
+  function courseFor() {
     if (prodMode()) { var key = prodOwned().join(','), full = courseAll(); if (!prodCache || prodCache.k !== key || prodCache.src !== full) prodCache = { k: key, src: full, v: Object.assign({}, full, { weeks: full.weeks.filter(wkOwned) }) }; return prodCache.v; }
     return courseAll();
   }
@@ -5146,13 +5150,16 @@
   var GOALS = { card: true, skipSetup: true };
   function setupSkip() { return GOALS.skipSetup && !window.BT_DEMO && !!(APP && APP.state && !APP.state.trial); }
   function goalCard() {
-    if (!GOALS.card || prodMode()) return null;
+    if (!GOALS.card || prodMode() || goalsOff()) return null;
     var g = null; try { g = JSON.parse(localStorage.getItem('goal-tank-1') || 'null'); } catch (e) {}
     var on = !!(g && g.dump && g.dump.length);
+    var D = window.BT_DEMO ? '' : '/';
     return h('a', { class: 'bt-goalcard', href: '/tools/fill-your-tank.html' }, [
-      h('img', { src: (window.BT_DEMO ? '' : '/') + 'icons/goals-192.png', alt: '', width: '76', height: '76' }),
-      h('span', { class: 'bt-goalcard-t' }, [h('span', { class: 'bt-goalcard-k', text: 'Bonus week · Goal setting' }), h('b', { text: 'Fill Your Tank' }), h('span', { text: on ? 'Your answers are saved. Pick up where you left off.' : 'Your goal setting app for the live call. Tap to open it.' })]),
-      h('span', { class: 'bt-goalcard-go', text: on ? 'Keep going →' : 'Open it →' })]);
+      h('span', { class: 'bt-goalcard-t' }, [
+        h('b', null, ['Goal setting for ', h('i', { text: 'AuDHD brains' })]),
+        h('span', { text: on ? 'Watch the session 1 replay and keep plugging the holes in your tanks.' : 'Watch the session 1 replay, then find out what’s draining your tank and how to plug the holes.' })]),
+      h('span', { class: 'bt-goalcard-p' }, [h('img', { src: D + 'img/goals-floor.webp', alt: '' }), h('span', { class: 'q1', 'aria-hidden': 'true', text: 'why can\'t I keep up?' }), h('span', { class: 'q2', 'aria-hidden': 'true', text: 'will it stick?' })]),
+      h('span', { class: 'bt-goalcard-go', text: 'Let’s go' })]);
   }
   function setupCard() {
     if (!setupSkip() || APP.state.viewAs || (APP.state.isAdmin && !playground())) return null;

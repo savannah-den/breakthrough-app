@@ -314,6 +314,8 @@
     { view: 'ECT.dc.html', label: 'Emotional Breakthrough (ECT)', sub: 'Go deeper with Sav', private: true }
   ];
   // Stand-alone tool pages (built by tools/import_canvas.py into public/tools/)
+  function goalsOff() { var t = state.profile && state.profile.tags; return !state.isAdmin && Array.isArray(t) && t.some(function (x) { return x && /no goal setting/i.test(String(x.t || x)); }); }
+  function goalsHide() { var A = window.BT_RESOURCES_ALL || (window.BT_RESOURCES_ALL = window.BT_RESOURCES || []); window.BT_RESOURCES = goalsOff() ? A.filter(function (r) { return r.id !== 'tank'; }) : A; document.body.classList.toggle('bt-nogoals', goalsOff()); }
   var TOOL_MENU = [
     { href: '/tools/fill-your-tank.html', label: 'Fill Your Tank', sub: 'Goal setting for AuDHD brains' },
     { href: '/tools/emotional-blueprint.html', label: 'Emotional Blueprint', sub: 'Map and rewrite your emotional patterns' },
@@ -346,7 +348,7 @@
     var who = state.profile ? (state.profile.full_name || state.profile.email) : 'Preview mode (saving on this device only)';
     menuEl = h('div', { id: 'bt-menu', class: 'bt-menu', hidden: true, role: 'dialog', 'aria-label': 'Menu' }, [
       h('div', { class: 'bt-mhead' }, [h('span', { class: 'bt-mk', text: state.tier === 'private' ? '1:1 Breakthrough' : 'Breakthrough' }), h('span', { class: 'bt-who', text: who })]),
-      h('nav', { class: 'bt-mlist' }, items.concat([h('p', { class: 'bt-mh', text: 'Tools' })], TOOL_MENU.filter(function (t) { return !t.private || state.tier === 'private'; }).map(function (t) {
+      h('nav', { class: 'bt-mlist' }, items.concat([h('p', { class: 'bt-mh', text: 'Tools' })], TOOL_MENU.filter(function (t) { return !(goalsOff() && /fill-your-tank/.test(t.href)) && (!t.private || state.tier === 'private'); }).map(function (t) {
         return h('a', { class: 'bt-mi', href: t.href }, [h('span', { class: 'bt-mit', text: t.label }), h('span', { class: 'bt-mis', text: t.sub })]);
       }))),
       h('div', { class: 'bt-mfoot' }, [
@@ -464,6 +466,7 @@
 
   /* ---------------- boot ---------------- */
   window.BT_APP = {
+    goalsOff: goalsOff,
     state: state, h: h, toast: toast, go: function (n) { go(n); }, sb: function () { return sb; }, live: LIVE, flush: function () { return flush(); },
     home: function () { go(homeView()); }, logout: function () { logout(); }, exportData: function () { exportData(); },
     embedUrl: function (u) { return embedUrl(u); }, reload: function () { show(fromHash()); },
@@ -490,7 +493,7 @@
     ]).then(function (r) {
       state.contract = (r[2] && !r[2].error && r[2].data) || null;
       var p = r[0].data || { email: state.user.email, tier: 'self_paced', is_admin: false, full_name: '' };
-      state.profile = p; state.tier = p.tier; state.isAdmin = !!p.is_admin;
+      state.profile = p; state.tier = p.tier; state.isAdmin = !!p.is_admin; goalsHide();
       (r[1].data || []).forEach(function (row) { state.settings[row.key] = row.value; });
       sb.rpc('touch_last_seen').then(function () {}, function () {});
       return hydrate().then(function () {
@@ -533,7 +536,7 @@
         sb.from('contracts').select('*').eq('user_id', VIEWAS).maybeSingle().then(function (x) { return x; }, function () { return { data: null }; })
       ]).then(function (r) {
         var p = r[0].data; if (!p) { gate.hidden = false; gate.innerHTML = '<div class="bt-gwrap"><p class="bt-lede">Couldn’t find that client.</p></div>'; return; }
-        state.user = { id: VIEWAS, email: p.email }; state.viewAs = true; state.profile = p; state.tier = p.tier; state.isAdmin = false; state.contract = (r[3] && r[3].data) || null;
+        state.user = { id: VIEWAS, email: p.email }; state.viewAs = true; state.profile = p; state.tier = p.tier; state.isAdmin = false; goalsHide(); state.contract = (r[3] && r[3].data) || null;
         (r[1].data || []).forEach(function (row) { state.settings[row.key] = row.value; });
         (r[2].data || []).forEach(function (row) { if (row.value != null) LS.setItem(row.key, row.value); });
         try { sessionStorage.setItem('bt-ns-ok', '1'); } catch (e) {}
