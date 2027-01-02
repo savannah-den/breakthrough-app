@@ -5157,7 +5157,7 @@
     return h('a', { class: 'bt-goalcard', href: '/tools/fill-your-tank.html' }, [
       h('span', { class: 'bt-goalcard-t' }, [
         h('b', null, ['Goal setting for ', h('i', { text: 'AuDHD brains' })]),
-        h('span', { text: on ? 'Your tanks are saved. Keep plugging the holes.' : 'Find out what’s draining your tank and how to plug the holes.' })]),
+        h('span', { text: on ? 'Watch the session 1 replay and keep plugging the holes in your tanks.' : 'Watch the session 1 replay, then find out what’s draining your tank and how to plug the holes.' })]),
       h('span', { class: 'bt-goalcard-p' }, [h('img', { src: D + 'img/goals-floor.webp', alt: '' }), h('span', { class: 'q1', 'aria-hidden': 'true', text: 'why can\'t I keep up?' }), h('span', { class: 'q2', 'aria-hidden': 'true', text: 'will it stick?' })]),
       h('span', { class: 'bt-goalcard-go', text: 'Let’s go' })]);
   }
